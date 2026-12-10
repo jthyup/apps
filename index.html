@@ -103,6 +103,8 @@
     text-decoration: none; color: var(--text); background: var(--surface-2);
   }
   .go:hover { border-color: var(--accent); color: var(--accent); }
+  button.go { cursor: pointer; font: inherit; font-size: 13px; }
+  button.go.copied { border-color: var(--accent); color: var(--accent); }
   .go.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
   .go.primary:hover { color: #fff; filter: brightness(1.08); }
   @media (prefers-color-scheme: dark) { .go.primary, .go.primary:hover { color: #10201a; } }
@@ -115,7 +117,9 @@
   .versions ul { list-style: none; padding: 0; margin: 8px 0 2px; display: grid; gap: 4px; }
   .versions li { display: flex; justify-content: space-between; gap: 10px; }
   .versions a { color: var(--text); }
-  .versions li span { color: var(--muted); flex: none; }
+  .versions li span { color: var(--muted); flex: none; display: flex; align-items: center; gap: 6px; }
+  .vcopy { border: 1px solid var(--line); background: var(--surface-2); border-radius: 6px; padding: 1px 7px; font-size: 12px; cursor: pointer; color: var(--muted); }
+  .vcopy:hover { border-color: var(--accent); color: var(--accent); }
   .edit-row { display: flex; gap: 6px; padding: 10px 16px; border-top: 1px solid var(--line); }
   .edit-row button {
     border: 1px solid var(--line); background: var(--surface-2); border-radius: 8px;
@@ -423,13 +427,15 @@
       '</a>' +
       '<button class="star' + (a.pinned ? " on" : "") + '" data-act="pin" title="즐겨찾기" aria-label="즐겨찾기">★</button>' +
       '<div class="btn-row"><a class="go primary" href="' + esc(safeUrl(a.url)) + '" target="_blank" rel="noopener">사이트 열기 ↗</a>' +
+        '<button type="button" class="go" data-act="copy" data-url="' + esc(a.url) + '" title="사이트 주소 복사">🔗 링크 복사</button>' +
         (a.manageUrl ? '<a class="go" href="' + esc(safeUrl(a.manageUrl)) + '" target="_blank" rel="noopener">' + esc(manageLabel(a.manageUrl)) + ' ↗</a>' : "") +
         (a.statsUrl ? '<a class="go" href="' + esc(safeUrl(a.statsUrl)) + '" target="_blank" rel="noopener">📊 조회수 ↗</a>' : "") +
       '</div>' +
       (v.length ? '<details class="versions"><summary>다른 버전 ' + v.length + '개</summary><ul>' +
         v.map(function (x) {
           return '<li><a href="' + esc(safeUrl(x.url)) + '" target="_blank" rel="noopener">' + esc(x.label || "이전 버전") + '</a>' +
-            (x.date ? '<span>' + esc(shortDate(x.date)) + '</span>' : "") + '</li>';
+            '<span>' + (x.date ? esc(shortDate(x.date)) : "") +
+            '<button type="button" class="vcopy" data-act="copy" data-url="' + esc(x.url) + '" title="이 버전 주소 복사">복사</button></span></li>';
         }).join("") + '</ul></details>' : "") +
       (editing ? '<div class="edit-row"><button data-act="edit">수정</button>' +
         '<button data-act="archive">' + (a.status === "archived" ? "복원" : "보관") + '</button>' +
@@ -565,6 +571,35 @@
     } else done(PRISTINE);
   }
 
+  // ---------- copy link ----------
+  function copyText(text) {
+    if (navigator.clipboard && window.isSecureContext) {
+      return navigator.clipboard.writeText(text).catch(function () { return fallbackCopy(text); });
+    }
+    return fallbackCopy(text);
+  }
+  function fallbackCopy(text) {
+    return new Promise(function (resolve, reject) {
+      var ta = document.createElement("textarea");
+      ta.value = text; ta.setAttribute("readonly", "");
+      ta.style.position = "fixed"; ta.style.opacity = "0";
+      document.body.appendChild(ta); ta.select();
+      var ok = false; try { ok = document.execCommand("copy"); } catch (e) {}
+      ta.remove(); ok ? resolve() : reject();
+    });
+  }
+  function copyLink(btn) {
+    var url = btn.dataset.url;
+    if (!url) { toast("복사할 주소가 없어요"); return; }
+    copyText(url).then(function () {
+      toast("링크를 복사했어요");
+      var old = btn.dataset.label || (btn.dataset.label = btn.textContent);
+      btn.classList.add("copied"); btn.textContent = btn.classList.contains("vcopy") ? "✓" : "✓ 복사됨";
+      clearTimeout(btn._t);
+      btn._t = setTimeout(function () { btn.classList.remove("copied"); btn.textContent = old; }, 1500);
+    }, function () { prompt("아래 주소를 복사해 주세요", url); });
+  }
+
   // ---------- events ----------
   document.addEventListener("click", function (e) {
     var t = e.target.closest("[data-act]"); if (!t) return;
@@ -572,6 +607,7 @@
     var cardEl = t.closest(".card");
     var app = cardEl && data.apps.find(function (a) { return a.id === cardEl.dataset.id; });
     switch (act) {
+      case "copy": e.preventDefault(); copyLink(t); break;
       case "toggle-edit": editing = !editing; render(); break;
       case "cat": activeCat = t.dataset.cat; render(); break;
       case "toggle-archived": showArchived = !showArchived; render(); break;
