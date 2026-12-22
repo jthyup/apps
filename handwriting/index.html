@@ -312,6 +312,26 @@ function checkParts(D,P,variants,ends){
   }
  }
 }
+// Move the stem as a unit. Stretch only the two ends of the baseline.
+function centerOe(a){
+ if(!Number.isFinite(vowelScore(a,'ㅗ')))return a
+ const {w,h}=a,centers=[]
+ for(let y=0;y<h*.52;y++){
+  const row=a[y],l=row.indexOf(1),r=row.lastIndexOf(1)
+  if(l<0||r-l>w*.36||row.slice(l,r+1).includes(0))continue
+  centers.push((l+r)/2)
+ }
+ if(centers.length<h*.24)return a
+ const mid=centers.sort((x,y)=>x-y)[Math.floor(centers.length/2)],span=w-1
+ if(abs(mid/span-.5)<.085||mid/span<.15||mid/span>.85)return a
+ const shift=R((span*.5-mid)*.88)
+ if(!shift)return a
+ const pad=min(w*.14,mid*.65,(span-mid)*.65)
+ const left=mid-pad+shift,right=mid+pad+shift
+ const src=Array.from({length:w},(_,x)=>R(x-shift*min(1,x/left,(span-x)/(span-right))))
+ const moved=trim(a.map(row=>Uint8Array.from(src,x=>row[x])))
+ return moved&&moved.w===w&&Number.isFinite(vowelScore(moved,'ㅗ'))?moved:a
+}
 function natural(D,symbols,name,notify,fix){
  const median=a=>a.sort((x,y)=>x-y)[Math.floor(a.length/2)],scale=88/median(Object.values(D).map(a=>a.h)),P={},tops={},variants={},ends={}
  for(let c in D){let a=D[c];D[c]=resize(a,max(3,R(a.w*scale)),max(3,R(a.h*scale)))}
@@ -368,6 +388,7 @@ function natural(D,symbols,name,notify,fix){
  P[k]=trim(b)}
  for(let c in D)if(split(c)[0]==='ㄱ'){delete tops['ㄱ'+split(c)[1]];delete D[c]}}
  checkParts(D,P,variants,ends)
+ const oeBase=centerOe(P['ㅗ'])
  const finalTops={...tops},joinedFinals=selectFinals(D,P,ends,finalTops)
  let cache=new Map()
  function shape(a,w,h){
@@ -395,7 +416,7 @@ function natural(D,symbols,name,notify,fix){
  add(left,0,(H-lh)*.46,lw,lh);add(right,W-rw,0,rw,H)
  }else{
  let [a,b]=mix[v]||v,bw=b?(b==='ㅣ'?8:'ㅐㅔ'.includes(b)?33:24):0,w=W-bw-(b?5:0),mh=a==='ㅡ'?7:H*(f?.35:.40),lh=H-mh-5,lw=w*(b?.79:.69)
- add(left,(w-lw)/2,0,lw,lh);add(P[a],0,H-mh,w,mh);if(b)add(P[b],w+5,0,bw,H)
+ add(left,(w-lw)/2,0,lw,lh);add(v==='ㅚ'?oeBase:P[a],0,H-mh,w,mh);if(b)add(P[b],w+5,0,bw,H)
  }}
  if(f){let end=ends[t+g]||P['T'+t],wide='ㄲㄳㄵㄶㄺㄻㄼㄽㄾㄿㅀㅄㅆ'.includes(t),ew=clamp(.72*end.w+.28*(wide?63:43),wide?52:32,wide?74:57),eh=clamp(.62*end.h+.38*31,22,37)
  add(end,(W-ew)/2+(g?0:2),H+6,ew,eh)}
