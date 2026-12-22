@@ -412,7 +412,8 @@ function natural(D,symbols,name,notify,fix){
  add(a,0,0,w*k,h*k)
  }else{
  const plain=D[String.fromCharCode(c.charCodeAt(0)-T.indexOf(t))]
- let body=f&&(g===1&&"ㄴㄹ".includes(t)?plain||finalTops[l+v]:tops[l+v]||plain),W=g?78:72,H=g===1?(f?50:74):(f?54:88)
+ // Splitting 은 above ㅡ can leave just ㅇ. Use the complete 으 for every synthesized final.
+ let body=f&&(l==='ㅇ'&&v==='ㅡ'?plain:g===1&&"ㄴㄹ".includes(t)?plain||finalTops[l+v]:tops[l+v]||plain),W=g?78:72,H=g===1?(f?50:74):(f?54:88)
  if(body){let w=clamp(body.w*.73+W*.27,56,83);H=clamp(body.h*.4+H*.6,45,61);add(body,(W-w)/2,0,w,H)}
  else{
  let left=variants[l+min(1,g)+f]||P[(g?'B':'A')+l]
