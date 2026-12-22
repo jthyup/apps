@@ -968,11 +968,20 @@ css.textContent=`
 #class15 img{width:76px;height:86px;object-fit:contain;cursor:zoom-in}
 #class15 .large{max-width:100%;width:auto;height:auto;cursor:default}
 #class15 button:disabled{opacity:.5}
+#class15 .settings15{border-top:1px solid #e3e9e5;margin-top:15px;padding-top:15px}
+#class15 .settings15 label{display:flex;gap:9px;align-items:center;font-weight:700}
+#class15 #paste15{width:min(520px,93vw);max-height:90vh;overflow:auto}
+#class15 #names15{height:135px;width:100%;font:inherit;padding:10px;resize:vertical;margin:8px 0}
+#class15 #sample15{max-height:140px;overflow:auto;white-space:pre-wrap;font-size:14px;color:#155e4c}
+#class15 .crop15{display:block;width:236px;height:auto;margin-bottom:5px;cursor:default}
+#class15 .ocr15{width:220px}
+#class15 td.ocr15 input{width:236px}#class15 #fit15{width:auto}
 @media(max-width:800px){#mode15{width:calc(100% - 32px)}#class15 .grid15{display:block}#class15 section{padding:15px}#class15 .dots{grid-template-columns:repeat(10,1fr)}}
 `
 document.head.append(css)
 const $=id=>panel.querySelector('#'+id),txt=(id,v)=>$(id).textContent=v,pad=i=>String(i).padStart(2,'0')
-const range=n=>Array.from({length:n},(_,k)=>k+1),nums=range(30),days=range(15)
+const range=n=>Array.from({length:n},(_,k)=>k+1),days=range(15)
+let nums=range(30)
 const titles=['카레 한 숟갈의 힘','구름 공장의 비밀','회색 생쥐의 고백','다시 만난 카레','나를 닮은 색','운동장의 보물','책 속의 바다','비 오는 하굣길','별빛 우체국','작은 텃밭','우리 반 음악회','숲속 탐정단','내일의 나에게','숫자와 기호','마지막 글자 연습']
 const stories=[
 '나는 어떤 색을 닮았을까 아침마다 활짝 웃을 때는 노란 해바라기 같아 친구의 고민을 가만히 들어 줄 때는 잔잔한 초록 호수가 되지 신나게 달릴 때는 빨간 불꽃처럼 빛나 나는 날마다 다른 색으로 반짝이는 멋진 사람이야',
@@ -989,17 +998,26 @@ const sheets15=JSON.parse(document.getElementById('layouts').textContent).map(ro
 const lessons=[...sheets15.slice(0,4),...stories.map(s=>s.replace(/ /g,'')),sheets15[4],'가까나다딸라마바빠시싼아자짝찮카타판하구꼬눈두뜨로모보쁜수쏙으주쪽추크토푸흔가매야얘어에려예고요우유으이먹밖몫한앉많쏟갈읽삶넓곬핥읊싫삼입값옷있강젖꽃엌밑옆좋음응준줄교최빼삐브뷰']
 const options=(a,label)=>a.map(i=>'<option value="'+i+'">'+label(i)+'</option>').join('')
 panel.innerHTML=`
-<div class="bar"><div><h1>우리 반 손글씨 <em>15일 완성</em></h1><p>하루 한 장씩, 30명의 글씨를 번호별로 모아요.</p></div><span class="tag" id="total15"></span></div>
-<section><div class="bar"><div class="inline"><select id="projects" aria-label="학급 선택"></select><input id="room" class="name15" aria-label="학급 이름" maxlength="24"><button id="newroom" class="sub">＋ 새 학급</button></div><div class="inline"><button id="backup" class="sub">백업 저장</button><button id="restore" class="sub">백업 불러오기</button><input hidden id="json15" type="file" accept=".json"></div></div>
+<div class="bar"><div><h1>우리 반 손글씨 <em>15일 완성</em></h1><p>하루 한 장씩, 학생들의 글씨를 번호별로 모아요.</p></div><span class="tag" id="total15"></span></div>
+<section><div class="bar"><div class="inline"><select id="projects" aria-label="학급 선택"></select><button id="newroom" class="sub">＋ 새 학급</button></div><div class="inline"><button id="backup" class="sub">백업 저장</button><button id="restore" class="sub">백업 불러오기</button><input hidden id="json15" type="file" accept=".json"></div></div>
+<div class="inline settings15">
+<label>반 이름 <input id="room" class="name15" aria-label="반 이름" maxlength="24"></label>
+<label>인원수 <input type="number" id="capacity15" min="1" max="40" step="1" style="width:80px" aria-label="인원수"> 명</label>
+<button id="set15" class="primary">설정 저장</button><button id="bulk15">명단 붙여넣기</button></div>
+<dialog id="paste15"><h2>명단 붙여넣기</h2>
+<p>엑셀에서 이름 열 또는 번호와 이름 두 열을 복사하세요.<br>이름만 넣으면 1번부터 순서대로 배정해요.</p>
+<textarea id="names15" aria-label="붙여넣을 명단" placeholder="1　김하늘&#10;2　이봄&#10;3　박다온"></textarea>
+<label><input type="checkbox" id="fit15"> 마지막 번호에 인원수 맞추기</label><div id="sample15"></div><p id="feedback15"></p>
+<div class="inline"><button id="quit15">취소</button><button class="primary" id="accept15">명단 적용</button></div></dialog>
 <p>이 브라우저에만 저장돼요. 다른 PC에서는 백업 파일을 불러오세요. 사이트 데이터를 지우기 전에도 꼭 백업해 주세요.</p>
-<details id="guide15"><summary>학급 프로젝트 사용 방법</summary><ol><li>아래 명단에서 이름과 글꼴 이름을 입력하세요. 번호만 사용해도 돼요.</li><li>해당 일차의 전용 활동지를 인쇄해 번호에 맞게 나눠 주세요. 위아래 인식표와 모서리 네모는 가리지 마세요.</li><li>30장을 한꺼번에 200~300dpi 컬러 또는 회색조로 스캔하세요. JPEG 압축 PDF 또는 JPG·PNG를 사용하세요.</li><li>분류 결과를 확인하고 저장하세요. 빠진 번호는 개별 인쇄해 나중에 보충할 수 있어요.</li><li>1~4일차는 기본 글자, 5~13일차는 이야기, 14일차는 기호, 15일차는 주요 글자 복습이에요. 기본 4일분부터 폰트를 만들 수 있어요.</li></ol></details></section>
+<details id="guide15"><summary>학급 프로젝트 사용 방법</summary><ol><li>반 이름과 인원수를 저장하고 명단을 붙여넣으세요. 번호만 사용해도 돼요. 1일차에 쓴 글꼴 이름은 스캔 후 원본과 대조해 수정할 수 있어요.</li><li>해당 일차의 전용 활동지를 인쇄해 번호에 맞게 나눠 주세요. 위아래 인식표와 모서리 네모는 가리지 마세요.</li><li>활동지를 한꺼번에 200~300dpi 컬러 또는 회색조로 스캔하세요. JPEG 압축 PDF 또는 JPG·PNG를 사용하세요.</li><li>분류 결과를 확인하고 저장하세요. 빠진 번호는 개별 인쇄해 나중에 보충할 수 있어요.</li><li>1~4일차는 기본 글자, 5~13일차는 이야기, 14일차는 기호, 15일차는 주요 글자 복습이에요. 기본 4일분부터 폰트를 만들 수 있어요.</li></ol></details></section>
 <div class="status" role="status" id="msg15"></div><button hidden id="cancel15">작업 중지</button>
 <div class="grid15"><section><h2>1. 활동지 받기</h2>
 <div class="inline"><select id="lesson" aria-label="활동지 일차">${options(days,i=>i+'일차 · '+titles[i-1])}</select><select id="size15" aria-label="종이 크기"><option>A4</option><option>B4</option></select></div><p id="count15"></p>
 <div class="inline"><button class="primary" id="print30">30명 PDF 받기</button><select id="single15" aria-label="개별 인쇄 번호">${options(nums,i=>i+'번')}</select><button id="print1">한 장 받기</button></div>
 <p>학급 전용 인식표가 있어요. 하루 완성 활동지와 구분해 주세요.</p></section>
 <section><h2>2. 스캔 자동 분류</h2><p>번호와 일차가 섞여 있어도 인식표를 읽어 분류해요.</p><input type="file" hidden id="scans15" multiple accept=".pdf,.jpg,.jpeg,.png"><button id="drop15" class="drop15">＋ 스캔 파일 선택 또는 끌어놓기</button><small>JPEG 압축 PDF · JPG · PNG　/　한 번에 최대 60장</small></section></div>
-<section hidden id="review15"><div class="bar"><h2 id="reviewtitle"></h2><div class="inline"><button id="discard15">취소</button><button class="primary" id="commit15">분류 결과 저장</button></div></div><p id="note15"></p><div class="scroll"><table><thead><tr><th>저장</th><th>원본</th><th>번호</th><th>일차</th><th>인식</th><th>상태</th></tr></thead><tbody id="rows15"></tbody></table></div></section>
+<section hidden id="review15"><div class="bar"><h2 id="reviewtitle"></h2><div class="inline"><button id="discard15">취소</button><button class="primary" id="commit15">분류 결과 저장</button></div></div><p id="note15"></p><div class="scroll"><table><thead><tr><th>저장</th><th>원본</th><th>번호</th><th>일차</th><th>인식</th><th>상태</th><th>글꼴 이름 · 1일차</th></tr></thead><tbody id="rows15"></tbody></table></div></section>
 <section><div class="bar"><h2 id="daytitle"></h2><small>초록 · 제출　 노랑 · 빈칸 있음　 회색 · 미제출</small></div><div id="dots" class="dots"></div><p id="missing"></p></section>
 <section><div class="bar"><h2>3. 학생별 진행 상황</h2><button class="primary" id="zip15">제작 가능한 폰트 ZIP 받기</button></div>
 <p>1~4일차를 모으면 개별 제작이 가능해요. 15일차까지 모은 뒤 최종본을 받으세요.</p>
@@ -1007,8 +1025,8 @@ panel.innerHTML=`
 <dialog id="preview15"><button>닫기 ×</button><img class="large" alt="스캔 미리보기"></dialog>`
 
 const encoder=new TextEncoder(),bytes=s=>encoder.encode(s),wait=()=>new Promise(r=>setTimeout(r,0))
-function code15(id,n,d){
- const bits=[1,0,1,1,0,0,1]
+function code15(id,n,d,withName=d===1){
+ const bits=[1,0,1,1,+(n>=32),+withName,1]
  for(const [v,len] of [[id,16],[n,5],[d,4]])for(let i=len-1;i>=0;i--)bits.push((v>>i)&1)
  let crc=0
  for(const bit of bits)crc=((crc<<1)^(((crc>>7)^bit)?7:0))&255
@@ -1038,9 +1056,19 @@ function band(g,bits,y){
 function sheetBody(day){
  const [c,g]=paperCanvas(363.8)
  for(let x of [13,244])for(let y of [13,351])mark(g,x,y)
+ if(day===1){
+  label(g,'글꼴 이름',20,38,5.7)
+  label(g,'한 칸에 한 글자씩',20,45,3.6)
+  label(g,'예) 구름체',20,50,3.6)
+  g.lineWidth=.28;g.strokeStyle='#a6cabe'
+  for(let i=0;i<10;i++)g.strokeRect(61+i*17.6,32,16,16)
+  label(g,'1일차 · 카레 한 숟갈의 힘',20,55,3.4)
+  label(g,'한글 10자 이내로 쓰고, 아래 글자도 검은 펜으로 따라 써요.',236,55,3.5,'#435c55','right',157)
+ }else{
  label(g,titles[day-1],20,44,7.4)
  label(g,(day===14?'숫자와 기호를':'위 글자를')+' 한 칸에 하나씩 검은 펜으로 써요.',236,43,4.2,'#435c55','right',120)
  g.fillStyle='#cee5df';g.fillRect(20,49,217,.45)
+ }
  for(const [ch,x,y,w,h] of grid15(lessons[day-1])){
   g.strokeStyle='#aec8c8';g.lineWidth=.28;g.strokeRect(x*257,y*363.8,w*257,h*363.8)
   label(g,ch,(x+w/2)*257,y*363.8-2,5.5,'#203e38','center',16)
@@ -1081,7 +1109,7 @@ async function printSheets(students){
   let b=new Blob([i+' 0 obj\n',objs[i],'\nendobj\n']);offset+=b.size;chunks.push(b)
  }
  chunks.push('xref\n0 '+objs.length+'\n'+refs+'trailer\n<< /Size '+objs.length+' /Root 1 0 R >>\nstartxref\n'+offset+'\n%%EOF')
- saveAs(new Blob(chunks,{type:'application/pdf'}),safe(project.name)+'_'+pad(day)+'일차_'+(students.length===1?students[0]+'번':'30명')+'_'+$('size15').value+'.pdf')
+ saveAs(new Blob(chunks,{type:'application/pdf'}),safe(project.name)+'_'+pad(day)+'일차_'+(students.length===1?students[0]+'번':students.length+'명')+'_'+$('size15').value+'.pdf')
  msg(day+'일차 활동지 '+pages.length+'장 준비 완료 · 단면으로 인쇄해 주세요.')
 }
 
@@ -1100,8 +1128,8 @@ function readMark15(reg,rev){
    bits.push(+(dark>4))
   }
   const num=(a,b)=>parseInt(bits.slice(a,b).join(''),2)
-  const id=num(7,23),n=num(23,28),d=num(28,32)
-  if(n>=1&&n<=30&&d>=1&&d<=15&&bits.join('')===code15(id,n,d).join(''))found.push({id,n,d})
+  const id=num(7,23),n=num(23,28)+32*bits[4],d=num(28,32)
+  if(n>=1&&n<=40&&d>=1&&d<=15&&bits.join('')===code15(id,n,d,!!bits[5]).join(''))found.push({id,n,d,withName:!!bits[5]})
  }
  if(found.length===2&&JSON.stringify(found[0])!==JSON.stringify(found[1]))throw Error('위·아래 인식표가 달라요.')
  return found[0]
@@ -1117,6 +1145,66 @@ function decode15(s){
  let i=0
  const m=Array.from({length:h},()=>Uint8Array.from({length:w},()=>{const b=a.charCodeAt(2+(i>>3))>>(i%8)&1;i++;return b}))
  m.w=w;m.h=h;return m
+}
+function readName15(reg){
+ const {pixels,point}=reg,ink=[],letters=[]
+ for(let i=0;i<10;i++){
+  const rows=Array.from({length:100},(_,y)=>Uint8Array.from({length:100},(_,x)=>{
+   const [u,v]=point((61.8+17.6*i+.144*(x+.5))/257,(32.8+.144*(y+.5))/363.8)
+   return +(pixels[(v*2482+u)*4+1]<150)
+  }))
+  const a=clean(rows,11)
+  if(a&&a.h>=14&&a.w>=8){ink.push(pack15(a));letters.push(a)}
+  else ink.push('')
+ }
+ if(!letters.length)return {guess:'',ink}
+ function vector(a){
+  const v=new Float32Array(576)
+  for(let y=0;y<a.h;y++)for(let x=0;x<a.w;x++)if(a[y][x]){
+   const u=(x+.5)*23/a.w,t=(y+.5)*23/a.h,i=Math.floor(u),j=Math.floor(t),dx=u-i,dy=t-j,k=i+24*j
+   v[k]+=(1-dx)*(1-dy);v[k+1]+=dx*(1-dy);v[k+24]+=dy*(1-dx);v[k+25]+=dx*dy
+  }
+  let total=0
+  for(const x of v)total+=x
+  for(let i=0;i<576;i++)v[i]=Math.sqrt(v[i]/total)
+  return v
+ }
+ try{
+ if(!self.bank15){
+  const bank=[],ctx=new OffscreenCanvas(4096,64).getContext('2d',{willReadFrequently:true})
+  for(const family of ['Malgun Gothic','Gungsuh','Gulim']){
+   ctx.font='55px "'+family+'",sans-serif'
+   for(let b=44032;b<55204;b+=64){
+    ctx.clearRect(0,0,4096,64)
+    const end=Math.min(64,55204-b)
+    for(let i=0;i<end;i++)ctx.fillText(String.fromCharCode(b+i),64*i+3,53)
+    const data=ctx.getImageData(0,0,4096,64).data
+    for(let i=0;i<end;i++){
+     const rows=[]
+     for(let y=0;y<64;y++){
+      const row=new Uint8Array(64),off=4*(y*4096+i*64)+3
+      for(let x=0;x<64;x++)row[x]=+(data[off+4*x]>100)
+      rows.push(row)
+     }
+     const a=trim(rows)
+     if(a)bank.push([String.fromCharCode(b+i),vector(a)])
+    }
+   }
+  }
+  self.bank15=bank
+ }
+ const guess=letters.map((a,index)=>{
+  const v=vector(a)
+  let best=.64,ch='?'
+  for(const [c,t] of self.bank15){
+   let score=(index===letters.length-1&&c==='체')?.035:0
+   for(let i=0;i<576;i++)score+=v[i]*t[i]
+   if(score>best){best=score;ch=c}
+  }
+  return ch
+ }).join('')
+ return {guess,ink}
+ }catch{return {guess:'',ink}}
 }
 async function classWorker(e){
  const {op,blob,lessons,records,name,fix,manual,turn=0}=e.data
@@ -1141,8 +1229,9 @@ async function classWorker(e){
  if(!code&&!manual){postMessage({unknown:true});return}
  const d=manual||code.d
  const cells=scan15(canvas,d===14?4:0,grid15(lessons[d-1])).map(([c,a])=>[c,pack15(a)])
+ const nameInfo=d===1&&code?.withName?readName15(reverse?registration(canvas,0):reg):null
  canvas.width=1
- postMessage({code,cells,rot:(turn+(reverse?2:0))%4})
+ postMessage({code,nameInfo,cells,rot:(turn+(reverse?2:0))%4})
  }catch(err){postMessage({error:err.message})}
 }
 function spawn15(){
@@ -1158,7 +1247,7 @@ function spawn15(){
  }
  `
  const core=src.slice(0,src.lastIndexOf('onmessage=')).replace('const absent=marks.indexOf(null)',recover+'const absent=marks.indexOf(null)')
- const data=[core,scanSrc,code15,grid15,readMark15,pack15,decode15,'onmessage='+classWorker].join('\n')
+ const data=[core,scanSrc,code15,grid15,readMark15,pack15,decode15,readName15,'onmessage='+classWorker].join('\n')
  const url=URL.createObjectURL(new Blob([data],{type:'text/javascript'}))
  const worker=new Worker(url);URL.revokeObjectURL(url);return worker
 }
@@ -1199,18 +1288,21 @@ function dbOp(name,write,fn){
 const persist=()=>dbOp('rooms',true,s=>s.put(project,project.id))
 const key=(n,d)=>project.id*1000+n*20+d
 const getPage=(n,d)=>dbOp('pages',false,s=>s.get(key(n,d)))
-const allPages=()=>dbOp('pages',false,s=>s.getAll(IDBKeyRange.bound(key(0,0),key(31,0))))
+const allPages=()=>dbOp('pages',false,s=>s.getAll(IDBKeyRange.bound(key(0,0),key(41,0))))
 const fresh=()=>{let id;do{id=crypto.getRandomValues(new Uint16Array(1))[0]}while(!id||projects.some(p=>p.id===id))
- return {id,name:'우리 반 '+(projects.length+1),people:nums.map(()=>({name:'',font:''}))}}
+ return {id,name:'우리 반 '+(projects.length+1),people:range(30).map(()=>({name:'',font:''}))}}
 function fontName(n){const p=student(n);return safe(p.font||((p.name||project.name+' '+pad(n)+'번')+'체'))}
 function complete(n){return [1,2,3,4].every(d=>meta.has(key(n,d)))}
 function available(n){return days.filter(d=>meta.has(key(n,d)))}
 function selectRooms(){
  $('projects').replaceChildren(...projects.map(p=>new Option(p.name+' · '+p.id,p.id)))
  $('projects').value=project.id;$('room').value=project.name
+ $('capacity15').value=nums.length
+ txt('print30',nums.length+'명 PDF 받기')
+ $('single15').innerHTML=options(nums,i=>i+'번')
 }
 async function selectProject(p){
- project=p;selectRooms();meta.clear()
+ project=p;nums=range(p.count||p.people.length);selectRooms();meta.clear()
  for(const rec of await allPages())meta.set(key(rec.n,rec.d),rec.cells.length)
  localStorage.setItem('class15:last',String(p.id))
  $('lesson').value=days.find(d=>nums.some(n=>!meta.has(key(n,d))))||15
@@ -1218,10 +1310,10 @@ async function selectProject(p){
 }
 function draw(){
  const d=dayNow(),total=lessons[d-1].length,missing=nums.filter(n=>!meta.has(key(n,d)))
- txt('total15',meta.size+' / 450장 저장')
- txt('daytitle',d+'일차 · '+titles[d-1]+'　'+(30-missing.length)+'/30명')
+ txt('total15',nums.reduce((s,n)=>s+available(n).length,0)+' / '+nums.length*15+'장 저장')
+ txt('daytitle',d+'일차 · '+titles[d-1]+'　'+(nums.length-missing.length)+'/'+nums.length+'명')
  txt('count15','한 명당 한 장 · '+total+'칸 · '+(d===14?'숫자와 기호':'한글'))
- txt('missing',missing.length?'미제출　'+missing.join(' · ')+'번':'30명 모두 제출했어요.')
+ txt('missing',missing.length?'미제출　'+missing.join(' · ')+'번':nums.length+'명 모두 제출했어요.')
  $('dots').innerHTML=nums.map(n=>{const c=meta.get(key(n,d));return '<span class="'+(c==null?'':c<total?'partial':'yes')+'">'+n+'</span>'}).join('')
  $('list15').replaceChildren()
  for(const n of nums){
@@ -1243,7 +1335,8 @@ function lock(){
   if(busy){el.dataset.off=el.disabled?'1':'0';el.disabled=true}
   else if(el.dataset.off){el.disabled=el.dataset.off==='1';delete el.dataset.off}
  }
- for(const id of ['projects','newroom','restore','drop15'])$(id).disabled=busy||!!pending.length
+ for(const id of ['projects','newroom','restore','drop15','capacity15','room','set15','bulk15'])$(id).disabled=busy||!!pending.length
+ if(!busy&&project){$('zip15').disabled=!nums.some(complete);if(pending.length)summary()}
  $('cancel15').hidden=!busy
 }
 async function task(fn){
@@ -1277,7 +1370,7 @@ function discard(){
  pending=[];$('review15').hidden=true;$('rows15').replaceChildren();if(!busy)lock()
 }
 async function readScans(list){
- if(!list.length||pending.length||busy)return
+ if(!list.length||pending.length||busy||dirty15())return
  await task(async()=>{
  let queue=[]
  try{
@@ -1291,8 +1384,8 @@ async function readScans(list){
   let result
   try{result=await runWorker({op:'scan',blob,turn})}catch(e){checkStop();result={reason:e.message}}
   const {code,cells=[]}=result,foreign=code&&code.id!==project.id
-  const r={n:code?.n||0,d:code?.d||0,rot:result.rot??turn,blob,cells,foreign,reason:result.reason,manual:!code,url:URL.createObjectURL(await jpeg(thumb))}
-  r.selected=!!code&&!foreign&&!meta.has(key(r.n,r.d))&&cells.length>=Math.ceil(.65*lessons[r.d-1].length)
+  const r={nameInfo:result.nameInfo,outside:code&&code.n>nums.length,n:code?.n||0,d:code?.d||0,rot:result.rot??turn,blob,cells,foreign,reason:result.reason,manual:!code,url:URL.createObjectURL(await jpeg(thumb))}
+  r.selected=!!code&&!r.outside&&!foreign&&!meta.has(key(r.n,r.d))&&cells.length>=Math.ceil(.65*lessons[r.d-1].length)
   queue.push(r)
  }
  checkStop()
@@ -1303,6 +1396,32 @@ async function readScans(list){
  }catch(e){for(const r of queue)URL.revokeObjectURL(r.url);throw e}
  })
 }
+function reviewName15(r,cell){
+ cell.replaceChildren()
+ if(!r.nameInfo||r.outside||r.foreign||r.d!==1)return
+ const {ink,guess}=r.nameInfo
+ cell.className='ocr15'
+ if(ink.some(Boolean)){
+  const c=document.createElement('canvas');c.className='crop15';c.width=500;c.height=52
+  const g=c.getContext('2d');g.fillStyle='#143d33'
+  ink.forEach((s,i)=>{
+   if(!s)return
+   const a=decode15(s),z=44/Math.max(a.w,a.h)
+   for(let y=0;y<a.h;y++)for(let x=0;x<a.w;x++)if(a[y][x])g.fillRect(50*i+25+z*(x-a.w/2),26+z*(y-a.h/2),z+.45,z+.45)
+  })
+  cell.append(c)
+ }
+ const input=document.createElement('input'),saved=student(r.n)?.font
+ input.maxLength=32;input.placeholder='직접 입력 또는 자동 이름'
+ input.setAttribute('aria-label',r.n+'번 글꼴 이름 확인')
+ input.value=r.draft??(saved||guess)
+ r.draft=input.value
+ input.oninput=()=>{r.draft=input.value;summary()}
+ cell.append(input)
+ if(saved&&guess&&saved!==guess){
+  const hint=document.createElement('small');hint.textContent='기존 이름 유지 · 인식 후보 '+guess;cell.append(document.createElement('br'),hint)
+ }
+}
 function showReview15(){
  $('review15').hidden=false;$('rows15').replaceChildren()
  for(const [i,r] of pending.entries()){
@@ -1311,15 +1430,18 @@ function showReview15(){
   const [num,day]=tr.querySelectorAll('select'),img=tr.querySelector('img'),box=tr.querySelector('input')
   img.src=r.url;img.style.transform='rotate('+r.rot*90+'deg)'
   img.onclick=()=>{const dialog=$('preview15'),big=dialog.querySelector('img');big.src=r.url;big.style.transform=img.style.transform;dialog.showModal()}
+  const nameCell=tr.insertCell();reviewName15(r,nameCell)
+  if(r.outside)num.add(new Option(r.n+'번',r.n))
   num.value=r.n;day.value=r.d
-  num.disabled=day.disabled=!!r.foreign||!!r.reason
-  box.disabled=!r.cells.length||!!r.foreign
+  num.disabled=day.disabled=!!r.outside||!!r.foreign||!!r.reason
+  box.disabled=!r.cells.length||!!r.outside||!!r.foreign
   box.checked=r.selected
   box.onchange=()=>{r.selected=box.checked;summary()}
-  num.onchange=()=>{r.n=Number(num.value);r.selected=false;box.checked=false;r.manual=true;summary()}
+  num.onchange=()=>{r.n=Number(num.value);delete r.draft;reviewName15(r,nameCell);r.selected=false;box.checked=false;r.manual=true;summary()}
   day.onchange=()=>task(async()=>{
    r.d=Number(day.value);r.manual=true;r.selected=false;r.cells=[]
-   try{if(r.d)r.cells=(await runWorker({op:'scan',blob:r.blob,manual:r.d,turn:r.rot})).cells}
+   r.nameInfo=null;delete r.draft
+   try{if(r.d)Object.assign(r,await runWorker({op:'scan',blob:r.blob,manual:r.d,turn:r.rot}))}
    finally{showReview15()}
   })
   r.tr=tr;$('rows15').append(tr)
@@ -1331,26 +1453,34 @@ function summary(){
  for(const r of pending){
   const same=pending.filter(t=>t.n===r.n&&t.d===r.d&&!t.foreign)
   const conflict=same.length>1,exists=meta.has(key(r.n,r.d))
-  const warn=r.reason|| (r.foreign?'다른 학급':!r.d||!r.n?'수동 선택 필요':!r.cells.length?'빈 활동지':conflict?'묶음 내 중복':exists?'저장본 있음':r.manual?'수동 지정':r.cells.length<lessons[r.d-1].length?'빈칸 확인':'')
-  if(r.selected){selected++;if(!r.n||!r.d||!r.cells.length||r.foreign||same.filter(t=>t.selected).length>1)valid=false}
+  const warn=r.reason|| (r.foreign?'다른 학급':r.outside?'인원수 늘린 뒤 다시 등록':r.draft?.includes('?')?'글꼴 이름 확인':!r.d||!r.n?'수동 선택 필요':!r.cells.length?'빈 활동지':conflict?'묶음 내 중복':exists?'저장본 있음':r.manual?'수동 지정':r.cells.length<lessons[r.d-1].length?'빈칸 확인':'')
+  if(r.selected){selected++;if(r.draft?.includes('?'))valid=false;if(!r.n||!r.d||!r.cells.length||r.outside||r.foreign||same.filter(t=>t.selected).length>1)valid=false}
   if(conflict&&r.n)dup++
-  if(!r.n||!r.d||r.foreign||!r.cells.length)err++
+  if(!r.n||!r.d||r.outside||r.foreign||!r.cells.length)err++
   r.tr.cells[4].textContent=r.d?r.cells.length+' / '+lessons[r.d-1].length:'—'
   r.tr.cells[5].textContent=warn||'자동 분류'
   r.tr.cells[5].style.color=warn?'#a6530d':'#16694e'
  }
  txt('reviewtitle','분류 확인 · '+selected+' / '+pending.length+'장 선택')
- txt('note15','중복 '+dup+'장 · 미분류 또는 제외 '+err+'장 · '+(valid?'체크한 장만 저장해요. 원본을 누르면 확대돼요.':'같은 번호와 일차는 한 장만 선택하고 번호와 일차를 확인하세요.'))
+ txt('note15',(pending.some(r=>r.nameInfo)?'글꼴 이름을 원본과 비교하고 틀린 글자와 ?를 고쳐 주세요. ':'')+'중복 '+dup+'장 · 미분류 또는 제외 '+err+'장 · '+(valid?'체크한 장만 저장해요. 원본을 누르면 확대돼요.':'중복 선택, 번호, 일차와 글꼴 이름의 ? 표시를 확인하세요.'))
  $('commit15').disabled=!selected||!valid
 }
 async function commit(){
  const selected=pending.filter(r=>r.selected)
- if(selected.some(r=>!r.n||!r.d||r.foreign||!r.cells.length)||new Set(selected.map(r=>key(r.n,r.d))).size!==selected.length)throw Error('중복 장과 번호를 먼저 확인하세요.')
+ if(selected.some(r=>!r.n||!r.d||r.outside||r.foreign||!r.cells.length)||new Set(selected.map(r=>key(r.n,r.d))).size!==selected.length)throw Error('중복 장과 번호를 먼저 확인하세요.')
  const replace=selected.filter(r=>meta.has(key(r.n,r.d)))
  if(replace.length&&!confirm('기존 '+replace.length+'장을 새 스캔으로 교체할까요?'))return
  if(!selected.length)return
  const records=selected.map(({n,d,cells})=>({n,d,cells}))
- await dbOp('pages',true,s=>{for(const r of records)meta.has(key(r.n,r.d))?s.put(r,key(r.n,r.d)):s.add(r,key(r.n,r.d))})
+ const updated=structuredClone(project)
+ for(const r of selected)if(r.d===1&&r.nameInfo)updated.people[r.n-1].font=r.draft.trim()
+ await new Promise((res,rej)=>{
+  const tx=db.transaction(['rooms','pages'],'readwrite'),s=tx.objectStore('pages')
+  tx.oncomplete=res;tx.onabort=()=>rej(Error('저장하지 못했어요. 저장 공간을 확인하세요.'))
+  tx.objectStore('rooms').put(updated,project.id)
+  for(const r of records)meta.has(key(r.n,r.d))?s.put(r,key(r.n,r.d)):s.add(r,key(r.n,r.d))
+ })
+ project.people=updated.people
  for(const r of records)meta.set(key(r.n,r.d),r.cells.length)
  $('lesson').value=records[0].d
  for(const r of selected)URL.revokeObjectURL(r.url)
@@ -1388,22 +1518,26 @@ async function fonts(ns,batch=false){
   }catch(e){checkStop();failed.push(n+'번 · '+e.message)}
  }
  if(items.length)saveAs(batch?zip15(items):new Blob([items[0].data],{type:'font/ttf'}),batch?safe(project.name)+'_손글씨.zip':items[0].name)
- msg(['글꼴 '+items.length+'개 완성'+(batch?' · 기본 활동지 미완료 '+(30-ns.length)+'명 제외':''),...failed].join('\n'))
+ msg(['글꼴 '+items.length+'개 완성'+(batch?' · 기본 활동지 미완료 '+(nums.length-ns.length)+'명 제외':''),...failed].join('\n'))
 }
 
 async function restore(file){
  const {format,room,records}=JSON.parse(await file.text())
- if(format!=='class15-1'||!Number.isInteger(room.id)||room.id<1||room.id>65535||typeof room.name!=='string'||room.people.length!==30||!room.people.every(p=>typeof p.name==='string'&&typeof p.font==='string')||!Array.isArray(records)||records.length>450)throw Error('학급 백업 파일을 확인해 주세요.')
+ if(format!=='class15-1'||!Number.isInteger(room.id)||room.id<1||room.id>65535||typeof room.name!=='string'||!Array.isArray(room.people)||room.people.length<1||room.people.length>40||(room.count!=null&&(!Number.isInteger(room.count)||room.count<1||room.count>room.people.length))||!room.people.every(p=>typeof p.name==='string'&&typeof p.font==='string')||!Array.isArray(records)||records.length>600)throw Error('학급 백업 파일을 확인해 주세요.')
  const seen=new Set()
  for(const r of records){
   const k=r.n*20+r.d
-  if(!nums.includes(r.n)||!days.includes(r.d)||seen.has(k)||!Array.isArray(r.cells)||!r.cells.length||r.cells.length>100)throw Error('백업의 학생 번호와 일차를 확인해 주세요.')
+  if(!range(room.people.length).includes(r.n)||!days.includes(r.d)||seen.has(k)||!Array.isArray(r.cells)||!r.cells.length||r.cells.length>100)throw Error('백업의 학생 번호와 일차를 확인해 주세요.')
   seen.add(k)
   for(const [c,data] of r.cells){if(c.length!==1||!lessons[r.d-1].includes(c))throw Error('활동지 종류가 달라요.');decode15(data)}
  }
  const existing=projects.find(p=>p.id===room.id)
  if(existing&&!confirm(room.name+' 학급에 백업을 합칠까요? 명단과 같은 일차의 저장본은 백업 내용으로 바뀝니다.'))return
  await new Promise((res,rej)=>{
+  if(existing&&existing.people.length>room.people.length){
+   room.count=room.count||room.people.length
+   room.people.push(...existing.people.slice(room.people.length))
+  }
   const tx=db.transaction(['rooms','pages'],'readwrite')
   tx.oncomplete=res;tx.onabort=()=>rej(Error('백업 저장에 실패했어요.'))
   tx.objectStore('rooms').put(room,room.id)
@@ -1413,7 +1547,69 @@ async function restore(file){
  await selectProject(room);msg(records.length+'장을 불러왔어요.')
 }
 $('newroom').onclick=()=>task(async()=>{const p=fresh(),name=prompt('새 학급 이름',p.name);if(!name?.trim())return;p.name=name.trim().slice(0,24);await dbOp('rooms',true,s=>s.put(p,p.id));projects.push(p);await selectProject(p)})
-$('room').onchange=()=>{project.name=$('room').value.trim()||'우리 반';selectRooms();draw();persist().catch(e=>msg(e.message))}
+function capacity(){
+ const n=Number($('capacity15').value)
+ if(!Number.isInteger(n)||n<1||n>40)throw Error('인원수를 1~40명 사이의 정수로 입력하세요.')
+ return n
+}
+async function settings(count,names=new Map()){
+ const name=$('room').value.trim()
+ if(!name)throw Error('반 이름을 적어 주세요.')
+ const p=structuredClone(project)
+ p.name=name;p.count=count
+ while(p.people.length<count)p.people.push({name:'',font:''})
+ if(count<nums.length&&nums.slice(count).some(n=>student(n).name||student(n).font||available(n).length)&&!confirm((count+1)+'번부터는 숨겨요. 인원수를 다시 늘리면 명단과 글씨가 복원됩니다. 계속할까요?'))return
+ const changes=[]
+ for(const [n,value] of names){
+  const item=p.people[n-1]
+  if(item.name!==value&&(item.name||item.font||available(n).length))changes.push(n)
+  item.name=value
+ }
+ if(changes.length&&!confirm(changes.join(', ')+'번 이름을 바꿀까요? 저장된 손글씨와 글꼴 이름은 기존 번호에 남아요. 다른 반이면 취소하고 새 학급을 만드세요.'))return
+ await dbOp('rooms',true,s=>s.put(p,p.id))
+ Object.assign(project,p);nums=range(count);selectRooms();draw()
+ msg(name+' · '+count+'명 저장 완료'+(names.size?' · 이름 '+names.size+'개 적용':''))
+}
+$('set15').onclick=()=>task(()=>settings(capacity()))
+function parseRoster(){
+ let lines=$('names15').value.trim().split(/\r?\n/).map(v=>v.trim()).filter(Boolean)
+ if(/^(?:(?:출석)?번호[\s,]+)?(?:학생\s*)?(?:이름|성명)$/.test(lines[0]))lines.shift()
+ if(!lines.length)throw Error('명단을 붙여넣어 주세요.')
+ const numbered=/^\d/.test(lines[0])
+ if(!numbered&&lines.length===1)lines=lines[0].split(/[\s,;]+/).filter(Boolean)
+ const names=new Map()
+ lines.forEach((line,i)=>{
+  const match=line.match(/^(\d+)(?:번|[\s.,):]+)\s*(.+)$/)
+  if(!!match!==numbered)throw Error((i+1)+'번째 줄의 번호와 이름을 확인하세요.')
+  const n=match?Number(match[1]):i+1,value=(match?match[2]:line).trim()
+  if(n<1||n>40)throw Error('번호는 1~40번까지 사용할 수 있어요.')
+  if(names.has(n))throw Error(n+'번이 중복됐어요.')
+  if(!value||value.length>16||/[\t,;]/.test(value))throw Error(n+'번 이름을 확인하세요. 이름은 16자까지 가능해요.')
+  names.set(n,value)
+ })
+ if(!names.size)throw Error('이름을 확인하세요.')
+ const last=Math.max(...names.keys()),count=$('fit15').checked?last:capacity()
+ if(last>count)throw Error('마지막 번호가 '+last+'번이에요. 인원수 맞추기를 선택해 주세요.')
+ return {names,count}
+}
+function previewRoster(){
+ try{
+  const {names,count}=parseRoster()
+  txt('sample15',Array.from(names,([n,s])=>n+'번  '+s).join('\n'))
+  txt('feedback15',count+'명 중 '+names.size+'명 적용 · 입력하지 않은 번호는 유지돼요.')
+  $('accept15').disabled=false
+ }catch(e){txt('sample15','');txt('feedback15',e.message);$('accept15').disabled=true}
+}
+$('bulk15').onclick=()=>{
+ $('names15').value='';$('fit15').checked=false
+ $('paste15').showModal();previewRoster();$('names15').focus()
+}
+$('names15').oninput=$('fit15').onchange=previewRoster
+$('quit15').onclick=()=>$('paste15').close()
+$('accept15').onclick=()=>{
+ const {names,count}=parseRoster()
+ $('paste15').close();task(()=>settings(count,names))
+}
 $('projects').onchange=()=>task(()=>selectProject(projects.find(p=>p.id===Number($('projects').value))))
 $('backup').onclick=()=>task(async()=>{
  const records=await allPages()
@@ -1423,8 +1619,12 @@ $('backup').onclick=()=>task(async()=>{
 $('restore').onclick=()=>$('json15').click()
 $('json15').onchange=e=>{const f=e.target.files[0];e.target.value='';if(f)task(()=>restore(f))}
 $('lesson').onchange=draw
-$('print30').onclick=()=>task(()=>printSheets(nums))
-$('print1').onclick=()=>task(()=>printSheets([Number($('single15').value)]))
+function dirty15(){
+ if($('room').value.trim()===project.name&&Number($('capacity15').value)===nums.length)return false
+ msg('반 이름이나 인원수가 바뀌었어요. 먼저 설정 저장을 눌러 주세요.');return true
+}
+$('print30').onclick=()=>!dirty15()&&task(()=>printSheets(nums))
+$('print1').onclick=()=>!dirty15()&&task(()=>printSheets([Number($('single15').value)]))
 $('drop15').onclick=()=>$('scans15').click()
 $('drop15').ondragover=e=>e.preventDefault()
 $('drop15').ondrop=e=>{e.preventDefault();readScans(Array.from(e.dataTransfer.files))}
