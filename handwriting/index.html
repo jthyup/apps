@@ -383,7 +383,10 @@ function natural(D,symbols,name,notify,fix){
  if(woo&&(!P['ㅜ']||P['ㅜ'].w<woo.w*.8))P['ㅜ']=woo
  for(let t of T.slice(1)){P['T'+t]??=P['A'+t];if(!P['T'+t])need.push('받침 '+t)}
  if(need.length)throw Error('다음 글자나 자모를 읽지 못했어요. 빈칸과 순서를 확인해 주세요. '+need.join(', '))
- delete variants['ㅎ11'];P['Bㅃ']=P['Aㅃ'];P['Tㅂ']=P['Aㅂ'];P['Tㄷ']=P['Bㄷ']
+ // A tight split can leave one half of ㅃ, or strip the top strokes of ㅎ and ㅊ.
+ for(const key of ['ㅎ11','ㅃ00','ㅂ10','ㅂ11'])delete variants[key]
+ for(const l of 'ㅎㅊ')if(P['A'+l])P['T'+l]=P['A'+l]
+ P['Bㅂ']=P['Aㅂ'];P['Bㅃ']=P['Aㅃ'];P['Tㅂ']=P['Aㅂ'];P['Tㄷ']=P['Bㄷ']
  for(let l of 'ㅁㅅㅈㅊㅎ')P['B'+l]=P['A'+l]
  if(fix){
  for(let k in variants)if(k[0]==='ㄱ')delete variants[k]
