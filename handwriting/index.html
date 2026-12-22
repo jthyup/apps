@@ -923,4 +923,534 @@ go.onclick=()=>{
  job.postMessage({files:files.map(({blob,turn})=>({blob,turn})),name,fix:$('#fix').checked})
 }
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&job)invalidate()})
+</script><script>
+(()=>{
+'use strict'
+const one=document.querySelector('main'),head=document.querySelector('header'),help=head.querySelector('button')
+const nav=document.createElement('nav'),panel=document.createElement('main')
+nav.id='mode15';nav.innerHTML='<button aria-pressed="true">하루 완성</button><button aria-pressed="false">학급 프로젝트</button>'
+panel.id='class15';panel.hidden=true
+head.after(nav);one.after(panel)
+const css=document.createElement('style')
+css.textContent=`
+#mode15{display:flex;max-width:1076px;width:calc(100% - 64px);margin:22px auto 0;gap:4px}
+#mode15 button,#class15 button,#class15 select,#class15 input{padding:9px 14px;border:1px solid #d1ded6;border-radius:10px;background:white;color:#214b40;font:inherit;font-weight:600;min-width:0}
+#mode15 button[aria-pressed=true],#class15 .primary{background:#155e4c;color:#fff;border-color:#155e4c}
+#class15 .inline{display:flex;flex-wrap:wrap;align-items:center;gap:9px}
+#class15 .bar{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+#class15 .grid15{display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:stretch}
+#class15 section{margin:14px 0 0;padding:21px}
+#class15 h1{font-size:clamp(25px,4vw,36px);margin:24px 0 4px}
+#class15 h2{font-size:19px;margin:0 0 8px}
+#class15 small,#class15 p{font-size:14px;color:#547069}
+#class15 .tag{padding:4px 9px;border-radius:8px;background:#e6f4eb;color:#136448;font-size:13px;font-weight:700}
+#class15 .warn{background:#fff1d7;color:#8d4912}
+#class15 .dots{display:grid;grid-template-columns:repeat(10,1fr);gap:5px;margin:13px 0}
+#class15 .dots span{border-radius:6px;text-align:center;padding:4px 0;font-size:13px;background:#f1f3ef;color:#60726e}
+#class15 .dots .yes{background:#17634d;color:white}
+#class15 .dots .partial{background:#ffdf95;color:#69420b}
+#class15 table{width:100%;border-collapse:collapse;white-space:nowrap;font-size:14px}
+#class15 td,#class15 th{text-align:left;border-bottom:1px solid #e6ece8;padding:8px 6px}
+#class15 th{color:#527069;background:#f5f8f5;position:sticky;top:0}
+#class15 td input{padding:6px;width:140px;font-weight:400}
+#class15 td button,#class15 td select{font-size:13px;padding:6px 8px}
+#class15 .scroll{overflow:auto;max-height:550px;margin-top:10px}
+#class15 .sub{font-size:13px;padding:7px 10px}
+#class15 .status{position:sticky;top:3px;z-index:3;white-space:pre-line;background:#e2f1e9;color:#145741;border-radius:10px;padding:12px;margin-top:14px;max-height:165px;overflow:auto}
+#class15 .status:empty,#class15 [hidden],#class15[hidden],main[hidden]{display:none!important}
+#class15 details{margin-top:12px;font-size:14px}
+#class15 summary{cursor:pointer;font-weight:700}
+#class15 .drop15{border:1.5px dashed #83b39f;width:100%;background:#f0f9f3;margin:10px 0;min-height:74px}
+#class15 .drop15:hover{background:#dcefe4}
+#class15 .meter{height:7px;background:#edf1ed;border-radius:6px;overflow:hidden}
+#class15 .meter div{background:#369075;height:100%}
+#class15 .name15{max-width:165px}
+#class15 img{width:76px;height:86px;object-fit:contain;cursor:zoom-in}
+#class15 .large{max-width:100%;width:auto;height:auto;cursor:default}
+#class15 button:disabled{opacity:.5}
+@media(max-width:800px){#mode15{width:calc(100% - 32px)}#class15 .grid15{display:block}#class15 section{padding:15px}#class15 .dots{grid-template-columns:repeat(10,1fr)}}
+`
+document.head.append(css)
+const $=id=>panel.querySelector('#'+id),txt=(id,v)=>$(id).textContent=v,pad=i=>String(i).padStart(2,'0')
+const range=n=>Array.from({length:n},(_,k)=>k+1),nums=range(30),days=range(15)
+const titles=['카레 한 숟갈의 힘','구름 공장의 비밀','회색 생쥐의 고백','다시 만난 카레','나를 닮은 색','운동장의 보물','책 속의 바다','비 오는 하굣길','별빛 우체국','작은 텃밭','우리 반 음악회','숲속 탐정단','내일의 나에게','숫자와 기호','마지막 글자 연습']
+const stories=[
+'나는 어떤 색을 닮았을까 아침마다 활짝 웃을 때는 노란 해바라기 같아 친구의 고민을 가만히 들어 줄 때는 잔잔한 초록 호수가 되지 신나게 달릴 때는 빨간 불꽃처럼 빛나 나는 날마다 다른 색으로 반짝이는 멋진 사람이야',
+'쉬는 시간에 운동장 구석에서 낡은 지도를 주웠어 굵은 화살표를 따라 미끄럼틀 뒤로 갔지 돌멩이 밑에서 작은 쪽지가 나왔어 가장 소중한 보물은 바로 곁에 있대 고개를 돌리니 함께 뛴 친구들이 환하게 웃고 있었어',
+'도서관에서 파란 책을 펼쳤더니 파도 소리가 들렸어 어느새 나는 깊은 바닷속을 헤엄치고 있었지 줄무늬 물고기 떼와 춤을 추고 커다란 고래 등에 올라탔어 마지막 장을 덮자 주머니에 하얀 조개껍데기 하나가 남았어',
+'종이 울리자 갑자기 굵은 빗방울이 쏟아졌어 우산을 놓고 온 짝꿍에게 내 우산을 기울였지 어깨가 조금 젖었지만 둘이서 걷는 길은 즐거웠어 웅덩이를 폴짝 뛰어넘는 순간 구름 틈으로 눈부신 무지개가 나타났어',
+'깜깜한 밤 창문을 똑똑 두드리는 소리에 눈을 떴어 은빛 부엉이가 편지 한 통을 건넸지 달나라에서 보낸 초대장이었어 나는 빨리 답장을 써서 별 모양 봉투에 넣었어 다음 보름달이 뜨면 꼭 놀러 가겠다고 약속했어',
+'학교 텃밭에 심은 씨앗이 드디어 싹을 틔웠어 매일 흙이 마르지 않게 물을 주고 주변에 난 풀도 뽑아 줬지 며칠 뒤 잎사귀 뒤에 숨어 있던 달팽이를 만났어 한 잎쯤은 나눠 먹어도 좋겠다 싶어 살짝 인사를 건넸어',
+'오늘은 우리 반이 작은 음악회를 여는 날이야 빈 병에 콩을 넣고 흔드니 사각사각 멋진 소리가 났어 짝꿍은 양동이를 거꾸로 놓고 둥둥 북을 쳤지 서로의 소리에 귀를 기울이자 교실 가득 아름다운 노래가 퍼졌어',
+'숲길에 찍힌 발자국은 누구의 것일까 우리는 돋보기를 들고 발자국의 크기와 모양을 살폈어 젖은 낙엽 위에 길쭉한 자국이 두 개씩 이어졌지 그때 덤불 뒤에서 쫑긋 솟은 귀가 보였어 바로 귀여운 산토끼였구나',
+'미래의 나는 어떤 꿈을 꾸고 있을까 아직은 어려운 일도 많지만 조금씩 용기를 내 보려고 해 틀린 문제는 다시 풀고 서툰 글씨도 천천히 써 볼 거야 오늘의 작은 노력이 모여 내일은 어제보다 한 뼘 더 자라 있을 거야'
+]
+const sheets15=JSON.parse(document.getElementById('layouts').textContent).map(row=>row.map(v=>v[0]).join(''))
+const lessons=[...sheets15.slice(0,4),...stories.map(s=>s.replace(/ /g,'')),sheets15[4],'가까나다딸라마바빠시싼아자짝찮카타판하구꼬눈두뜨로모보쁜수쏙으주쪽추크토푸흔가매야얘어에려예고요우유으이먹밖몫한앉많쏟갈읽삶넓곬핥읊싫삼입값옷있강젖꽃엌밑옆좋음응준줄교최빼삐브뷰']
+const options=(a,label)=>a.map(i=>'<option value="'+i+'">'+label(i)+'</option>').join('')
+panel.innerHTML=`
+<div class="bar"><div><h1>우리 반 손글씨 <em>15일 완성</em></h1><p>하루 한 장씩, 30명의 글씨를 번호별로 모아요.</p></div><span class="tag" id="total15"></span></div>
+<section><div class="bar"><div class="inline"><select id="projects" aria-label="학급 선택"></select><input id="room" class="name15" aria-label="학급 이름" maxlength="24"><button id="newroom" class="sub">＋ 새 학급</button></div><div class="inline"><button id="backup" class="sub">백업 저장</button><button id="restore" class="sub">백업 불러오기</button><input hidden id="json15" type="file" accept=".json"></div></div>
+<p>이 브라우저에만 저장돼요. 다른 PC에서는 백업 파일을 불러오세요. 사이트 데이터를 지우기 전에도 꼭 백업해 주세요.</p>
+<details id="guide15"><summary>학급 프로젝트 사용 방법</summary><ol><li>아래 명단에서 이름과 글꼴 이름을 입력하세요. 번호만 사용해도 돼요.</li><li>해당 일차의 전용 활동지를 인쇄해 번호에 맞게 나눠 주세요. 위아래 인식표와 모서리 네모는 가리지 마세요.</li><li>30장을 한꺼번에 200~300dpi 컬러 또는 회색조로 스캔하세요. JPEG 압축 PDF 또는 JPG·PNG를 사용하세요.</li><li>분류 결과를 확인하고 저장하세요. 빠진 번호는 개별 인쇄해 나중에 보충할 수 있어요.</li><li>1~4일차는 기본 글자, 5~13일차는 이야기, 14일차는 기호, 15일차는 주요 글자 복습이에요. 기본 4일분부터 폰트를 만들 수 있어요.</li></ol></details></section>
+<div class="status" role="status" id="msg15"></div><button hidden id="cancel15">작업 중지</button>
+<div class="grid15"><section><h2>1. 활동지 받기</h2>
+<div class="inline"><select id="lesson" aria-label="활동지 일차">${options(days,i=>i+'일차 · '+titles[i-1])}</select><select id="size15" aria-label="종이 크기"><option>A4</option><option>B4</option></select></div><p id="count15"></p>
+<div class="inline"><button class="primary" id="print30">30명 PDF 받기</button><select id="single15" aria-label="개별 인쇄 번호">${options(nums,i=>i+'번')}</select><button id="print1">한 장 받기</button></div>
+<p>학급 전용 인식표가 있어요. 하루 완성 활동지와 구분해 주세요.</p></section>
+<section><h2>2. 스캔 자동 분류</h2><p>번호와 일차가 섞여 있어도 인식표를 읽어 분류해요.</p><input type="file" hidden id="scans15" multiple accept=".pdf,.jpg,.jpeg,.png"><button id="drop15" class="drop15">＋ 스캔 파일 선택 또는 끌어놓기</button><small>JPEG 압축 PDF · JPG · PNG　/　한 번에 최대 60장</small></section></div>
+<section hidden id="review15"><div class="bar"><h2 id="reviewtitle"></h2><div class="inline"><button id="discard15">취소</button><button class="primary" id="commit15">분류 결과 저장</button></div></div><p id="note15"></p><div class="scroll"><table><thead><tr><th>저장</th><th>원본</th><th>번호</th><th>일차</th><th>인식</th><th>상태</th></tr></thead><tbody id="rows15"></tbody></table></div></section>
+<section><div class="bar"><h2 id="daytitle"></h2><small>초록 · 제출　 노랑 · 빈칸 있음　 회색 · 미제출</small></div><div id="dots" class="dots"></div><p id="missing"></p></section>
+<section><div class="bar"><h2>3. 학생별 진행 상황</h2><button class="primary" id="zip15">제작 가능한 폰트 ZIP 받기</button></div>
+<p>1~4일차를 모으면 개별 제작이 가능해요. 15일차까지 모은 뒤 최종본을 받으세요.</p>
+<div class="scroll"><table><thead><tr><th>번호</th><th>이름 (선택)</th><th>글꼴 이름</th><th>제출</th><th>선택한 날</th><th>글꼴</th></tr></thead><tbody id="list15"></tbody></table></div></section>
+<dialog id="preview15"><button>닫기 ×</button><img class="large" alt="스캔 미리보기"></dialog>`
+
+const encoder=new TextEncoder(),bytes=s=>encoder.encode(s),wait=()=>new Promise(r=>setTimeout(r,0))
+function code15(id,n,d){
+ const bits=[1,0,1,1,0,0,1]
+ for(const [v,len] of [[id,16],[n,5],[d,4]])for(let i=len-1;i>=0;i--)bits.push((v>>i)&1)
+ let crc=0
+ for(const bit of bits)crc=((crc<<1)^(((crc>>7)^bit)?7:0))&255
+ for(let i=7;i>=0;i--)bits.push((crc>>i)&1)
+ return bits
+}
+function grid15(chars){
+ return Array.from(chars,(c,i)=>[c,(21+21.8*(i%10))/257,(66+27.6*Math.floor(i/10))/363.8,18.8/257,18.8/363.8])
+}
+const jpeg=c=>new Promise((res,rej)=>c.toBlob(b=>b?res(b):rej(Error('활동지를 만들지 못했어요.')),'image/jpeg',.94))
+function paperCanvas(h){
+ const a=document.createElement('canvas')
+ a.width=2056;a.height=Math.round(h*8)
+ const g=a.getContext('2d');g.scale(8,8);g.fillStyle='#fff';g.fillRect(0,0,257,h)
+ return [a,g]
+}
+function label(g,s,x,y,size,color='#173e35',align='left',width=220){
+ g.font='bold '+(size*8)+'px "Malgun Gothic","Apple SD Gothic Neo",sans-serif'
+ g.save();g.scale(1/8,1/8);g.textAlign=align;g.fillStyle=color;g.fillText(s,8*x,8*y,8*width);g.restore()
+}
+function mark(g,x,y){
+ g.fillStyle='#000';g.fillRect(x-2.6,y-2.6,5.2,5.2)
+}
+function band(g,bits,y){
+ g.fillStyle='#000';bits.forEach((b,i)=>{if(b)g.fillRect(48.5+i*4,y-2.4,4.01,4.8)})
+}
+function sheetBody(day){
+ const [c,g]=paperCanvas(363.8)
+ for(let x of [13,244])for(let y of [13,351])mark(g,x,y)
+ label(g,titles[day-1],20,44,7.4)
+ label(g,(day===14?'숫자와 기호를':'위 글자를')+' 한 칸에 하나씩 검은 펜으로 써요.',236,43,4.2,'#435c55','right',120)
+ g.fillStyle='#cee5df';g.fillRect(20,49,217,.45)
+ for(const [ch,x,y,w,h] of grid15(lessons[day-1])){
+  g.strokeStyle='#aec8c8';g.lineWidth=.28;g.strokeRect(x*257,y*363.8,w*257,h*363.8)
+  label(g,ch,(x+w/2)*257,y*363.8-2,5.5,'#203e38','center',16)
+ }
+ label(g,'손글씨 공방   /   15일 학급 프로젝트',21,342,3.6)
+ label(g,'위아래 인식표와 검은 네모를 깨끗하게 유지해 주세요.',237,342,3.4,'#52675f','right')
+ return c
+}
+async function printSheets(students){
+ const day=dayNow(),isA=$('size15').value==='A4',width=isA?210:257,height=isA?297:364
+ const pw=(width*72/25.4).toFixed(3),ph=(height*72/25.4).toFixed(3)
+ const objs=[null],push=a=>(objs.push(a),objs.length-1)
+ const stream=(data,dict='')=>new Blob(['<< '+dict+' /Length '+data.size+' >>\nstream\n',data,'\nendstream'])
+ async function image(c){return push(stream(await jpeg(c),'/Type /XObject /Subtype /Image /Width '+c.width+' /Height '+c.height+' /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode'))}
+ push('<< /Type /Catalog /Pages 2 0 R >>');push('')
+ const body=await image(sheetBody(day)),pages=[]
+ for(const n of students){
+  checkStop()
+  msg('활동지 제작 중 · '+(pages.length+1)+' / '+students.length)
+  const [c,g]=paperCanvas(28),bits=code15(project.id,n,day)
+  for(let x of [13,244])mark(g,x,13)
+  band(g,bits,12)
+  label(g,project.name,21,25,4.5,'#155e4c','left',60)
+  label(g,day+'일차  /  15일',128,25,5,'#155e4c','center')
+  label(g,n+'번   '+(student(n).name||'이름 ______________'),236,25,5,'#142c28','right',72)
+  const top=await image(c),[foot,ctx]=paperCanvas(15)
+  for(let x of [13,244])mark(ctx,x,2.2)
+  band(ctx,bits,3)
+  const bottom=await image(foot)
+  const draw=(k,h,y)=>'q '+pw+' 0 0 '+(ph*h/363.8).toFixed(4)+' 0 '+(ph*y/363.8).toFixed(4)+' cm /'+k+' Do Q\n'
+  const content=push(stream(new Blob([draw('B',363.8,0),draw('T',28,335.8),draw('F',15,0)])))
+  pages.push(push('<< /Type /Page /Parent 2 0 R /MediaBox [0 0 '+pw+' '+ph+'] /Resources << /XObject << /B '+body+' 0 R /T '+top+' 0 R /F '+bottom+' 0 R >> >> /Contents '+content+' 0 R >>'))
+ }
+ objs[2]='<< /Type /Pages /Count '+pages.length+' /Kids ['+pages.map(i=>i+' 0 R').join(' ')+'] >>'
+ const chunks=['%PDF-1.4\n'];let offset=9,refs='0000000000 65535 f \n'
+ for(let i=1;i<objs.length;i++){
+  refs+=String(offset).padStart(10,'0')+' 00000 n \n'
+  let b=new Blob([i+' 0 obj\n',objs[i],'\nendobj\n']);offset+=b.size;chunks.push(b)
+ }
+ chunks.push('xref\n0 '+objs.length+'\n'+refs+'trailer\n<< /Size '+objs.length+' /Root 1 0 R >>\nstartxref\n'+offset+'\n%%EOF')
+ saveAs(new Blob(chunks,{type:'application/pdf'}),safe(project.name)+'_'+pad(day)+'일차_'+(students.length===1?students[0]+'번':'30명')+'_'+$('size15').value+'.pdf')
+ msg(day+'일차 활동지 '+pages.length+'장 준비 완료 · 단면으로 인쇄해 주세요.')
+}
+
+function readMark15(reg,rev){
+ const {point,pixels}=reg
+ const found=[]
+ for(const y of [12,351.8]){
+  const bits=[]
+  for(let i=0;i<40;i++){
+   let dark=0
+   for(const dx of [-.85,0,.85])for(const dy of [-.85,0,.85]){
+    const x=50.5+4*i+dx
+    const [u,v]=point(rev?1-x/257:x/257,rev?1-(y+dy)/363.8:(y+dy)/363.8)
+    if(pixels[(v*2482+u)*4+1]<135)dark++
+   }
+   bits.push(+(dark>4))
+  }
+  const num=(a,b)=>parseInt(bits.slice(a,b).join(''),2)
+  const id=num(7,23),n=num(23,28),d=num(28,32)
+  if(n>=1&&n<=30&&d>=1&&d<=15&&bits.join('')===code15(id,n,d).join(''))found.push({id,n,d})
+ }
+ if(found.length===2&&JSON.stringify(found[0])!==JSON.stringify(found[1]))throw Error('위·아래 인식표가 달라요.')
+ return found[0]
+}
+function pack15(a){
+ const arr=new Uint8Array(2+Math.ceil(a.w*a.h/8));arr[0]=a.w;arr[1]=a.h
+ let i=0;for(const row of a)for(const b of row){if(b)arr[2+(i>>3)]|=1<<(i%8);i++}
+ return btoa(String.fromCharCode(...arr))
+}
+function decode15(s){
+ const a=atob(s),w=a.charCodeAt(0),h=a.charCodeAt(1)
+ if(!(w>0&&h>0&&w<=146&&h<=146&&a.length===2+Math.ceil(w*h/8)))throw Error('잘못된 글자 데이터')
+ let i=0
+ const m=Array.from({length:h},()=>Uint8Array.from({length:w},()=>{const b=a.charCodeAt(2+(i>>3))>>(i%8)&1;i++;return b}))
+ m.w=w;m.h=h;return m
+}
+async function classWorker(e){
+ const {op,blob,lessons,records,name,fix,manual,turn=0}=e.data
+ try{
+ if(op==='font'){
+  const D={},symbols={},key=a=>Math.min(a.h,a.w)-Math.abs(a.h-a.w)*.3
+  for(const rec of records)for(const [c,data] of rec.cells){
+   const a=decode15(data),dict=rec.d===14?symbols:D
+   if(!dict[c]||key(a)>key(dict[c]))dict[c]=a
+  }
+  const missing=Array.from(new Set('가까나다딸라마바빠시싼아자짝찮카타판하구꼬눈두뜨로모보쁜수쏙으주쪽추크토푸흔가매야얘어에려예고요우유으이')).filter(c=>!D[c])
+  let bytes
+  try{bytes=natural(D,symbols,name,()=>{},fix)}catch(error){if(missing.length)throw Error('15일차에서 다음 글자를 보충해 주세요 · '+missing.join(' '));throw error}
+  postMessage({bytes},[bytes.buffer]);return
+ }
+ let canvas=await readPage(blob,turn),reg=registration(canvas,0)
+ let code=readMark15(reg,false),reverse=readMark15(reg,true)
+ if(code&&reverse)throw Error('방향을 판별할 수 없어요.')
+ if(reverse){
+  canvas.width=1;canvas=await readPage(blob,(turn+2)%4);code=reverse
+ }
+ if(!code&&!manual){postMessage({unknown:true});return}
+ const d=manual||code.d
+ const cells=scan15(canvas,d===14?4:0,grid15(lessons[d-1])).map(([c,a])=>[c,pack15(a)])
+ canvas.width=1
+ postMessage({code,cells,rot:(turn+(reverse?2:0))%4})
+ }catch(err){postMessage({error:err.message})}
+}
+function spawn15(){
+ const src=document.querySelector('#engine').textContent
+ const scanSrc=src.slice(src.indexOf('function scan('),src.indexOf('async function readPage')).replace('scan(canvas,page)','scan15(canvas,page,grid)').replace('sheets[page]','grid')
+ const recover=`
+ if(marks.filter(Boolean).length===2){
+  const j=marks[0]&&marks[1]?0:marks[2]&&marks[3]?2:-1
+  if(j>=0){
+   const dx=marks[j+1][0]-marks[j][0],dy=marks[j+1][1]-marks[j][1],k=(j?-1:1)*338/231
+   if(dx>1950&&dx<2350&&Math.abs(dy)<160)for(let l=0;l<2;l++)marks[(j^2)+l]=[marks[j+l][0]-dy*k,marks[j+l][1]+dx*k]
+  }
+ }
+ `
+ const core=src.slice(0,src.lastIndexOf('onmessage=')).replace('const absent=marks.indexOf(null)',recover+'const absent=marks.indexOf(null)')
+ const data=[core,scanSrc,code15,grid15,readMark15,pack15,decode15,'onmessage='+classWorker].join('\n')
+ const url=URL.createObjectURL(new Blob([data],{type:'text/javascript'}))
+ const worker=new Worker(url);URL.revokeObjectURL(url);return worker
+}
+let activeWorker,rejectJob,stopped=false,busy=false
+function runWorker(data){
+ checkStop()
+ return new Promise((res,rej)=>{
+  const w=activeWorker||(activeWorker=spawn15());rejectJob=rej
+  w.onmessage=e=>{rejectJob=null;e.data.error?rej(Error(e.data.error)):res(e.data)}
+  w.onerror=e=>{w.terminate();activeWorker=null;rej(Error(e.message||'처리 오류'))}
+  w.postMessage({...data,lessons})
+ })
+}
+function checkStop(){if(stopped)throw Error('작업을 중지했어요.')}
+function stop(){if(!busy)return;stopped=true;activeWorker?.terminate();activeWorker=null;rejectJob?.(Error('작업을 중지했어요.'))}
+$('cancel15').onclick=stop
+function msg(v){txt('msg15',v)}
+const safe=s=>s.replace(/[\\/:*?"<>|\x00-\x1f]/g,'').trim()||'우리반'
+function saveAs(blob,name){
+ const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),60000)
+}
+let db,project,projects=[],pending=[],meta=new Map(),dayNow=()=>Number($('lesson').value),student=n=>project.people[n-1]
+function dbOpen(){
+ return new Promise((res,rej)=>{
+  const open=indexedDB.open('handwriting-class15-v1',1)
+  open.onupgradeneeded=()=>{for(const name of ['rooms','pages'])open.result.createObjectStore(name)}
+  open.onsuccess=()=>{db=open.result;res()}
+  open.onerror=()=>rej(Error('브라우저의 사이트 데이터 저장을 허용해 주세요.'))
+ })
+}
+function dbOp(name,write,fn){
+ return new Promise((res,rej)=>{
+ const tx=db.transaction(name,write?'readwrite':'readonly'),req=fn(tx.objectStore(name))
+ tx.oncomplete=()=>res(req?.result)
+ tx.onabort=()=>rej(Error('저장 실패 · 저장 공간을 확인하고 백업해 주세요.'))
+ })
+}
+const persist=()=>dbOp('rooms',true,s=>s.put(project,project.id))
+const key=(n,d)=>project.id*1000+n*20+d
+const getPage=(n,d)=>dbOp('pages',false,s=>s.get(key(n,d)))
+const allPages=()=>dbOp('pages',false,s=>s.getAll(IDBKeyRange.bound(key(0,0),key(31,0))))
+const fresh=()=>{let id;do{id=crypto.getRandomValues(new Uint16Array(1))[0]}while(!id||projects.some(p=>p.id===id))
+ return {id,name:'우리 반 '+(projects.length+1),people:nums.map(()=>({name:'',font:''}))}}
+function fontName(n){const p=student(n);return safe(p.font||((p.name||project.name+' '+pad(n)+'번')+'체'))}
+function complete(n){return [1,2,3,4].every(d=>meta.has(key(n,d)))}
+function available(n){return days.filter(d=>meta.has(key(n,d)))}
+function selectRooms(){
+ $('projects').replaceChildren(...projects.map(p=>new Option(p.name+' · '+p.id,p.id)))
+ $('projects').value=project.id;$('room').value=project.name
+}
+async function selectProject(p){
+ project=p;selectRooms();meta.clear()
+ for(const rec of await allPages())meta.set(key(rec.n,rec.d),rec.cells.length)
+ localStorage.setItem('class15:last',String(p.id))
+ $('lesson').value=days.find(d=>nums.some(n=>!meta.has(key(n,d))))||15
+ draw()
+}
+function draw(){
+ const d=dayNow(),total=lessons[d-1].length,missing=nums.filter(n=>!meta.has(key(n,d)))
+ txt('total15',meta.size+' / 450장 저장')
+ txt('daytitle',d+'일차 · '+titles[d-1]+'　'+(30-missing.length)+'/30명')
+ txt('count15','한 명당 한 장 · '+total+'칸 · '+(d===14?'숫자와 기호':'한글'))
+ txt('missing',missing.length?'미제출　'+missing.join(' · ')+'번':'30명 모두 제출했어요.')
+ $('dots').innerHTML=nums.map(n=>{const c=meta.get(key(n,d));return '<span class="'+(c==null?'':c<total?'partial':'yes')+'">'+n+'</span>'}).join('')
+ $('list15').replaceChildren()
+ for(const n of nums){
+  const tr=document.createElement('tr'),have=available(n),count=meta.get(key(n,d))
+  tr.innerHTML='<td>'+pad(n)+'</td><td><input maxlength="16" aria-label="'+n+'번 이름" placeholder="선택"></td><td><input maxlength="32" aria-label="'+n+'번 글꼴 이름"></td><td>'+have.length+' / 15<div class="meter"><div style="width:'+have.length/15*100+'%"></div></div></td><td>'+(count==null?'미제출':count+'/'+total+'칸')+'</td><td><button>TTF 받기</button></td>'
+  const [a,b]=tr.querySelectorAll('input')
+  a.value=student(n).name;b.value=student(n).font;b.placeholder=fontName(n)
+  for(const [el,k] of [[a,'name'],[b,'font']])el.onchange=()=>{student(n)[k]=el.value.trim();b.placeholder=fontName(n);persist().catch(e=>msg(e.message))}
+  tr.cells[3].title='빠진 일차 · '+(days.filter(d=>!have.includes(d)).join(', ')||'없음')
+  const btn=tr.querySelector('button');btn.disabled=!complete(n);btn.onclick=()=>task(()=>fonts([n]))
+  if(!complete(n))btn.title='1~4일차가 필요해요.'
+  $('list15').append(tr)
+ }
+ $('zip15').disabled=!nums.some(complete)
+}
+function lock(){
+ for(const el of panel.querySelectorAll('button,input,select')){
+  if(el.id==='cancel15'||el.closest('#preview15'))continue
+  if(busy){el.dataset.off=el.disabled?'1':'0';el.disabled=true}
+  else if(el.dataset.off){el.disabled=el.dataset.off==='1';delete el.dataset.off}
+ }
+ for(const id of ['projects','newroom','restore','drop15'])$(id).disabled=busy||!!pending.length
+ $('cancel15').hidden=!busy
+}
+async function task(fn){
+ if(busy)return
+ stopped=false;busy=true;lock();msg('')
+ try{await fn()}catch(e){msg(e.message||String(e))}
+ finally{busy=false;activeWorker?.terminate();activeWorker=null;rejectJob=null;lock()}
+}
+
+async function* pages15(file){
+ if(file.type!=='application/pdf'&&!/\.pdf$/i.test(file.name)){yield file;return}
+ const a=new Uint8Array(await file.arrayBuffer());let count=0
+ for(let i=0;i<a.length-3;i++){
+  if(a[i]!==255||a[i+1]!==216||a[i+2]!==255)continue
+  let start=i,j=i+2
+  while(j<a.length-3&&a[j]===255&&a[j+1]!==218){const n=a[j+2]*256+a[j+3];if(n<2)break;j+=2+n}
+  if(j>=a.length-3||a[j+1]!==218)continue
+  i=j
+  while(i<a.length-1&&!(a[i]===255&&a[i+1]===217))i++
+  if(i-start<10000)continue
+  const b=file.slice(start,i+2,'image/jpeg'),pic=await createImageBitmap(b).catch(()=>null)
+  if(!pic)continue
+  const ok=Math.min(pic.width,pic.height)>=650
+  pic.close()
+  if(ok){count++;yield b}
+ }
+ if(!count)throw Error('JPEG 압축 PDF가 아니에요. JPG·PNG 파일 또는 복합기의 JPEG 압축 PDF를 선택하세요.')
+}
+function discard(){
+ for(const r of pending)URL.revokeObjectURL(r.url)
+ pending=[];$('review15').hidden=true;$('rows15').replaceChildren();if(!busy)lock()
+}
+async function readScans(list){
+ if(!list.length||pending.length||busy)return
+ await task(async()=>{
+ let queue=[]
+ try{
+ for(const file of list)for await(const blob of pages15(file)){
+  checkStop()
+  if(queue.length>=60)throw Error('한 번에 60장까지 넣어 주세요.')
+  msg('인식표를 읽고 있어요 · '+(queue.length+1)+'장')
+  const pic=await createImageBitmap(blob),turn=pic.width>pic.height?1:0
+  const thumb=document.createElement('canvas');thumb.width=turn?540:382;thumb.height=turn?382:540
+  thumb.getContext('2d').drawImage(pic,0,0,thumb.width,thumb.height);pic.close()
+  let result
+  try{result=await runWorker({op:'scan',blob,turn})}catch(e){checkStop();result={reason:e.message}}
+  const {code,cells=[]}=result,foreign=code&&code.id!==project.id
+  const r={n:code?.n||0,d:code?.d||0,rot:result.rot??turn,blob,cells,foreign,reason:result.reason,manual:!code,url:URL.createObjectURL(await jpeg(thumb))}
+  r.selected=!!code&&!foreign&&!meta.has(key(r.n,r.d))&&cells.length>=Math.ceil(.65*lessons[r.d-1].length)
+  queue.push(r)
+ }
+ checkStop()
+ pending=queue
+ for(const r of pending)if(pending.some(other=>other!==r&&other.n===r.n&&other.d===r.d&&!other.foreign))r.selected=false
+ showReview15();msg('원본 '+pending.length+'장 · 스캔 장수와 번호를 확인한 뒤 저장하세요.')
+ $('review15').scrollIntoView({block:'start'})
+ }catch(e){for(const r of queue)URL.revokeObjectURL(r.url);throw e}
+ })
+}
+function showReview15(){
+ $('review15').hidden=false;$('rows15').replaceChildren()
+ for(const [i,r] of pending.entries()){
+  const tr=document.createElement('tr')
+  tr.innerHTML='<td><input type="checkbox" aria-label="'+(i+1)+'번째 저장"></td><td><img alt="원본 '+(i+1)+'"></td><td><select aria-label="학생 번호"><option value="0">선택</option>'+options(nums,k=>k+'번')+'</select></td><td><select aria-label="제출 일차"><option value="0">선택</option>'+options(days,k=>k+'일차')+'</select></td><td></td><td></td>'
+  const [num,day]=tr.querySelectorAll('select'),img=tr.querySelector('img'),box=tr.querySelector('input')
+  img.src=r.url;img.style.transform='rotate('+r.rot*90+'deg)'
+  img.onclick=()=>{const dialog=$('preview15'),big=dialog.querySelector('img');big.src=r.url;big.style.transform=img.style.transform;dialog.showModal()}
+  num.value=r.n;day.value=r.d
+  num.disabled=day.disabled=!!r.foreign||!!r.reason
+  box.disabled=!r.cells.length||!!r.foreign
+  box.checked=r.selected
+  box.onchange=()=>{r.selected=box.checked;summary()}
+  num.onchange=()=>{r.n=Number(num.value);r.selected=false;box.checked=false;r.manual=true;summary()}
+  day.onchange=()=>task(async()=>{
+   r.d=Number(day.value);r.manual=true;r.selected=false;r.cells=[]
+   try{if(r.d)r.cells=(await runWorker({op:'scan',blob:r.blob,manual:r.d,turn:r.rot})).cells}
+   finally{showReview15()}
+  })
+  r.tr=tr;$('rows15').append(tr)
+ }
+ summary()
+}
+function summary(){
+ let valid=true,selected=0,dup=0,err=0
+ for(const r of pending){
+  const same=pending.filter(t=>t.n===r.n&&t.d===r.d&&!t.foreign)
+  const conflict=same.length>1,exists=meta.has(key(r.n,r.d))
+  const warn=r.reason|| (r.foreign?'다른 학급':!r.d||!r.n?'수동 선택 필요':!r.cells.length?'빈 활동지':conflict?'묶음 내 중복':exists?'저장본 있음':r.manual?'수동 지정':r.cells.length<lessons[r.d-1].length?'빈칸 확인':'')
+  if(r.selected){selected++;if(!r.n||!r.d||!r.cells.length||r.foreign||same.filter(t=>t.selected).length>1)valid=false}
+  if(conflict&&r.n)dup++
+  if(!r.n||!r.d||r.foreign||!r.cells.length)err++
+  r.tr.cells[4].textContent=r.d?r.cells.length+' / '+lessons[r.d-1].length:'—'
+  r.tr.cells[5].textContent=warn||'자동 분류'
+  r.tr.cells[5].style.color=warn?'#a6530d':'#16694e'
+ }
+ txt('reviewtitle','분류 확인 · '+selected+' / '+pending.length+'장 선택')
+ txt('note15','중복 '+dup+'장 · 미분류 또는 제외 '+err+'장 · '+(valid?'체크한 장만 저장해요. 원본을 누르면 확대돼요.':'같은 번호와 일차는 한 장만 선택하고 번호와 일차를 확인하세요.'))
+ $('commit15').disabled=!selected||!valid
+}
+async function commit(){
+ const selected=pending.filter(r=>r.selected)
+ if(selected.some(r=>!r.n||!r.d||r.foreign||!r.cells.length)||new Set(selected.map(r=>key(r.n,r.d))).size!==selected.length)throw Error('중복 장과 번호를 먼저 확인하세요.')
+ const replace=selected.filter(r=>meta.has(key(r.n,r.d)))
+ if(replace.length&&!confirm('기존 '+replace.length+'장을 새 스캔으로 교체할까요?'))return
+ if(!selected.length)return
+ const records=selected.map(({n,d,cells})=>({n,d,cells}))
+ await dbOp('pages',true,s=>{for(const r of records)meta.has(key(r.n,r.d))?s.put(r,key(r.n,r.d)):s.add(r,key(r.n,r.d))})
+ for(const r of records)meta.set(key(r.n,r.d),r.cells.length)
+ $('lesson').value=records[0].d
+ for(const r of selected)URL.revokeObjectURL(r.url)
+ pending=pending.filter(r=>!r.selected)
+ if(pending.length)showReview15();else discard()
+ draw();msg(records.length+'장을 저장했어요.'+(pending.length?' 남은 '+pending.length+'장은 확인 후 저장하거나 취소하세요.':''))
+}
+function zip15(items){
+ const tbl=Array.from({length:256},(_,n)=>{for(let j=0;j<8;j++)n=n&1?0xedb88320^(n>>>1):n>>>1;return n})
+ const u16=x=>[x&255,(x>>8)&255],u32=x=>[...u16(x),...u16(x>>>16)]
+ let offset=0,local=[],central=[]
+ for(const {data,name} of items){
+  let crc=-1
+  for(let i=0;i<data.length;i++)crc=(crc>>>8)^tbl[(crc^data[i])&255]
+  const fn=bytes(name),info=[20,0,0,8,0,0,0,0,33,0,...u32(~crc),...u32(data.length),...u32(data.length),...u16(fn.length),0,0]
+  const hd=Uint8Array.from([80,75,3,4,...info,...fn])
+  local.push(hd,data);central.push(Uint8Array.from([80,75,1,2,20,0,...info,...Array(10).fill(0),...u32(offset),...fn]));offset+=hd.length+data.length
+ }
+ const dir=new Blob(central),n=items.length
+ return new Blob([...local,dir,Uint8Array.from([80,75,5,6,0,0,0,0,...u16(n),...u16(n),...u32(dir.size),...u32(offset),0,0])],{type:'application/zip'})
+}
+async function fonts(ns,batch=false){
+ const items=[],failed=[],names=new Set()
+ for(const n of ns){
+  checkStop();const name=fontName(n)
+  if(names.has(name))throw Error('같은 글꼴 이름이 있어요. 학생별로 다르게 입력해 주세요.')
+  names.add(name)
+ }
+ for(const n of ns){
+  msg(n+'번 글꼴 제작 중 · '+(items.length+failed.length+1)+' / '+ns.length)
+  try{
+   const records=await Promise.all(available(n).map(d=>getPage(n,d)))
+   const {bytes:data}=await runWorker({op:'font',name:fontName(n),records})
+   items.push({name:pad(n)+'_'+fontName(n)+'.ttf',data})
+  }catch(e){checkStop();failed.push(n+'번 · '+e.message)}
+ }
+ if(items.length)saveAs(batch?zip15(items):new Blob([items[0].data],{type:'font/ttf'}),batch?safe(project.name)+'_손글씨.zip':items[0].name)
+ msg(['글꼴 '+items.length+'개 완성'+(batch?' · 기본 활동지 미완료 '+(30-ns.length)+'명 제외':''),...failed].join('\n'))
+}
+
+async function restore(file){
+ const {format,room,records}=JSON.parse(await file.text())
+ if(format!=='class15-1'||!Number.isInteger(room.id)||room.id<1||room.id>65535||typeof room.name!=='string'||room.people.length!==30||!room.people.every(p=>typeof p.name==='string'&&typeof p.font==='string')||!Array.isArray(records)||records.length>450)throw Error('학급 백업 파일을 확인해 주세요.')
+ const seen=new Set()
+ for(const r of records){
+  const k=r.n*20+r.d
+  if(!nums.includes(r.n)||!days.includes(r.d)||seen.has(k)||!Array.isArray(r.cells)||!r.cells.length||r.cells.length>100)throw Error('백업의 학생 번호와 일차를 확인해 주세요.')
+  seen.add(k)
+  for(const [c,data] of r.cells){if(c.length!==1||!lessons[r.d-1].includes(c))throw Error('활동지 종류가 달라요.');decode15(data)}
+ }
+ const existing=projects.find(p=>p.id===room.id)
+ if(existing&&!confirm(room.name+' 학급에 백업을 합칠까요? 명단과 같은 일차의 저장본은 백업 내용으로 바뀝니다.'))return
+ await new Promise((res,rej)=>{
+  const tx=db.transaction(['rooms','pages'],'readwrite')
+  tx.oncomplete=res;tx.onabort=()=>rej(Error('백업 저장에 실패했어요.'))
+  tx.objectStore('rooms').put(room,room.id)
+  for(const r of records)tx.objectStore('pages').put(r,room.id*1000+r.n*20+r.d)
+ })
+ projects=projects.filter(x=>x!==existing);projects.push(room)
+ await selectProject(room);msg(records.length+'장을 불러왔어요.')
+}
+$('newroom').onclick=()=>task(async()=>{const p=fresh(),name=prompt('새 학급 이름',p.name);if(!name?.trim())return;p.name=name.trim().slice(0,24);await dbOp('rooms',true,s=>s.put(p,p.id));projects.push(p);await selectProject(p)})
+$('room').onchange=()=>{project.name=$('room').value.trim()||'우리 반';selectRooms();draw();persist().catch(e=>msg(e.message))}
+$('projects').onchange=()=>task(()=>selectProject(projects.find(p=>p.id===Number($('projects').value))))
+$('backup').onclick=()=>task(async()=>{
+ const records=await allPages()
+ saveAs(new Blob([JSON.stringify({format:'class15-1',room:project,records})],{type:'application/json'}),safe(project.name)+'_'+project.id+'_학급백업.json')
+ msg('백업 '+records.length+'장 · 학생 정보와 글씨가 포함된 파일이므로 안전하게 보관하세요.')
+})
+$('restore').onclick=()=>$('json15').click()
+$('json15').onchange=e=>{const f=e.target.files[0];e.target.value='';if(f)task(()=>restore(f))}
+$('lesson').onchange=draw
+$('print30').onclick=()=>task(()=>printSheets(nums))
+$('print1').onclick=()=>task(()=>printSheets([Number($('single15').value)]))
+$('drop15').onclick=()=>$('scans15').click()
+$('drop15').ondragover=e=>e.preventDefault()
+$('drop15').ondrop=e=>{e.preventDefault();readScans(Array.from(e.dataTransfer.files))}
+$('scans15').onchange=e=>{const files=Array.from(e.target.files);e.target.value='';readScans(files)}
+$('discard15').onclick=()=>{discard();msg('저장하지 않은 스캔을 지웠어요.')}
+$('commit15').onclick=()=>task(commit)
+$('preview15').querySelector('button').onclick=()=>$('preview15').close()
+$('zip15').onclick=()=>task(()=>fonts(nums.filter(complete),true))
+const old=help.onclick
+function switchMode(show){
+ one.hidden=show;panel.hidden=!show
+ nav.children[0].setAttribute('aria-pressed',!show);nav.children[1].setAttribute('aria-pressed',show)
+ help.onclick=show?()=>{$('guide15').open=true;$('guide15').scrollIntoView()}:old
+ if(show&&!project)task(async()=>{
+  await dbOpen()
+  projects=await dbOp('rooms',false,s=>s.getAll())
+  if(!projects.length){const p=fresh();await dbOp('rooms',true,s=>s.put(p,p.id));projects.push(p)}
+  await selectProject(projects.find(p=>p.id===Number(localStorage.getItem('class15:last')))||projects[0])
+ })
+}
+function chooseMode(show){
+ switchMode(show)
+ try{history.replaceState(null,'',location.pathname+location.search+(show?'#class15':''))}catch{}
+}
+nav.children[0].onclick=()=>chooseMode(false);nav.children[1].onclick=()=>chooseMode(true)
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!panel.hidden)stop()})
+if(location.hash==='#class15')switchMode(true)
+})()
 </script></html>
