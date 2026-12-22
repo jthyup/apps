@@ -974,6 +974,9 @@ css.textContent=`
 #class15 #names15{height:135px;width:100%;font:inherit;padding:10px;resize:vertical;margin:8px 0}
 #class15 #sample15{max-height:140px;overflow:auto;white-space:pre-wrap;font-size:14px;color:#155e4c}
 #class15 .crop15{display:block;width:236px;height:auto;margin-bottom:5px;cursor:default}
+#class15 .identity15 input{width:132px}
+#class15 .identity15 canvas{display:block;height:27px;width:auto;margin:3px 0}
+#class15 .identity15 small{display:block;font-size:12px}
 #class15 .ocr15{width:220px}
 #class15 td.ocr15 input{width:236px}#class15 #fit15{width:auto}
 @media(max-width:800px){#mode15{width:calc(100% - 32px)}#class15 .grid15{display:block}#class15 section{padding:15px}#class15 .dots{grid-template-columns:repeat(10,1fr)}}
@@ -1010,14 +1013,14 @@ panel.innerHTML=`
 <label><input type="checkbox" id="fit15"> 마지막 번호에 인원수 맞추기</label><div id="sample15"></div><p id="feedback15"></p>
 <div class="inline"><button id="quit15">취소</button><button class="primary" id="accept15">명단 적용</button></div></dialog>
 <p>이 브라우저에만 저장돼요. 다른 PC에서는 백업 파일을 불러오세요. 사이트 데이터를 지우기 전에도 꼭 백업해 주세요.</p>
-<details id="guide15"><summary>학급 프로젝트 사용 방법</summary><ol><li>반 이름과 인원수를 저장하고 명단을 붙여넣으세요. 번호만 사용해도 돼요. 1일차에 쓴 글꼴 이름은 스캔 후 원본과 대조해 수정할 수 있어요.</li><li>해당 일차의 전용 활동지를 인쇄해 번호에 맞게 나눠 주세요. 위아래 인식표와 모서리 네모는 가리지 마세요.</li><li>활동지를 한꺼번에 200~300dpi 컬러 또는 회색조로 스캔하세요. JPEG 압축 PDF 또는 JPG·PNG를 사용하세요.</li><li>분류 결과를 확인하고 저장하세요. 빠진 번호는 개별 인쇄해 나중에 보충할 수 있어요.</li><li>1~4일차는 기본 글자, 5~13일차는 이야기, 14일차는 기호, 15일차는 주요 글자 복습이에요. 기본 4일분부터 폰트를 만들 수 있어요.</li></ol></details></section>
+<details id="guide15"><summary>학급 프로젝트 사용 방법</summary><ol><li>반 이름과 인원수를 저장하세요. 명단은 미리 붙여넣거나 1일차에 직접 쓴 번호와 이름으로 만들 수 있어요. 1일차에 쓴 글꼴 이름은 스캔 후 원본과 대조해 수정할 수 있어요.</li><li>해당 일차의 전용 활동지를 인쇄해 번호에 맞게 나눠 주세요. 위아래 인식표와 모서리 네모는 가리지 마세요.</li><li>활동지를 한꺼번에 200~300dpi 컬러 또는 회색조로 스캔하세요. JPEG 압축 PDF 또는 JPG·PNG를 사용하세요.</li><li>분류 결과를 확인하고 저장하세요. 빠진 번호는 개별 인쇄해 나중에 보충할 수 있어요.</li><li>1~4일차는 기본 글자, 5~13일차는 이야기, 14일차는 기호, 15일차는 주요 글자 복습이에요. 기본 4일분부터 폰트를 만들 수 있어요.</li></ol></details></section>
 <div class="status" role="status" id="msg15"></div><button hidden id="cancel15">작업 중지</button>
 <div class="grid15"><section><h2>1. 활동지 받기</h2>
 <div class="inline"><select id="lesson" aria-label="활동지 일차">${options(days,i=>i+'일차 · '+titles[i-1])}</select><select id="size15" aria-label="종이 크기"><option>A4</option><option>B4</option></select></div><p id="count15"></p>
 <div class="inline"><button class="primary" id="print30">30명 PDF 받기</button><select id="single15" aria-label="개별 인쇄 번호">${options(nums,i=>i+'번')}</select><button id="print1">한 장 받기</button></div>
-<p>학급 전용 인식표가 있어요. 하루 완성 활동지와 구분해 주세요.</p></section>
+<p>1일차에는 용지 번호에 맞춰 나눠 주세요. 학생이 번호와 이름을 적으면 스캔 후 확인한 명단이 2일차부터 인쇄돼요.</p></section>
 <section><h2>2. 스캔 자동 분류</h2><p>번호와 일차가 섞여 있어도 인식표를 읽어 분류해요.</p><input type="file" hidden id="scans15" multiple accept=".pdf,.jpg,.jpeg,.png"><button id="drop15" class="drop15">＋ 스캔 파일 선택 또는 끌어놓기</button><small>JPEG 압축 PDF · JPG · PNG　/　한 번에 최대 60장</small></section></div>
-<section hidden id="review15"><div class="bar"><h2 id="reviewtitle"></h2><div class="inline"><button id="discard15">취소</button><button class="primary" id="commit15">분류 결과 저장</button></div></div><p id="note15"></p><div class="scroll"><table><thead><tr><th>저장</th><th>원본</th><th>번호</th><th>일차</th><th>인식</th><th>상태</th><th>글꼴 이름 · 1일차</th></tr></thead><tbody id="rows15"></tbody></table></div></section>
+<section hidden id="review15"><div class="bar"><h2 id="reviewtitle"></h2><div class="inline"><button id="discard15">취소</button><button class="primary" id="commit15">분류 결과 저장</button></div></div><p id="note15"></p><div class="scroll"><table><thead><tr><th>저장</th><th>원본</th><th>번호</th><th>일차</th><th>인식</th><th>상태</th><th>이름 · 1일차</th><th>글꼴 이름 · 1일차</th></tr></thead><tbody id="rows15"></tbody></table></div></section>
 <section><div class="bar"><h2 id="daytitle"></h2><small>초록 · 제출　 노랑 · 빈칸 있음　 회색 · 미제출</small></div><div id="dots" class="dots"></div><p id="missing"></p></section>
 <section><div class="bar"><h2>3. 학생별 진행 상황</h2><button class="primary" id="zip15">제작 가능한 폰트 ZIP 받기</button></div>
 <p>1~4일차를 모으면 개별 제작이 가능해요. 15일차까지 모은 뒤 최종본을 받으세요.</p>
@@ -1025,8 +1028,8 @@ panel.innerHTML=`
 <dialog id="preview15"><button>닫기 ×</button><img class="large" alt="스캔 미리보기"></dialog>`
 
 const encoder=new TextEncoder(),bytes=s=>encoder.encode(s),wait=()=>new Promise(r=>setTimeout(r,0))
-function code15(id,n,d,withName=d===1){
- const bits=[1,0,1,1,+(n>=32),+withName,1]
+function code15(id,n,d,withName=d===1,roster=d===1){
+ const bits=[1,0,1,1,+(n>=32),+withName,+!roster]
  for(const [v,len] of [[id,16],[n,5],[d,4]])for(let i=len-1;i>=0;i--)bits.push((v>>i)&1)
  let crc=0
  for(const bit of bits)crc=((crc<<1)^(((crc>>7)^bit)?7:0))&255
@@ -1057,13 +1060,13 @@ function sheetBody(day){
  const [c,g]=paperCanvas(363.8)
  for(let x of [13,244])for(let y of [13,351])mark(g,x,y)
  if(day===1){
-  label(g,'글꼴 이름',20,38,5.7)
-  label(g,'한 칸에 한 글자씩',20,45,3.6)
-  label(g,'예) 구름체',20,50,3.6)
+  label(g,'글꼴 이름',20,41,5.3)
+  label(g,'한 칸에 한 글자씩',20,46,3.4)
+  label(g,'예) 구름체',20,51,3.4)
   g.lineWidth=.28;g.strokeStyle='#a6cabe'
-  for(let i=0;i<10;i++)g.strokeRect(61+i*17.6,32,16,16)
-  label(g,'1일차 · 카레 한 숟갈의 힘',20,55,3.4)
-  label(g,'한글 10자 이내로 쓰고, 아래 글자도 검은 펜으로 따라 써요.',236,55,3.5,'#435c55','right',157)
+  for(let i=0;i<10;i++)g.strokeRect(61+i*17.6,35,16,16)
+  label(g,'1일차 · 카레 한 숟갈의 힘',20,56,3.4)
+  label(g,'한글 10자 이내로 쓰고, 아래 글자도 검은 펜으로 따라 써요.',236,56,3.5,'#435c55','right',157)
  }else{
  label(g,titles[day-1],20,44,7.4)
  label(g,(day===14?'숫자와 기호를':'위 글자를')+' 한 칸에 하나씩 검은 펜으로 써요.',236,43,4.2,'#435c55','right',120)
@@ -1088,18 +1091,28 @@ async function printSheets(students){
  for(const n of students){
   checkStop()
   msg('활동지 제작 중 · '+(pages.length+1)+' / '+students.length)
-  const [c,g]=paperCanvas(28),bits=code15(project.id,n,day)
+  const [c,g]=paperCanvas(day===1?34:28),bits=code15(project.id,n,day)
   for(let x of [13,244])mark(g,x,13)
   band(g,bits,12)
+  if(day===1){
+   label(g,project.name,20,24,5,'#155e4c','left',48)
+   label(g,'1일차  /  15일    ·    용지 '+pad(n),20,31,3.7,'#435c55','left',48)
+   label(g,'번호',78,28,5)
+   label(g,'이름',139,28,5)
+   g.lineWidth=.28;g.strokeStyle='#91baae'
+   for(let i=0;i<2;i++)g.strokeRect(94+i*16,18.5,14,14)
+   for(let i=0;i<5;i++)g.strokeRect(157+i*16,18.5,14,14)
+  }else{
   label(g,project.name,21,25,4.5,'#155e4c','left',60)
   label(g,day+'일차  /  15일',128,25,5,'#155e4c','center')
   label(g,n+'번   '+(student(n).name||'이름 ______________'),236,25,5,'#142c28','right',72)
+  }
   const top=await image(c),[foot,ctx]=paperCanvas(15)
   for(let x of [13,244])mark(ctx,x,2.2)
   band(ctx,bits,3)
   const bottom=await image(foot)
   const draw=(k,h,y)=>'q '+pw+' 0 0 '+(ph*h/363.8).toFixed(4)+' 0 '+(ph*y/363.8).toFixed(4)+' cm /'+k+' Do Q\n'
-  const content=push(stream(new Blob([draw('B',363.8,0),draw('T',28,335.8),draw('F',15,0)])))
+  const content=push(stream(new Blob([draw('B',363.8,0),draw('T',c.height/8,363.8-c.height/8),draw('F',15,0)])))
   pages.push(push('<< /Type /Page /Parent 2 0 R /MediaBox [0 0 '+pw+' '+ph+'] /Resources << /XObject << /B '+body+' 0 R /T '+top+' 0 R /F '+bottom+' 0 R >> >> /Contents '+content+' 0 R >>'))
  }
  objs[2]='<< /Type /Pages /Count '+pages.length+' /Kids ['+pages.map(i=>i+' 0 R').join(' ')+'] >>'
@@ -1129,7 +1142,7 @@ function readMark15(reg,rev){
   }
   const num=(a,b)=>parseInt(bits.slice(a,b).join(''),2)
   const id=num(7,23),n=num(23,28)+32*bits[4],d=num(28,32)
-  if(n>=1&&n<=40&&d>=1&&d<=15&&bits.join('')===code15(id,n,d,!!bits[5]).join(''))found.push({id,n,d,withName:!!bits[5]})
+  if(n>=1&&n<=40&&d>=1&&d<=15&&bits.join('')===code15(id,n,d,!!bits[5],!bits[6]).join(''))found.push({id,n,d,withName:!!bits[5],roster:!bits[6]&&d===1})
  }
  if(found.length===2&&JSON.stringify(found[0])!==JSON.stringify(found[1]))throw Error('위·아래 인식표가 달라요.')
  return found[0]
@@ -1146,15 +1159,16 @@ function decode15(s){
  const m=Array.from({length:h},()=>Uint8Array.from({length:w},()=>{const b=a.charCodeAt(2+(i>>3))>>(i%8)&1;i++;return b}))
  m.w=w;m.h=h;return m
 }
-function readName15(reg){
+function readName15(reg,kind='font',top=32){
  const {pixels,point}=reg,ink=[],letters=[]
- for(let i=0;i<10;i++){
+ const digits=kind==='number',font=kind==='font',size=font?16:14,start=font?61:digits?94:157
+ for(let i=0;i<(font?10:digits?2:5);i++){
   const rows=Array.from({length:100},(_,y)=>Uint8Array.from({length:100},(_,x)=>{
-   const [u,v]=point((61.8+17.6*i+.144*(x+.5))/257,(32.8+.144*(y+.5))/363.8)
+   const [u,v]=point((start+(font?17.6:16)*i+size*(.05+.009*(x+.5)))/257,(top+size*(.05+.009*(y+.5)))/363.8)
    return +(pixels[(v*2482+u)*4+1]<150)
   }))
   const a=clean(rows,11)
-  if(a&&a.h>=14&&a.w>=8){ink.push(pack15(a));letters.push(a)}
+  if(a&&a.h>=14&&a.w>=(digits?3:8)){ink.push(pack15(a));letters.push(a)}
   else ink.push('')
  }
  if(!letters.length)return {guess:'',ink}
@@ -1170,13 +1184,14 @@ function readName15(reg){
   return v
  }
  try{
- if(!self.bank15){
+ const cache=digits?'numbers15':'bank15'
+ if(!self[cache]){
   const bank=[],ctx=new OffscreenCanvas(4096,64).getContext('2d',{willReadFrequently:true})
   for(const family of ['Malgun Gothic','Gungsuh','Gulim']){
    ctx.font='55px "'+family+'",sans-serif'
-   for(let b=44032;b<55204;b+=64){
+   for(let b=digits?48:44032;b<(digits?58:55204);b+=64){
     ctx.clearRect(0,0,4096,64)
-    const end=Math.min(64,55204-b)
+    const end=Math.min(64,(digits?58:55204)-b)
     for(let i=0;i<end;i++)ctx.fillText(String.fromCharCode(b+i),64*i+3,53)
     const data=ctx.getImageData(0,0,4096,64).data
     for(let i=0;i<end;i++){
@@ -1191,13 +1206,14 @@ function readName15(reg){
     }
    }
   }
-  self.bank15=bank
+  self[cache]=bank
  }
  const guess=letters.map((a,index)=>{
+  if(digits&&a.w/a.h<.26)return "1"
   const v=vector(a)
   let best=.64,ch='?'
-  for(const [c,t] of self.bank15){
-   let score=(index===letters.length-1&&c==='체')?.035:0
+  for(const [c,t] of self[cache]){
+   let score=(font&&index===letters.length-1&&c==='체')?.035:0
    for(let i=0;i<576;i++)score+=v[i]*t[i]
    if(score>best){best=score;ch=c}
   }
@@ -1229,9 +1245,14 @@ async function classWorker(e){
  if(!code&&!manual){postMessage({unknown:true});return}
  const d=manual||code.d
  const cells=scan15(canvas,d===14?4:0,grid15(lessons[d-1])).map(([c,a])=>[c,pack15(a)])
- const nameInfo=d===1&&code?.withName?readName15(reverse?registration(canvas,0):reg):null
+ let nameInfo=null,identity=null
+ if(d===1&&code?.withName){
+  if(reverse)reg=registration(canvas,0)
+  nameInfo=readName15(reg,'font',code.roster?35:32)
+  if(code.roster)identity={number:readName15(reg,'number',18.5),name:readName15(reg,'name',18.5)}
+ }
  canvas.width=1
- postMessage({code,nameInfo,cells,rot:(turn+(reverse?2:0))%4})
+ postMessage({code,identity,nameInfo,cells,rot:(turn+(reverse?2:0))%4})
  }catch(err){postMessage({error:err.message})}
 }
 function spawn15(){
@@ -1384,8 +1405,9 @@ async function readScans(list){
   let result
   try{result=await runWorker({op:'scan',blob,turn})}catch(e){checkStop();result={reason:e.message}}
   const {code,cells=[]}=result,foreign=code&&code.id!==project.id
-  const r={nameInfo:result.nameInfo,outside:code&&code.n>nums.length,n:code?.n||0,d:code?.d||0,rot:result.rot??turn,blob,cells,foreign,reason:result.reason,manual:!code,url:URL.createObjectURL(await jpeg(thumb))}
-  r.selected=!!code&&!r.outside&&!foreign&&!meta.has(key(r.n,r.d))&&cells.length>=Math.ceil(.65*lessons[r.d-1].length)
+  const id=result.identity,written=Number(id?.number.guess)
+  const r={identity:id,sheet:code?.n,nameInfo:result.nameInfo,outside:!id&&code&&code.n>nums.length,n:id?(nums.includes(written)?written:0):code?.n||0,d:code?.d||0,rot:result.rot??turn,blob,cells,foreign,reason:result.reason,manual:!code,url:URL.createObjectURL(await jpeg(thumb))}
+  r.selected=!!code&&(!id||(r.n===code.n&&id.name.guess&&!id.name.guess.includes("?")&&(!student(r.n)?.name||student(r.n).name===id.name.guess)))&&!r.outside&&!foreign&&!meta.has(key(r.n,r.d))&&(rosterOnly15(r)||cells.length>=Math.ceil(.65*lessons[r.d-1].length))
   queue.push(r)
  }
  checkStop()
@@ -1395,6 +1417,45 @@ async function readScans(list){
  $('review15').scrollIntoView({block:'start'})
  }catch(e){for(const r of queue)URL.revokeObjectURL(r.url);throw e}
  })
+}
+function drawInk15(ink,cell){
+ if(ink.some(Boolean)){
+  const c=document.createElement('canvas');c.className='crop15';c.width=50*ink.length;c.height=52
+  const g=c.getContext('2d');g.fillStyle='#143d33'
+  ink.forEach((s,i)=>{
+   if(!s)return
+   const a=decode15(s),z=44/Math.max(a.w,a.h)
+   for(let y=0;y<a.h;y++)for(let x=0;x<a.w;x++)if(a[y][x])g.fillRect(50*i+25+z*(x-a.w/2),26+z*(y-a.h/2),z+.45,z+.45)
+  })
+  cell.append(c)
+ }
+}
+function identity15(r,cell){
+ cell.className='identity15';cell.replaceChildren()
+ if(!r.identity||r.foreign||r.d!==1)return
+ const {number,name}=r.identity
+ const label=document.createElement('small')
+ label.textContent='용지 '+r.sheet+' · 읽은 번호 '+(number.guess||'없음')
+ cell.append(label)
+ drawInk15(number.ink,cell)
+ drawInk15(name.ink,cell)
+ const field=document.createElement('input')
+ field.maxLength=16;field.placeholder='학생 이름'
+ field.setAttribute('aria-label','용지 '+r.sheet+' 학생 이름')
+ const known=student(r.n)?.name
+ field.value=r.studentDraft??(known||name.guess)
+ r.studentDraft=field.value
+ field.oninput=()=>{r.studentDraft=field.value;summary()}
+ cell.append(field)
+ if(known&&name.guess&&name.guess!==known){
+  const note=document.createElement('small');note.textContent='기존 이름 유지 · 후보 '+name.guess;cell.append(note)
+ }
+}
+function rosterOnly15(r){
+ return !r.cells.length&&!!r.identity?.name.ink.some(Boolean)
+}
+function different15(r){
+ return r.identity&&(r.sheet!==r.n||Number(r.identity.number.guess)!==r.n||!r.studentDraft?.trim()||r.studentDraft.includes('?')||(student(r.n)?.name&&student(r.n).name!==r.identity.name.guess))
 }
 function reviewName15(r,cell){
  cell.replaceChildren()
@@ -1430,17 +1491,18 @@ function showReview15(){
   const [num,day]=tr.querySelectorAll('select'),img=tr.querySelector('img'),box=tr.querySelector('input')
   img.src=r.url;img.style.transform='rotate('+r.rot*90+'deg)'
   img.onclick=()=>{const dialog=$('preview15'),big=dialog.querySelector('img');big.src=r.url;big.style.transform=img.style.transform;dialog.showModal()}
+  const who=tr.insertCell();identity15(r,who)
   const nameCell=tr.insertCell();reviewName15(r,nameCell)
   if(r.outside)num.add(new Option(r.n+'번',r.n))
   num.value=r.n;day.value=r.d
   num.disabled=day.disabled=!!r.outside||!!r.foreign||!!r.reason
-  box.disabled=!r.cells.length||!!r.outside||!!r.foreign
+  box.disabled=(!r.cells.length&&!rosterOnly15(r))||!!r.outside||!!r.foreign
   box.checked=r.selected
   box.onchange=()=>{r.selected=box.checked;summary()}
-  num.onchange=()=>{r.n=Number(num.value);delete r.draft;reviewName15(r,nameCell);r.selected=false;box.checked=false;r.manual=true;summary()}
+  num.onchange=()=>{r.n=Number(num.value);delete r.draft;delete r.studentDraft;identity15(r,who);reviewName15(r,nameCell);r.selected=false;box.checked=false;r.manual=true;summary()}
   day.onchange=()=>task(async()=>{
    r.d=Number(day.value);r.manual=true;r.selected=false;r.cells=[]
-   r.nameInfo=null;delete r.draft
+   r.nameInfo=null;r.identity=null;delete r.studentDraft;delete r.draft
    try{if(r.d)Object.assign(r,await runWorker({op:'scan',blob:r.blob,manual:r.d,turn:r.rot}))}
    finally{showReview15()}
   })
@@ -1453,27 +1515,30 @@ function summary(){
  for(const r of pending){
   const same=pending.filter(t=>t.n===r.n&&t.d===r.d&&!t.foreign)
   const conflict=same.length>1,exists=meta.has(key(r.n,r.d))
-  const warn=r.reason|| (r.foreign?'다른 학급':r.outside?'인원수 늘린 뒤 다시 등록':r.draft?.includes('?')?'글꼴 이름 확인':!r.d||!r.n?'수동 선택 필요':!r.cells.length?'빈 활동지':conflict?'묶음 내 중복':exists?'저장본 있음':r.manual?'수동 지정':r.cells.length<lessons[r.d-1].length?'빈칸 확인':'')
-  if(r.selected){selected++;if(r.draft?.includes('?'))valid=false;if(!r.n||!r.d||!r.cells.length||r.outside||r.foreign||same.filter(t=>t.selected).length>1)valid=false}
+  const warn=r.reason|| (r.foreign?'다른 학급':r.outside?'인원수 늘린 뒤 다시 등록':different15(r)?'번호·이름 확인':r.draft?.includes('?')?'글꼴 이름 확인':!r.d||!r.n?'수동 선택 필요':rosterOnly15(r)?'명단만 저장':!r.cells.length?'빈 활동지':conflict?'묶음 내 중복':exists?'저장본 있음':r.manual?'수동 지정':r.cells.length<lessons[r.d-1].length?'빈칸 확인':'')
+  if(r.selected){selected++;if(r.draft?.includes('?')||r.studentDraft?.includes('?'))valid=false;if(!r.n||!r.d||(!r.cells.length&&!rosterOnly15(r))||r.outside||r.foreign||same.filter(t=>t.selected).length>1)valid=false}
   if(conflict&&r.n)dup++
-  if(!r.n||!r.d||r.outside||r.foreign||!r.cells.length)err++
+  if(!r.n||!r.d||r.outside||r.foreign||(!r.cells.length&&!rosterOnly15(r)))err++
   r.tr.cells[4].textContent=r.d?r.cells.length+' / '+lessons[r.d-1].length:'—'
   r.tr.cells[5].textContent=warn||'자동 분류'
   r.tr.cells[5].style.color=warn?'#a6530d':'#16694e'
  }
  txt('reviewtitle','분류 확인 · '+selected+' / '+pending.length+'장 선택')
- txt('note15',(pending.some(r=>r.nameInfo)?'글꼴 이름을 원본과 비교하고 틀린 글자와 ?를 고쳐 주세요. ':'')+'중복 '+dup+'장 · 미분류 또는 제외 '+err+'장 · '+(valid?'체크한 장만 저장해요. 원본을 누르면 확대돼요.':'중복 선택, 번호, 일차와 글꼴 이름의 ? 표시를 확인하세요.'))
+ txt('note15',(pending.some(r=>r.nameInfo)?'번호, 학생 이름, 글꼴 이름을 원본과 비교하고 틀린 글자와 ?를 고쳐 주세요. ':'')+'중복 '+dup+'장 · 미분류 또는 제외 '+err+'장 · '+(valid?'체크한 장만 저장해요. 원본을 누르면 확대돼요.':'중복 선택, 번호, 일차와 글꼴 이름의 ? 표시를 확인하세요.'))
  $('commit15').disabled=!selected||!valid
 }
 async function commit(){
  const selected=pending.filter(r=>r.selected)
- if(selected.some(r=>!r.n||!r.d||r.outside||r.foreign||!r.cells.length)||new Set(selected.map(r=>key(r.n,r.d))).size!==selected.length)throw Error('중복 장과 번호를 먼저 확인하세요.')
- const replace=selected.filter(r=>meta.has(key(r.n,r.d)))
+ if(selected.some(r=>!r.n||!r.d||r.outside||r.foreign||(!r.cells.length&&!rosterOnly15(r)))||new Set(selected.map(r=>key(r.n,r.d))).size!==selected.length)throw Error('중복 장과 번호를 먼저 확인하세요.')
+ const conflicts=selected.filter(different15)
+ if(conflicts.length&&!confirm('번호나 이름을 확인해 주세요. 선택한 번호로 저장할까요?\n'+conflicts.map(r=>'용지 '+r.sheet+' → '+r.n+'번 '+(r.studentDraft.trim()||'(이름 없음)')).join('\n')))return
+ const replace=selected.filter(r=>r.cells.length&&meta.has(key(r.n,r.d)))
  if(replace.length&&!confirm('기존 '+replace.length+'장을 새 스캔으로 교체할까요?'))return
  if(!selected.length)return
- const records=selected.map(({n,d,cells})=>({n,d,cells}))
+ const records=selected.filter(r=>r.cells.length).map(({n,d,cells})=>({n,d,cells}))
  const updated=structuredClone(project)
- for(const r of selected)if(r.d===1&&r.nameInfo)updated.people[r.n-1].font=r.draft.trim()
+ for(const r of selected)if(r.identity&&r.d===1&&r.studentDraft.trim())updated.people[r.n-1].name=r.studentDraft.trim()
+ for(const r of selected)if(r.d===1&&r.nameInfo&&r.draft.trim())updated.people[r.n-1].font=r.draft.trim()
  await new Promise((res,rej)=>{
   const tx=db.transaction(['rooms','pages'],'readwrite'),s=tx.objectStore('pages')
   tx.oncomplete=res;tx.onabort=()=>rej(Error('저장하지 못했어요. 저장 공간을 확인하세요.'))
@@ -1482,11 +1547,11 @@ async function commit(){
  })
  project.people=updated.people
  for(const r of records)meta.set(key(r.n,r.d),r.cells.length)
- $('lesson').value=records[0].d
+ $('lesson').value=selected[0].d
  for(const r of selected)URL.revokeObjectURL(r.url)
  pending=pending.filter(r=>!r.selected)
  if(pending.length)showReview15();else discard()
- draw();msg(records.length+'장을 저장했어요.'+(pending.length?' 남은 '+pending.length+'장은 확인 후 저장하거나 취소하세요.':''))
+ draw();msg('활동지 '+records.length+'장 저장 · 명단만 반영 '+(selected.length-records.length)+'명.'+(pending.length?' 남은 '+pending.length+'장은 확인 후 저장하거나 취소하세요.':''))
 }
 function zip15(items){
  const tbl=Array.from({length:256},(_,n)=>{for(let j=0;j<8;j++)n=n&1?0xedb88320^(n>>>1):n>>>1;return n})
