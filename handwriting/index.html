@@ -181,6 +181,65 @@ function cleanGiyeok(a){
  }
  return true
 }
+// A horizontal gap can be above the vowel, or even inside ㄹ.
+// Only reuse a whole final whose stroke pattern survives the split.
+function finalQuality(a,t){
+ if(!a||a.w<15||a.h<9||a.w/a.h>3.8||a.h/a.w>1.45)return -1
+ const {w,h}=a
+ const xs=(start,end)=>{let l=w,r=-1
+ for(let y=Math.floor(start*h);y<Math.ceil(end*h);y++)for(let x=0;x<w;x++)if(a[y][x]){l=min(l,x);r=max(r,x)}
+ return [l/w,(r+1)/w]}
+ let [tl,tr]=xs(0,.32),[bl,br]=xs(.65,1)
+ const crossings=[]
+ for(let x=R(w*.24);x<w*.76;x++){
+  let n=0,prev=0
+  for(let row of a){if(row[x]&&!prev)n++;prev=row[x]}
+  crossings.push(n)}
+ const match=n=>crossings.filter(v=>v===n).length/crossings.length
+ if(t==='ㄴ'){
+  if(tr>.64||tl>.35||br<.73||bl>.45||match(1)<.52)return -1
+  return match(1)+.4*(br-bl)+.4*(1-tr)
+ }
+ if(tr-tl<.44||br-bl<.42||match(3)<.22||match(4)>.18)return -1
+ return match(3)+.32*(tr-tl+br-bl)
+}
+function selectFinals(D,P,ends,tops){
+ const joined=new Set()
+ for(const t of ['ㄴ','ㄹ']){
+  const choices=[]
+  for(const [c,a] of Object.entries(D)){
+   const [l,v,last]=split(c)
+   if(last!==t)continue
+   const g=group(v)
+   let best=null
+   for(const slope of [0,-.1,.1,-.2,.2]){
+    const shift=Array.from({length:a.w},(_,x)=>R(slope*(x-a.w/2)))
+    let inGap=false
+    for(let y=R(a.h*.49);y<=a.h*.82;y++){
+     let clear=true
+     for(let x=0;x<a.w;x++)if(a[y+shift[x]]?.[x]){clear=false;break}
+     if(!clear){inGap=false;continue}
+     if(inGap)continue
+     inGap=true
+     let z=trim(a.map((row,j)=>row.map((ink,x)=>j>y+shift[x]?ink:0)))
+     let q=finalQuality(z,t)
+     if(q<0||z.h>a.h*.5||z.w<a.w*.30)continue
+     let score=q-abs(z.h/a.h-(t==='ㄹ'?.36:.29))*.9-abs(slope)*.48
+     if(!best||score>best.score)best={z,g,score}
+    }
+   }
+   if(best)choices.push(best)
+   else if(g===1&&'ㅜㅠ'.includes(v)&&D[String.fromCharCode(c.charCodeAt(0)-T.indexOf(t))])joined.add(c)
+   if(g===1)delete tops[l+v]
+  }
+  choices.sort((a,b)=>b.score-a.score)
+  const fallback=choices[0]?.z||[P['A'+t],P['T'+t],P['B'+t]].find(a=>finalQuality(a,t)>=0)||P['A'+t]
+  if(!fallback)continue
+  P['T'+t]=fallback
+  for(let g=0;g<3;g++)ends[t+g]=choices.find(v=>v.g===g&&v.score>=choices[0].score-.13)?.z||fallback
+ }
+ return joined
+}
 function natural(D,symbols,name,notify,fix){
  const median=a=>a.sort((x,y)=>x-y)[Math.floor(a.length/2)],scale=88/median(Object.values(D).map(a=>a.h)),P={},tops={},variants={},ends={}
  for(let c in D){let a=D[c];D[c]=resize(a,max(3,R(a.w*scale)),max(3,R(a.h*scale)))}
@@ -236,6 +295,7 @@ function natural(D,symbols,name,notify,fix){
  for(let y=0;y<a.h;y++)for(let x=0;x<a.w;x++)if(a[y][x])b[max(0,R(y-.44*a.h*max(0,.73-x/a.w)))][x]=1
  P[k]=trim(b)}
  for(let c in D)if(split(c)[0]==='ㄱ'){delete tops['ㄱ'+split(c)[1]];delete D[c]}}
+ const finalTops={...tops},joinedFinals=selectFinals(D,P,ends,finalTops)
  let cache=new Map()
  function shape(a,w,h){
  let k=R(w)+'/'+R(h)
@@ -247,11 +307,12 @@ function natural(D,symbols,name,notify,fix){
  function layout(c){
  let [l,v,t]=split(c),g=group(v),f=+(t!==' '),parts=[]
  function add(...p){parts.push(p)}
- if(D[c]){
+ if(D[c]&&!joinedFinals.has(c)){
  let a=D[c],{w,h}=a,k=min(1.13,max(.87,(89/h)**.28),106/h,94/w)
  add(a,0,0,w*k,h*k)
  }else{
- let body=f&&(tops[l+v]||D[String.fromCharCode(c.charCodeAt(0)-T.indexOf(t))]),W=g?78:72,H=g===1?(f?50:74):(f?54:88)
+ const plain=D[String.fromCharCode(c.charCodeAt(0)-T.indexOf(t))]
+ let body=f&&(g===1&&"ㄴㄹ".includes(t)?plain||finalTops[l+v]:tops[l+v]||plain),W=g?78:72,H=g===1?(f?50:74):(f?54:88)
  if(body){let w=clamp(body.w*.73+W*.27,56,83);H=clamp(body.h*.4+H*.6,45,61);add(body,(W-w)/2,0,w,H)}
  else{
  let left=variants[l+min(1,g)+f]||P[(g?'B':'A')+l]
