@@ -134,6 +134,53 @@ function resize(a,w,h,blur=0,target=0){
  if(target){let m=mask(clamp(127+56*(weight(z)/2-target),51,190));if(trim(m))z=m}
  return z
 }
+// Split stacked handwriting along a tilted gap. In 구 the descending
+// stroke often meets ㅜ, so locate its long bar before cutting.
+function stackedPair(a,v){
+ if(!a||a.h<18||a.w<14)return []
+ const {w,h}=a
+ let winner=null,score=Infinity
+ const down=v==='ㅜ'||v==='ㅠ'
+ for(let slope=-.32;slope<=.321;slope+=.04){
+  const offset=Array.from({length:w},(_,x)=>R((x-w/2)*slope))
+  const hist=new Int32Array(h)
+  for(let y=0;y<h;y++)for(let x=0;x<w;x++)if(a[y][x])hist[y-offset[x]]++
+  for(let y=R(h*.28);y<=R(h*.70);y++){
+   if(hist[y]>max(2,w*.17))continue
+   let bar=0
+   if(down){
+    for(let i=y+1;i<=min(h-1,y+R(h*.13));i++)bar=max(bar,hist[i]/w)
+    if(bar<.38)continue
+   }
+   const cost=hist[y]/w*3+abs(y/h-.48)*.26+abs(slope)*.14-bar*.52
+   if(cost>=score)continue
+   const upper=[],lower=[]
+   for(let j=0;j<h;j++){
+    const top=new Uint8Array(w),bottom=new Uint8Array(w)
+    for(let x=0;x<w;x++)if(a[j][x]){
+     if(j<y+offset[x])top[x]=1
+     else bottom[x]=1
+    }
+    upper.push(top);lower.push(bottom)
+   }
+   const l=clean(upper,5),r=clean(lower,5)
+   if(!l||!r||l.h<h*.23||r.h<h*.19||r.w<w*.64||l.w<w*.26)continue
+   if(!down&&hist[y]>1)continue
+   score=cost;winner=[l,r]
+  }
+ }
+ return winner||[]
+}
+function cleanGiyeok(a){
+ if(!a||a.w<8||a.h<8)return false
+ // A second long line in the lower half belongs to the vowel.
+ for(let y=R(a.h*.5);y<a.h;y++){
+  let touched=0
+  for(let x=0;x<a.w;x++)if(a[y][x]||a[y-1]?.[x]||a[y+1]?.[x])touched++
+  if(touched>a.w*.68)return false
+ }
+ return true
+}
 function natural(D,symbols,name,notify,fix){
  const median=a=>a.sort((x,y)=>x-y)[Math.floor(a.length/2)],scale=88/median(Object.values(D).map(a=>a.h)),P={},tops={},variants={},ends={}
  for(let c in D){let a=D[c];D[c]=resize(a,max(3,R(a.w*scale)),max(3,R(a.h*scale)))}
@@ -162,6 +209,21 @@ function natural(D,symbols,name,notify,fix){
  if(!P[v])need.push(c)}
  for(let c of '먹밖몫한앉많쏟갈읽삶넓곬핥읊싫삼입값옷있강젖꽃엌밑옆좋'+Object.keys(D).join('')){
  let t=split(c)[2];if(t!==' '&&D[c])P['T'+t]??=cut(D[c],'ㄴㄲㄱ'.includes(t)?.66:.60)[1]}
+ // Prefer the same stacked initial, never a ㄱ carrying the ㅜ bar.
+ const [fromGo,oh]=stackedPair(D['고'],'ㅗ')
+ const [fromGu,woo]=stackedPair(D['구'],'ㅜ')
+ const [,yo]=stackedPair(D['요'],'ㅛ')
+ const gCandidate=[fromGo,fromGu,variants['ㄱ10'],P['Bㄱ'],P['Aㄱ']].find(cleanGiyeok)||P['Aㄱ']
+ if(gCandidate){
+  P['Bㄱ']=gCandidate
+  variants['ㄱ10']=gCandidate
+  if(!cleanGiyeok(variants['ㄱ11']))variants['ㄱ11']=gCandidate
+ }
+ const [,yu]=stackedPair(D['유'],'ㅠ')
+ if(yu)P['ㅠ']=yu
+ if(oh)P['ㅗ']=oh
+ if(yo)P['ㅛ']=yo
+ if(woo&&(!P['ㅜ']||P['ㅜ'].w<woo.w*.8))P['ㅜ']=woo
  for(let t of T.slice(1)){P['T'+t]??=P['A'+t];if(!P['T'+t])need.push('받침 '+t)}
  if(need.length)throw Error('다음 글자나 자모를 읽지 못했어요. 빈칸과 순서를 확인해 주세요. '+need.join(', '))
  delete variants['ㅎ11'];P['Bㅃ']=P['Aㅃ'];P['Tㅂ']=P['Aㅂ'];P['Tㄷ']=P['Bㄷ']
