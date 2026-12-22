@@ -240,6 +240,78 @@ function selectFinals(D,P,ends,tops){
  }
  return joined
 }
+// Evaluate the short strokes away from the horizontal bar.
+function vowelScore(a,v){
+ if(!a||a.w<15||a.h<7||a.w<a.h*.88)return -Infinity
+ const n='ㅛㅠ'.includes(v)?2:1,up='ㅗㅛ'.includes(v),{w,h}=a
+ let good=0,error=0,bar=0
+ for(let y=0;y<h;y++){
+  const row=a[up?y:h-1-y]
+  const runs=[]
+  let ink=0
+  for(let x=0;x<w;x++)if(row[x]){
+   ink++
+   if(!x||!row[x-1])runs.push(x)
+  }
+  if(y>=h*.55){bar=max(bar,ink/w);continue}
+  if(!ink)continue
+  if(runs.length!==n||ink>w*.72){error++;continue}
+  const center=(runs[0]+row.lastIndexOf(1))/(2*w)
+  if(abs(center-.5)>.32){error++;continue}
+  good+=1-abs(center-.5)*.85
+ }
+ if(bar<.34||good<h*.21||error>h*.21)return -Infinity
+ return (good-error)/h+bar*.28-abs(h/w-.51)*.34
+}
+function chooseVowels(D,P){
+ const valid={}
+ for(const v of 'ㅗㅛㅜㅠ'){
+  let best=-Infinity
+  function offer(a){
+   const q=vowelScore(a,v)
+   if(q>best){best=q;valid[v]=a}
+  }
+  offer(P[v])
+  for(const [c,a] of Object.entries(D)){
+   const [,m,t]=split(c)
+   if(m!==v||t!==' ')continue
+   offer(stackedPair(a,v)[1])
+   offer(cut(a,.5,false,.22,true)[1])
+  }
+ }
+ for(const [v,opposite] of Object.entries({ㅗ:'ㅜ',ㅜ:'ㅗ',ㅛ:'ㅠ',ㅠ:'ㅛ'})){
+  if(valid[v])P[v]=valid[v]
+  else if(valid[opposite])P[v]=trim(valid[opposite].slice().reverse())
+ }
+}
+function checkParts(D,P,variants,ends){
+ chooseVowels(D,P)
+ const n=variants['ㄴ11']||P['Aㄴ']
+ if(n&&(!P['Bㄴ']||P['Bㄴ'].w<17||P['Bㄴ'].h<16||finalQuality(P['Bㄴ'],'ㄴ')<0))P['Bㄴ']=n
+ for(const l of 'ㄷㅍ'){
+  const a=variants[l+'10']
+  if(a&&a.w>=20&&a.h>=16)P['B'+l]=a
+ }
+ // A stray horizontal line above ㅅ can make it read as ㅈ.
+ for(const key of ['ㅅ0','ㅅ1','ㅅ2','Tㅅ']){
+  const dict=key==='Tㅅ'?P:ends,a=dict[key]
+  if(a&&P['Aㅅ']&&a.slice(0,R(a.h*.28)).some(row=>row.reduce((s,x)=>s+x,0)>a.w*.67))dict[key]=P['Aㅅ']
+ }
+ // Count two short arms to the left of ㅖ.
+ const ye=P['ㅖ'],yeo=P['ㅕ'],i=P['ㅣ']
+ if(ye&&yeo&&i){
+  let arms=0,prev=false
+  for(const row of ye){
+   const ink=row.slice(0,R(ye.w*.19)).includes(1)
+   if(ink&&!prev)arms++
+   prev=ink
+  }
+  if(arms<2){
+   const bar=resize(i,max(3,R(i.w*yeo.h/i.h)),yeo.h)
+   P['ㅖ']=trim(yeo.map((row,y)=>Uint8Array.from([...row,...new Uint8Array(max(5,R(yeo.h*.14))),...bar[y]])))
+  }
+ }
+}
 function natural(D,symbols,name,notify,fix){
  const median=a=>a.sort((x,y)=>x-y)[Math.floor(a.length/2)],scale=88/median(Object.values(D).map(a=>a.h)),P={},tops={},variants={},ends={}
  for(let c in D){let a=D[c];D[c]=resize(a,max(3,R(a.w*scale)),max(3,R(a.h*scale)))}
@@ -295,6 +367,7 @@ function natural(D,symbols,name,notify,fix){
  for(let y=0;y<a.h;y++)for(let x=0;x<a.w;x++)if(a[y][x])b[max(0,R(y-.44*a.h*max(0,.73-x/a.w)))][x]=1
  P[k]=trim(b)}
  for(let c in D)if(split(c)[0]==='ㄱ'){delete tops['ㄱ'+split(c)[1]];delete D[c]}}
+ checkParts(D,P,variants,ends)
  const finalTops={...tops},joinedFinals=selectFinals(D,P,ends,finalTops)
  let cache=new Map()
  function shape(a,w,h){
