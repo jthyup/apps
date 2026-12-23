@@ -1,0 +1,112 @@
+<!doctype html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="referrer" content="no-referrer"><title>내 글씨로 만드는 카드 · 손글씨 공방</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f7f6ef;color:#183c33;font:16px/1.5 system-ui,sans-serif;word-break:keep-all}main{width:min(100% - 32px,880px);margin:0 auto 44px}header{padding:22px 0 16px;display:flex;align-items:center;justify-content:space-between;font-size:14px}b{font-size:17px}h1{font-size:clamp(24px,5vw,32px);margin:4px 0 14px;letter-spacing:-1px}section{background:white;border:1px solid #e1e5dc;border-radius:20px;padding:16px}p{margin:0 0 10px;font-size:14px;color:#506961}button,a,.pick,textarea{font:inherit;border-radius:12px;border:1px solid #d7e1da;background:white;color:inherit;padding:10px;cursor:pointer;text-decoration:none;text-align:center}button,.pick,a{font-weight:700;font-size:14px}button:disabled{opacity:.45;cursor:default}.green,[aria-pressed=true]{color:white;background:#165e4d;border-color:#165e4d}.row{display:flex;gap:7px}.row>*{flex:1;min-width:0}textarea{resize:vertical;width:100%;text-align:left;cursor:text;display:block}#layout{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:14px;align-items:start}figure{margin:0;display:grid;place-items:center;padding:16px;background:#edece2;border-radius:20px}canvas{display:block;max-width:100%;max-height:62vh;width:auto;height:auto;box-shadow:0 7px 18px #2a41271c;border-radius:6px}small{color:#58736a;font-size:13px}h2{font-size:15px;margin:16px 0 8px}input[type=range]{width:100%;accent-color:#165e4d}#connection{overflow-wrap:anywhere}#themes button{border-radius:50%;width:36px;height:36px;flex:none;border:2px solid white;box-shadow:0 0 0 1px #ccc}#themes [aria-pressed=true]{outline:2px solid #165e4d}#themes{gap:13px;margin:10px 4px 18px}#hint{margin-top:9px}#actions{margin-top:16px}#tabs{margin-top:14px}#tabs button{padding:10px 4px}#saveFont{background:#f3f8f5}#warn{color:#9f411c}a[hidden],input[hidden]{display:none}
+@media(max-width:650px){#layout{grid-template-columns:100%;gap:12px}canvas{max-height:40svh}header{padding-top:14px}figure{padding:10px}section{padding:13px}main{width:calc(100% - 24px)}}
+</style>
+<main><header><b>✎ 손글씨 공방</b><small>나만의 작은 전시회</small></header>
+<h1>내 글씨로 마음을 전해요</h1>
+<section><p role="status" id="connection">선생님이 준 QR을 찍거나 내 글꼴 파일을 열어 주세요. 지금은 기본 글씨로 보여요.</p>
+<div class="row"><label class="pick" for="file">TTF 열기</label><input hidden type="file" id="file" accept=".ttf,font/ttf"><a id="saveFont" hidden>내 글꼴 저장 ↓</a></div></section>
+<div class="row" id="tabs"><button aria-pressed="true">편지</button><button>배경화면</button><button>프로필 사진</button></div>
+<div id="layout"><figure><canvas id="art" aria-label="내 그림 미리보기"></canvas></figure>
+<section><label for="words"><strong>전하고 싶은 말</strong></label>
+<textarea id="words" maxlength="260" rows="3">오늘도 내 편이 되어 줘서
+고마워요 ♡</textarea>
+<small id="warn" role="status"></small>
+<h2><label for="size">글자 크기</label></h2><input type="range" id="size" min="32" max="154" value="80">
+<h2>종이 색</h2><div id="themes" class="row"></div>
+<div class="row"><label class="pick" for="photo">사진 넣기</label><input hidden id="photo" type="file" accept="image/*"><button id="clear" disabled>사진 지우기</button></div>
+<div class="row" id="actions"><button id="png">PNG 저장 ↓</button><button id="share" class="green">공유하기</button></div>
+<p id="hint" role="status">사진과 글은 이 기기에서만 편집해요. 공유하기 전에 개인정보가 없는지 확인해요.</p></section></div></main>
+<script>
+const el=id=>document.getElementById(id),canvas=el('art'),g=canvas.getContext('2d'),words=el('words'),hint=el('hint')
+let font='sans-serif',face,mode=0,palette=0,pic=null,version=0,tooLong=false
+const colors=[['바닐라','#fff6db','#49371f','#e99e33'],['민트','#e0f5eb','#164c43','#3c9c80'],['장미','#ffe7ea','#722c49','#ce6180'],['라벤더','#efeaff','#483a77','#9371d5'],['밤하늘','#1f3155','#fffaf2','#ffd470']]
+function draw(){
+ const w=canvas.width=1080,h=canvas.height=[1350,2340,1080][mode], [,paper,ink,tint]=colors[palette]
+ g.fillStyle=paper;g.fillRect(0,0,w,h)
+ if(pic){
+  const z=Math.max(w/pic.width,h/pic.height)
+  g.drawImage(pic,(w-pic.width*z)/2,(h-pic.height*z)/2,pic.width*z,pic.height*z)
+  g.fillStyle=paper+'99';g.fillRect(0,0,w,h)
+ }
+ const mid=mode===1?h*.58:h/2,limit=mode===2?700:890,maxH=mode===2?680:mode===1?1220:940
+ let size=+el('size').value,lines
+ const widths=new Map();g.font='100px '+font+', sans-serif'
+ for(const c of new Set(words.value))widths.set(c,g.measureText(c).width/100)
+ for(;;){
+  g.font=size+'px '+font+', sans-serif';lines=[]
+  for(const part of words.value.split('\n')){
+   let line='',width=0
+   for(const c of part){
+    if(line&&width+widths.get(c)*size>limit){lines.push(line);line='';width=0}
+    width+=widths.get(c)*size
+    line+=c
+   }
+   lines.push(line)
+  }
+  if(lines.length*size*1.48<=maxH||size<=28)break
+  size-=2
+ }
+ tooLong=lines.length*size*1.48>maxH
+ el('warn').textContent=tooLong?'글이 너무 길어요. 문장이나 줄 수를 줄여 주세요.':size<+el('size').value?'종이에 맞춰 글씨를 줄였어요.':''
+ el('png').disabled=el('share').disabled=tooLong||!words.value.trim()
+ g.textAlign='center';g.textBaseline='middle'
+ if(mode===0){
+  g.strokeStyle=tint;g.lineWidth=3;g.strokeRect(44,44,w-88,h-88)
+  g.beginPath();g.moveTo(437,116);g.lineTo(643,116);g.stroke()
+ }
+ g.fillStyle=tint
+ for(const x of [-1,0,1]){
+  const y=mid+Math.min(maxH/2,lines.length*size*.74)+62
+  g.beginPath();g.arc(540+x*35,y,x?6:10,0,Math.PI*2);g.fill()
+ }
+ g.fillStyle=ink
+ lines.forEach((s,i)=>g.fillText(s,540,mid+(i-(lines.length-1)/2)*size*1.48,limit))
+}
+function select(row,i){Array.from(el(row).children).forEach((b,j)=>b.setAttribute('aria-pressed',String(i===j)));draw()}
+colors.forEach(([label,c],i)=>{const b=document.createElement('button');b.style.background=c;b.setAttribute('aria-label',label);b.onclick=()=>{palette=i;select('themes',i)};el('themes').append(b)})
+Array.from(el('tabs').children).forEach((b,i)=>b.onclick=()=>{mode=i;select('tabs',i)})
+words.oninput=el('size').oninput=draw;select('themes',0);select('tabs',0)
+window.receiveFont=async(buffer,name)=>{
+ const id=++version,tag='MyPen'+id
+ if(buffer.byteLength>32*1024*1024||typeof name!=='string')throw Error()
+ const blob=new Blob([buffer],{type:'font/ttf'})
+ const next=await new FontFace(tag,buffer).load()
+ if(id!==version)return
+ if(face)document.fonts.delete(face)
+ document.fonts.add(next);face=next;font=tag
+ const a=el('saveFont')
+ if(a.href)URL.revokeObjectURL(a.href)
+ a.href=URL.createObjectURL(blob);a.download=name.replace(/\.ttf$/i,'').replace(/[^가-힣a-z0-9 _-]/gi,'').slice(0,70)+'.ttf';a.hidden=false
+ el('connection').textContent='내 글꼴 적용 완료 · '+a.download+' · 다음에도 쓰려면 저장해 주세요.'
+ draw()
+}
+el('file').onchange=async e=>{
+ const f=e.target.files[0];e.target.value='';if(!f)return
+ window.cancelReceive?.()
+ try{if(f.size>33554432)throw Error();await receiveFont(await f.arrayBuffer(),f.name)}
+ catch{el('connection').textContent='글꼴을 열 수 없어요. TTF 파일을 다시 선택해 주세요.'}
+}
+el('photo').onchange=async e=>{
+ const f=e.target.files[0];e.target.value='';if(!f)return
+ try{const next=await createImageBitmap(f);pic?.close();pic=next;el('clear').disabled=false;draw()}catch{hint.textContent='사진을 열 수 없어요. JPG 또는 PNG를 선택해 주세요.'}
+}
+el('clear').onclick=()=>{pic?.close();pic=null;el('clear').disabled=true;draw()}
+async function exportCard(share){
+ const blob=await new Promise(r=>canvas.toBlob(r,'image/png'))
+ if(!blob){hint.textContent='이미지 생성 실패 · 사진을 지우고 다시 해 주세요.';return}
+ const name=['편지','배경화면','프로필'][mode]+'.png'
+ if(share){
+  try{const files=[new File([blob],name,{type:'image/png'})]
+   if(navigator.canShare?.({files})){await navigator.share({files});return}
+  }catch(e){if(e.name==='AbortError')return}
+  hint.textContent='이 브라우저는 바로 공유가 어려워요. 저장한 그림을 메신저에서 보내 주세요.'
+ }
+ const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),60000)
+}
+el('png').onclick=()=>exportCard(false);el('share').onclick=()=>exportCard(true)
+if(location.hash.startsWith('#pen-')){
+ const script=document.createElement('script');script.src='phone.js';script.onerror=()=>el('connection').textContent='연결에 실패했어요. TTF 파일을 직접 열어 주세요.';document.head.append(script)
+}
+</script></html>
