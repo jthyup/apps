@@ -227,6 +227,7 @@
 <script id="app-data" type="application/json">
 {
   "title": "내 웹앱 모음",
+  "wildNightAdded": true,
   "categories": ["학급편성", "인사·업무", "학급 운영", "수업", "행사", "게임", "기타"],
   "apps": [
     {
@@ -377,7 +378,20 @@
       "updated": "2026-12-21",
       "status": "active",
       "pinned": false,
-      "memo": "6명이 각자 스마트폰으로 단서를 모아 경주마의 순위를 추리하고 칩을 거는 게임. 시작 화면에서 설명 영상을 볼 수 있어요.",
+      "memo": "2~6명이 단서를 모아 경주마의 순위를 추리하는 팀 게임. 혼자 연습하거나 한 기기로도 즐길 수 있어요.",
+      "versions": []
+    },
+    {
+      "id": "wild-night",
+      "name": "브레인 아레나 · 야생의 밤",
+      "emoji": "🌙",
+      "category": "게임",
+      "url": "https://brain-arena-d373f.web.app/wild.html",
+      "manageUrl": "https://github.com/jthyup/brain-arena",
+      "updated": "2026-12-23",
+      "status": "active",
+      "pinned": false,
+      "memo": "4~6인 심리 추리 게임. 정체를 숨기고 비밀 계약을 맺어 살아남으세요. 3D 지도와 TV 공용 화면을 지원해요.",
       "versions": []
     },
     {
@@ -426,7 +440,19 @@
   function load() {
     var local = null;
     try { local = JSON.parse(localStorage.getItem(STORE)); } catch (e) {}
-    if (local && Array.isArray(local.apps) && !same(local, EMBED)) data = local;
+    if (local && Array.isArray(local.apps) && !same(local, EMBED)) {
+      data = local;
+      // Add the new game once while preserving locally edited cards and order.
+      if (!data.wildNightAdded) {
+        var wild = EMBED.apps.find(function (a) { return a.id === "wild-night"; });
+        var derby = data.apps.findIndex(function (a) { return a.id === "brain-arena"; });
+        if (wild && !data.apps.some(function (a) { return a.id === wild.id || a.url === wild.url; })) {
+          data.apps.splice(derby < 0 ? data.apps.length : derby + 1, 0, clone(wild));
+        }
+        data.wildNightAdded = true;
+        try { localStorage.setItem(STORE, JSON.stringify(data)); } catch (e) {}
+      }
+    }
     else { data = clone(EMBED); try { localStorage.removeItem(STORE); } catch (e) {} }
   }
   function save() {
