@@ -1023,7 +1023,7 @@ panel.innerHTML=`
 <section hidden id="review15"><div class="bar"><h2 id="reviewtitle"></h2><div class="inline"><button id="discard15">취소</button><button class="primary" id="commit15">분류 결과 저장</button></div></div><p id="note15"></p><div class="scroll"><table><thead><tr><th>저장</th><th>원본</th><th>번호</th><th>일차</th><th>인식</th><th>상태</th><th>이름 · 1일차</th><th>글꼴 이름 · 1일차</th></tr></thead><tbody id="rows15"></tbody></table></div></section>
 <section><div class="bar"><h2 id="daytitle"></h2><small>초록 · 제출　 노랑 · 빈칸 있음　 회색 · 미제출</small></div><div id="dots" class="dots"></div><p id="missing"></p></section>
 <section><div class="bar"><h2>3. 학생별 진행 상황</h2><button class="primary" id="zip15">제작 가능한 폰트 ZIP 받기</button></div>
-<p>1~4일차를 모으면 개별 제작이 가능해요. 15일차까지 모은 뒤 최종본을 받으세요.</p>
+<p><a href="student.html" target="_blank" rel="noopener">학생용 카드 만들기 ↗</a> · 폰 QR을 누르고 학생이 글꼴을 받을 때까지 창을 열어 두세요. 연결에는 PeerJS 중계 서비스를 이용하며 글꼴은 암호화해 전송해요. 연결이 안 되면 TTF를 직접 전달해 주세요.</p><p>1~4일차를 모으면 개별 제작이 가능해요. 15일차까지 모은 뒤 최종본을 받으세요.</p>
 <div class="scroll"><table><thead><tr><th>번호</th><th>이름 (선택)</th><th>글꼴 이름</th><th>제출</th><th>선택한 날</th><th>글꼴</th></tr></thead><tbody id="list15"></tbody></table></div></section>
 <dialog id="preview15"><button>닫기 ×</button><img class="large" alt="스캔 미리보기"></dialog>`
 
@@ -1345,6 +1345,8 @@ function draw(){
   for(const [el,k] of [[a,'name'],[b,'font']])el.onchange=()=>{student(n)[k]=el.value.trim();b.placeholder=fontName(n);persist().catch(e=>msg(e.message))}
   tr.cells[3].title='빠진 일차 · '+(days.filter(d=>!have.includes(d)).join(', ')||'없음')
   const btn=tr.querySelector('button');btn.disabled=!complete(n);btn.onclick=()=>task(()=>fonts([n]))
+  const mobile=document.createElement('button');mobile.textContent='폰 QR';mobile.style.marginLeft='5px';mobile.disabled=btn.disabled
+  mobile.onclick=()=>task(()=>fonts([n],false,true));btn.after(mobile)
   if(!complete(n))btn.title='1~4일차가 필요해요.'
   $('list15').append(tr)
  }
@@ -1567,7 +1569,7 @@ function zip15(items){
  const dir=new Blob(central),n=items.length
  return new Blob([...local,dir,Uint8Array.from([80,75,5,6,0,0,0,0,...u16(n),...u16(n),...u32(dir.size),...u32(offset),0,0])],{type:'application/zip'})
 }
-async function fonts(ns,batch=false){
+async function fonts(ns,batch=false,send=false){
  const items=[],failed=[],names=new Set()
  for(const n of ns){
   checkStop();const name=fontName(n)
@@ -1582,6 +1584,7 @@ async function fonts(ns,batch=false){
    items.push({name:pad(n)+'_'+fontName(n)+'.ttf',data})
   }catch(e){checkStop();failed.push(n+'번 · '+e.message)}
  }
+ if(send&&items.length){await sharePhone(items[0].data,items[0].name);return}
  if(items.length)saveAs(batch?zip15(items):new Blob([items[0].data],{type:'font/ttf'}),batch?safe(project.name)+'_손글씨.zip':items[0].name)
  msg(['글꼴 '+items.length+'개 완성'+(batch?' · 기본 활동지 미완료 '+(nums.length-ns.length)+'명 제외':''),...failed].join('\n'))
 }
@@ -1698,6 +1701,19 @@ $('discard15').onclick=()=>{discard();msg('저장하지 않은 스캔을 지웠�
 $('commit15').onclick=()=>task(commit)
 $('preview15').querySelector('button').onclick=()=>$('preview15').close()
 $('zip15').onclick=()=>task(()=>fonts(nums.filter(complete),true))
+async function sharePhone(buffer,name){
+ if(!window.phoneLink)await new Promise((resolve,reject)=>{
+  const js=document.createElement('script');js.src='phone.js';js.onload=resolve;js.onerror=()=>reject(Error('QR 기능을 불러오지 못했어요. 인터넷 연결을 확인하세요.'));document.head.append(js)
+ })
+ msg('');return window.phoneLink(buffer,name)
+}
+const sendOne=document.createElement('button');sendOne.textContent='폰 QR';sendOne.className='main'
+document.getElementById('save').before(sendOne)
+sendOne.onclick=async()=>{try{
+ const save=document.getElementById('save')
+ if(!save.href.startsWith('blob:'))return
+ await sharePhone(await (await fetch(save.href)).arrayBuffer(),save.download)
+ }catch{alert('QR 기능을 불러오지 못했어요. TTF를 직접 전달해 주세요.')}}
 const old=help.onclick
 function switchMode(show){
  one.hidden=show;panel.hidden=!show
