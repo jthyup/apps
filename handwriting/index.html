@@ -1031,13 +1031,13 @@ panel.innerHTML=`
 <div class="inline"><select id="lesson" aria-label="활동지 일차">${options(days,i=>i+'일차 · '+titles[i-1])}</select><select id="size15" aria-label="종이 크기"><option>A4</option><option>B4</option></select></div><p id="count15"></p>
 <div class="inline"><button class="primary" id="print30">30명 PDF 받기</button><select id="single15" aria-label="개별 인쇄 번호">${options(nums,i=>i+'번')}</select><button id="print1">한 장 받기</button></div>
 <p>1일차에는 용지 번호에 맞춰 나눠 주세요. 학생이 번호와 이름을 적으면 스캔 후 확인한 명단이 2일차부터 인쇄돼요.</p></section>
-<section><h2>2. 스캔 자동 분류</h2><p>인쇄된 용지 번호와 일차로 분류해요. 1일차는 명단을 먼저 붙여넣어 주세요. 이 기기에서 명단과 손글씨를 대조해요. 글꼴명은 자동으로 채워요. 주황색으로 표시된 칸만 원본과 비교하세요.</p><input type="file" hidden id="scans15" multiple accept=".pdf,.jpg,.jpeg,.png"><button id="drop15" class="drop15">＋ 스캔 파일 선택 또는 끌어놓기</button><small>JPEG 압축 PDF · JPG · PNG　/　한 번에 최대 60장</small></section></div>
-<section hidden id="review15"><div class="bar"><h2 id="reviewtitle"></h2><div class="inline"><button id="batch15" class="sub">새로 읽은 완성본 선택</button><button id="discard15">취소</button><button class="primary" id="commit15">분류 결과 저장</button></div></div><label id="filter15" hidden><input type="checkbox" id="onlyFont15">글꼴명 확인 필요만 보기 <strong id="left15" aria-live="polite"></strong></label><p id="note15"></p><div class="scroll"><table><thead><tr><th>저장</th><th>원본</th><th>번호</th><th>일차</th><th>인식</th><th>상태</th><th>이름 · 1일차</th><th>글꼴 이름 · 1일차</th></tr></thead><tbody id="rows15"></tbody></table></div></section>
+<section><h2>2. 스캔 자동 분류</h2><p>인쇄된 용지 번호와 일차로 분류해요. 인식 칸 수를 누르면 추출한 손글씨를 볼 수 있어요. 1일차는 명단을 먼저 붙여넣어 주세요. 이 기기에서 명단과 손글씨를 대조해요. 글꼴명은 자동으로 채워요. 주황색으로 표시된 칸만 원본과 비교하세요.</p><input type="file" hidden id="scans15" multiple accept=".pdf,.jpg,.jpeg,.png"><button id="drop15" class="drop15">＋ 스캔 파일 선택 또는 끌어놓기</button><small>JPEG 압축 PDF · JPG · PNG　/　한 번에 최대 60장</small></section></div>
+<section hidden id="review15"><div class="bar"><h2 id="reviewtitle"></h2><div class="inline"><button id="batch15" class="sub">새로 읽은 완성본 선택</button><button id="discard15">취소</button><button class="primary" id="commit15">분류 결과 저장</button></div></div><label id="filter15" hidden><input type="checkbox" id="onlyFont15">글꼴명 확인 필요만 보기 <strong id="left15" aria-live="polite"></strong></label><div id="coverage15" style="white-space:pre-line;font-weight:bold;color:#16694e" aria-live="polite"></div><p id="note15"></p><div class="scroll"><table><thead><tr><th>저장</th><th>원본</th><th>번호</th><th>일차</th><th>추출 칸</th><th>상태</th><th>이름 · 1일차</th><th>글꼴 이름 · 1일차</th></tr></thead><tbody id="rows15"></tbody></table></div></section>
 <section><div class="bar"><h2 id="daytitle"></h2><small>초록 · 제출　 노랑 · 빈칸 있음　 회색 · 미제출</small></div><div id="dots" class="dots"></div><p id="missing"></p></section>
 <section><div class="bar"><h2>3. 학생별 진행 상황</h2><button class="primary" id="zip15">제작 가능한 폰트 ZIP 받기</button></div>
 <p><a href="student.html" target="_blank" rel="noopener">학생용 카드 만들기 ↗</a> · 폰 QR을 누르고 학생이 글꼴을 받을 때까지 창을 열어 두세요. 연결에는 PeerJS 중계 서비스를 이용하며 글꼴은 암호화해 전송해요. 연결이 안 되면 TTF를 직접 전달해 주세요.</p><p>1~4일차를 모으면 개별 제작이 가능해요. 15일차까지 모은 뒤 최종본을 받으세요.</p>
 <div class="scroll"><table><thead><tr><th>번호</th><th>이름 (선택)</th><th>글꼴 이름</th><th>제출</th><th>선택한 날</th><th>글꼴</th></tr></thead><tbody id="list15"></tbody></table></div></section>
-<dialog id="preview15"><button>닫기 ×</button><img class="large" alt="스캔 미리보기"></dialog>`
+<dialog id="proof15" style="width:min(860px,96vw);max-height:90vh;overflow:auto"><div class="bar"><h2 id="proofTitle15"></h2><form method="dialog"><button>닫기 ×</button></form></div><p>위는 활동지 글자, 아래는 추출한 손글씨예요. 주황색은 빈칸이나 획이 적은 칸이에요. 칸 수는 정확도 점수가 아니에요.</p><canvas style="display:block;width:100%;min-width:540px"></canvas></dialog><dialog id="preview15"><button>닫기 ×</button><img class="large" alt="스캔 미리보기"></dialog>`
 
 const encoder=new TextEncoder(),bytes=s=>encoder.encode(s),wait=()=>new Promise(r=>setTimeout(r,0))
 function code15(id,n,d,withName=d===1,roster=d===1){
@@ -1180,21 +1180,27 @@ function mask15(reg,x,y,w,h,N,limit){
   for(let j=0;j<N;j++){
    const u=(j+.5)/N,k=4*(Math.round(ay+(by-ay)*u)*W+Math.round(ax+(bx-ax)*u))
    const v=Math.round((pixels[k]+2*pixels[k+1]+pixels[k+2])/4)
-   hist[v]++;row[j]=v
+   hist[v]++;row[j]=N===146&&limit===10&&v>210&&Math.max(pixels[k],pixels[k+1],pixels[k+2])-v>3?Math.max(pixels[k],pixels[k+1],pixels[k+2]):v
   }
   rows.push(row)
  }
  let dark=0,total=0
  while(dark<255&&(total+=hist[dark])<N*N*.006)dark++
- const threshold=Math.min(231,Math.max(158,Math.round(dark+.46*(255-dark))))
+ // Estimate paper brightness separately so gray paper cannot become a solid glyph.
+ let paper=255,light=0
+ while(paper>0&&(light+=hist[paper])<N*N*.5)paper--
+ const faint=N===146&&limit===10&&dark>170&&paper-dark>=10
+ const threshold=faint?Math.min(paper-4,Math.round(dark+.78*(paper-dark))):Math.min(N===146&&limit===10?paper-10:231,231,Math.max(158,Math.round(dark+.46*(255-dark))))
  for(const row of rows)for(let j=0;j<N;j++)row[j]=+(row[j]<threshold)
  return clean(rows,limit)
 }
-function scan15(canvas,page,grid){
+function scan15(canvas,page,grid,slots){
  const reg=registration(canvas,page),cells=[]
  for(const [c,x,y,w,h] of grid){
   const a=mask15(reg,x,y,w,h,146,page===4?5:10)
-  if(a&&(page===4||Math.min(a.w,a.h)>=9))cells.push([c,a])
+  const ok=a&&(page===4||Math.min(a.w,a.h)>=9)
+  slots.push(ok?cells.length:-1)
+  if(ok)cells.push([c,a])
  }
  return cells
 }
@@ -1631,7 +1637,7 @@ async function classWorker(e){
  }
  if(!code&&!manual){postMessage({unknown:true});return}
  const d=manual||code.d
- const cells=scan15(canvas,d===14?4:0,grid15(lessons[d-1])).map(([c,a])=>[c,pack15(a)])
+ const slots=[],cells=scan15(canvas,d===14?4:0,grid15(lessons[d-1]),slots).map(([c,a])=>[c,pack15(a)])
  let nameInfo=null,identity=null
  if(d===1&&code?.withName){
   if(reverse)reg=registration(canvas,0)
@@ -1639,7 +1645,7 @@ async function classWorker(e){
   if(code.roster)identity={number:readName15(reg,'number',18.5),name:readName15(reg,'name',18.5,cells,code.id===e.data.roomId?e.data.roster:[])}
  }
  canvas.width=1
- postMessage({code,identity,nameInfo,cells,rot:(turn+(reverse?2:0))%4})
+ postMessage({code,identity,nameInfo,cells,slots,rot:(turn+(reverse?2:0))%4})
  }catch(err){postMessage({error:err.message})}
 }
 function spawn15(){
@@ -1795,7 +1801,7 @@ async function readScans(list){
   try{result=await runWorker({op:'scan',blob,turn})}catch(e){checkStop();result={reason:e.message}}
   const {code,cells=[]}=result,foreign=code&&code.id!==project.id
   const id=result.identity,written=Number(id?.number.guess)
-  const r={identity:id,sheet:code?.n,nameInfo:result.nameInfo,outside:!!code&&code.n>nums.length,n:code?.n||0,d:code?.d||0,rot:result.rot??turn,blob,cells,foreign,reason:result.reason,manual:!code,url:URL.createObjectURL(await jpeg(thumb))}
+  const r={identity:id,sheet:code?.n,nameInfo:result.nameInfo,outside:!!code&&code.n>nums.length,n:code?.n||0,d:code?.d||0,rot:result.rot??turn,blob,cells,slots:result.slots,foreign,reason:result.reason,manual:!code,url:URL.createObjectURL(await jpeg(thumb))}
   r.selected=!!code&&(!id||(written===code.n&&(!id.name.match||id.name.match.clear&&id.name.match.n===code.n)&&student(r.n)?.name&&(student(r.n)?.font||cells.length===lessons[r.d-1].length)))&&!r.outside&&!foreign&&!meta.has(key(r.n,r.d))&&(rosterOnly15(r)||cells.length>=Math.ceil(.65*lessons[r.d-1].length))
   queue.push(r)
  }
@@ -1958,6 +1964,32 @@ $('batch15').onclick=()=>{
  }
  summary()
 }
+function proof15(r){
+ const dialog=$('proof15'),canvas=dialog.querySelector('canvas'),chars=Array.from(lessons[r.d-1])
+ canvas.width=1600;canvas.height=Math.ceil(chars.length/10)*184
+ const g=canvas.getContext('2d')
+ g.textAlign='center';g.font='bold 26px sans-serif'
+ chars.forEach((char,i)=>{
+  const x=i%10*160,y=Math.floor(i/10)*184,packed=r.cells[r.slots[i]]?.[1]
+  const a=packed?decode15(packed):null
+  const weak=!a||(r.d!==14&&a.reduce((n,row)=>n+row.reduce((t,v)=>t+v,0),0)<220)
+  g.fillStyle=weak?'#ffecd2':'#eff7f3';g.fillRect(x+2,y+2,156,180)
+  g.fillStyle=weak?'#954309':'#226851';g.fillText(char,x+80,y+32)
+  if(!a){g.fillText('빈칸',x+80,y+111);return}
+  const z=Math.min(2,132/Math.max(a.w,a.h))
+  g.fillStyle='#182c26'
+  for(let v=0;v<a.h;v++)for(let u=0;u<a.w;u++)if(a[v][u])g.fillRect(x+80+(u-a.w/2)*z,y+108+(v-a.h/2)*z,z+.25,z+.25)
+ })
+ txt('proofTitle15',(r.n?r.n+'번 · ':'')+r.d+'일차 손글씨 · '+r.cells.length+' / '+chars.length+'칸')
+ dialog.showModal()
+}
+function coverage15(){
+ return days.filter(d=>pending.some(r=>r.d===d&&!r.foreign)).map(d=>{
+  const found=new Set(pending.filter(r=>r.d===d&&r.n&&!r.foreign&&!r.reason&&!r.outside&&r.cells.length).map(r=>r.n))
+  const missing=nums.filter(n=>!found.has(n)&&!meta.has(key(n,d)))
+  return d+'일차 · 기존 저장분과 이번 스캔 '+(nums.length-missing.length)+'/'+nums.length+'명 · '+(missing.length?'미확인 '+missing.join(', ')+'번':'모든 번호 확인')
+ }).join('\n')
+}
 function showReview15(){
  $('review15').hidden=false;$('rows15').replaceChildren()
  for(const [i,r] of pending.entries()){
@@ -2002,10 +2034,17 @@ function summary(){
   if(r.selected){selected++;if(r.draft?.includes('?')||r.studentDraft?.includes('?'))valid=false;if(!r.n||!r.d||(!r.cells.length&&!rosterOnly15(r))||r.outside||r.foreign||same.filter(t=>t.selected).length>1)valid=false}
   if(conflict&&r.n)dup++
   if(!r.n||!r.d||r.outside||r.foreign||(!r.cells.length&&!rosterOnly15(r)))err++
-  r.tr.cells[4].textContent=r.d?r.cells.length+' / '+lessons[r.d-1].length:'—'
+  const cell=r.tr.cells[4]
+  if(r.d&&r.slots?.length){
+   const btn=cell.querySelector('button')||document.createElement('button')
+   btn.type='button';btn.textContent=r.cells.length+' / '+lessons[r.d-1].length;btn.title='추출한 손글씨 보기'
+   btn.onclick=()=>proof15(r)
+   if(!btn.parentNode)cell.replaceChildren(btn)
+  }else cell.textContent='—'
   r.tr.cells[5].textContent=warn||'자동 분류'
   r.tr.cells[5].style.color=warn?'#a6530d':'#16694e'
  }
+ txt('coverage15',coverage15())
  txt('reviewtitle','분류 확인 · '+selected+' / '+pending.length+'장 선택')
  txt('note15',(hiddenSelected?'숨긴 행 중 '+hiddenSelected+'장도 저장 대상이에요. ':'')+(pending.some(r=>r.nameInfo)?'인쇄 번호와 명단을 우선해요. 주황색 칸은 후보를 고르거나 이름 전체를 직접 고친 뒤 확인 완료를 누르세요. 맞으면 그대로 확인하세요. ':'')+'중복 '+dup+'장 · 미분류 또는 제외 '+err+'장 · '+(valid?'체크한 장만 저장해요. 원본을 누르면 확대돼요.':'선택한 장의 글꼴명 확인, 중복, 번호, 일차, ? 표시를 확인하세요.'))
  $('commit15').disabled=!selected||!valid
