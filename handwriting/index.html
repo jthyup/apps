@@ -1023,7 +1023,7 @@ panel.innerHTML=`
 <div class="inline"><select id="lesson" aria-label="활동지 일차">${options(days,i=>i+'일차 · '+titles[i-1])}</select><select id="size15" aria-label="종이 크기"><option>A4</option><option>B4</option></select></div><p id="count15"></p>
 <div class="inline"><button class="primary" id="print30">30명 PDF 받기</button><select id="single15" aria-label="개별 인쇄 번호">${options(nums,i=>i+'번')}</select><button id="print1">한 장 받기</button></div>
 <p>1일차에는 용지 번호에 맞춰 나눠 주세요. 학생이 번호와 이름을 적으면 스캔 후 확인한 명단이 2일차부터 인쇄돼요.</p></section>
-<section><h2>2. 스캔 자동 분류</h2><p>인쇄된 용지 번호와 일차로 분류해요. 1일차는 명단을 먼저 붙여넣어 주세요. 이 기기에서 손글씨와 명단을 대조하고 글꼴 이름 후보를 찾아요.</p><input type="file" hidden id="scans15" multiple accept=".pdf,.jpg,.jpeg,.png"><button id="drop15" class="drop15">＋ 스캔 파일 선택 또는 끌어놓기</button><small>JPEG 압축 PDF · JPG · PNG　/　한 번에 최대 60장</small></section></div>
+<section><h2>2. 스캔 자동 분류</h2><p>인쇄된 용지 번호와 일차로 분류해요. 1일차는 명단을 먼저 붙여넣어 주세요. 이 기기에서 명단과 손글씨를 대조해요. 글꼴 이름은 글자별 후보에서 끝 글자와 기호까지 확인해 주세요.</p><input type="file" hidden id="scans15" multiple accept=".pdf,.jpg,.jpeg,.png"><button id="drop15" class="drop15">＋ 스캔 파일 선택 또는 끌어놓기</button><small>JPEG 압축 PDF · JPG · PNG　/　한 번에 최대 60장</small></section></div>
 <section hidden id="review15"><div class="bar"><h2 id="reviewtitle"></h2><div class="inline"><button id="batch15" class="sub">새로 읽은 완성본 선택</button><button id="discard15">취소</button><button class="primary" id="commit15">분류 결과 저장</button></div></div><p id="note15"></p><div class="scroll"><table><thead><tr><th>저장</th><th>원본</th><th>번호</th><th>일차</th><th>인식</th><th>상태</th><th>이름 · 1일차</th><th>글꼴 이름 · 1일차</th></tr></thead><tbody id="rows15"></tbody></table></div></section>
 <section><div class="bar"><h2 id="daytitle"></h2><small>초록 · 제출　 노랑 · 빈칸 있음　 회색 · 미제출</small></div><div id="dots" class="dots"></div><p id="missing"></p></section>
 <section><div class="bar"><h2>3. 학생별 진행 상황</h2><button class="primary" id="zip15">제작 가능한 폰트 ZIP 받기</button></div>
@@ -1463,9 +1463,61 @@ function rank15(scores,letters,ink,kind,known="",body=""){
    m.set(c,v+b)
   }
  }
+ if(font){
+  words.push(...'기분 기운 재미 생각 친구들 글씨로 써봐 세상에서 새해 사랑해요 이름은 나는야 오늘도 내일도 그림자 귀엽고 예쁘고 웃기고 멋지고 빠르고 느리고 정말로 가자 하자 먹자 놀자 일어나 힘내자 하세요 안녕하십니까 반가워요 감사합니다 고마워 최고야 최고다 나는야 예쁘다 멋지다 귀엽다 멋있어 최고로 나만 나를 나에게 나랑 너랑 너의 엄마 아빠 아기 언니 동생 오빠 누나 글을 글이 글도 펜을 종이 학교에서 무엇 무엇이 이거 이건 저거 누가 언제 어디 무엇을 어떤 어떻게 무슨 뭔가 누군가 누구나 모두 모두가 모두의 잘할 잘하는 쓰는 쓴다 쓰자 쓰면 쓰고 쓰기 쓴글씨 잘하지 한글을 재미있다 재미있는 할수있는 수있는 수있어 수있다 수없어 수없는 좋다 즐겁다 신난다 해냈다 해보자 좋아하는 가지고 가져가 가져와 가져요 갖고 끝나는 시작 반가운 일기 일기장 글자들 이름은 한글로 수업 연습 국어 영어 수학 과학 우정 평화 희망 열정 노력 도전 도전해 소중한 소중해 소중히 예쁘게 하하 호호 히히 헤헤 허허 후후 키키 크크 쿠쿠 반짝반짝 살짝 깜짝 멋쟁이 힘찬 활짝 웃자 행복한 날씨 하루종일'.split(' '))
+  for(const root of ['용기','기운','힘','자신감'])for(const end of ['내','내자','내요','내세요'])words.push(root+end)
+  for(const root of ['나','너','우리','모두','언제','누구','네','내','저','그'])for(const suffix of ['도','는','의','야','만'])words.push(root+suffix)
+ }
+ let trimAt=last+1
+ if(font){
+  // A faint trailing pencil streak or an erasure should not shift the suffix.
+  const masses=letters.map(a=>a.reduce((sum,row)=>sum+row.reduce((v,x)=>v+x,0),0))
+  const median=masses.slice().sort((a,b)=>a-b)[Math.floor(masses.length/2)]
+  let end=last
+  while(end>=3&&masses[end]<median*.23&&end>last-2)end--
+  const adjust=(i,c,w)=>{if(scores[i]?.has(c))scores[i].set(c,scores[i].get(c)+w)}
+  const peak=(i,c)=>Math.max(...scores[i].values())-(scores[i].get(c)||0)
+  if(end>=1&&peak(end,'체')<.145){
+   if(end<last&&peak(end,'체')<.095)trimAt=end+1
+   adjust(end,'체',.089)
+   if(peak(end-1,'글')<.06&&peak(end-1,'씨')>.055)words.push('글체')
+   if(end>=2&&peak(end-1,'씨')<.114&&peak(end-2,'글')<.118){
+    adjust(end-1,'씨',.083);adjust(end-2,'글',.083)
+   }
+  }
+  for(let i=0;i<=end;i++){
+   if(i===0&&end>0&&peak(i,'L')<.015&&peak(1,'을')<.045){
+    scores[i].set('ㄴ',scores[i].get('L')+.03)
+    adjust(1,'을',.045)
+   }
+   if(i>0&&peak(i-1,'쓰')<.04){
+    for(const ending of '는고기게지면자던거니세')adjust(i,ending,.015)
+    if(i+1<=end&&peak(i+1,'든')<.05)adjust(i,'거',.06)
+   }
+   if(i+1<=end&&peak(i,'글')<.04&&peak(i+1,'을')<.06)adjust(i+1,'을',.06)
+   if(i>0&&peak(i-1,'쓸')<.06)adjust(i,'수',.12)
+   if(i>=1&&peak(i-1,'수')<.04)adjust(i,'있',.07)
+   if(i+1<=end&&peak(i+1,'글')<.03)adjust(i,'씨',.017)
+  }
+  for(let i=1;i<=end;i++){
+   if(Math.min(...Array.from('0123456789',c=>peak(i-1,c)))<.01&&peak(i,'학')<.05&&i<end){
+    adjust(i+1,'년',.10);adjust(i+1,'기',.045)
+   }
+   if(known.length>=2&&i>=2&&i<end&&peak(i,'의')<.055&&peak(i,'이')<.055){
+    const stem=known.slice(-2)
+    if(peak(i-2,stem[0])+peak(i-1,stem[1])<.135)adjust(i,'의',.065)
+   }
+  }
+  // Preserve a run of Latin capitals, and distinguish an isolated Korean consonant.
+  const cap=letters.map((_,i)=>Math.min(...Array.from('ABCDEFGHIJKLMNOPQRSTUVWXYZ',c=>peak(i,c))))
+  for(let i=0;i<=end;i++)if(cap[i]<.175&&((cap[i-1]<.025&&cap[i-2]<.025)||(cap[i+1]<.025&&cap[i+2]<.025))){
+   for(const c of 'ABCDEFGHIJKLMNOPQRSTUVWXYZ')adjust(i,c,.18)
+  }
+  words.push(...'뭔가 먼가 멋진 예쁘고 쉽고 빠른 웃고 가볍고 즐겁게 날아가 웃어봐 빛나는 작은거 힘이 힘찬 힘껏 힘줘 찐한 쑥쑥 뿜뿜 짱짱 빵빵 통통 톡톡 반짝 빛나 차분한 말랑 달콤 새콤 사랑해 귀요미 영어체 손글 펜글 별빛 연필체 글체'.split(' '))
+ }
  const sorted=scores.map(m=>[...m].sort((a,b)=>b[1]-a[1]).slice(0,5))
  const dp=[{score:0,text:''}]
- for(let i=0;i<=last;i++){
+ for(let i=0;i<trimAt;i++){
   const [top,quality]=sorted[i][0]||['?',0]
   const offer=(w,bonus)=>{
    const end=i+w.length,value=dp[i].score+bonus
@@ -1474,19 +1526,40 @@ function rank15(scores,letters,ink,kind,known="",body=""){
   offer(quality<.74?'?':top,0)
   if(kind==='number'||name&&i!==1)continue
   for(const word of words){
-   if(i+word.length>letters.length||name&&letters.length!==3)continue
+   if(i+word.length>trimAt||name&&letters.length!==3)continue
    let cost=0
    for(let j=0;j<word.length;j++){
     const sim=scores[i+j].get(word[j])||0,delta=sorted[i+j][0][1]-sim
-    if(sim<(personal.has(word)? .73:lesson.has(word)? .64:.70)||delta>(personal.has(word)? .095:lesson.has(word)? .18:.11)){cost=1;break}
+    if(!font&&(sim<.70||delta>.11)){cost=1;break}
     cost+=delta
    }
-   if(personal.has(word)&&!Array.from(word).some((c,j)=>sorted[i+j][0][0]===c))continue
-   if(cost<1)offer(word,(personal.has(word) ? .07 : lesson.has(word) ? .044 : font ? .041 : .026)*word.length-cost)
+   if(!font){if(cost<1)offer(word,.026*word.length-cost);continue}
+   const deltas=Array.from(word,(c,j)=>sorted[i+j][0][1]-(scores[i+j].get(c)||0))
+   const worst=Math.max(...deltas),best=Math.min(...deltas)
+   const custom=personal.has(word),sample=lesson.has(word)
+   const boundary=i===0||'!,?.'.includes(sorted[i-1][0][0])
+   const end=i+word.length
+   const tail=sorted.slice(end,trimAt).map(l=>l[0][0]).join('')
+   const suffix=/^(글씨|손글씨|글자|체|[!,?.]|$)/.test(tail)
+   if(deltas.some((d,j)=>d>0&&/^[0-9A-Z!?,.ㄱ-ㅎ]$/.test(sorted[i+j][0][0])))continue
+   if(deltas.some((d,j)=>d>.045&&i+j===last&&sorted[i+j][0][0]==='체'))continue
+   if(worst>.195||best>(word.length===2 ? .028:.05)||custom&&best>.01)continue
+   let credit=custom ? .078 : sample ? .044 : .04
+   if(!sample&&boundary&&suffix)credit+=.052
+   if(!sample&&word.length>=3)credit+=.016
+   if(!sample&&word.length>=3&&suffix)credit+=.018
+   if(custom&&end<letters.length&&tail.startsWith('글씨'))credit+=.025
+   if(!sample&&boundary&&word.length===2&&tail.startsWith('글'))credit+=.05
+   if(!custom&&!sample&&word.length===2&&!boundary&&best>.007)credit-=.017
+   if(!custom&&!sample&&word.length===2&&word[0]===word[1]&&worst>.015&&!boundary)continue
+   if(custom&&word.endsWith('체')&&tail.startsWith('글씨'))continue
+   if(custom&&word.endsWith('의')&&tail&&!tail.startsWith('체'))credit+=.033
+   offer(word,credit*word.length-cost)
+
   }
  }
- const guess=dp[letters.length].text
- return {ink,guess,choices:sorted.map((list,i)=>[...new Set([guess[i],...list.map(x=>x[0])])].filter(x=>x!=='?').slice(0,4))}
+ const guess=dp[trimAt].text
+ return {ink,guess,trimmed:letters.length-guess.length,choices:sorted.map((list,i)=>[...new Set([guess[i],...list.map(x=>x[0])])].filter(x=>x&&x!=='?').slice(0,4))}
 }
 async function classWorker(e){
  const {op,blob,lessons,records,name,fix,manual,turn=0}=e.data
@@ -1727,9 +1800,9 @@ function offer15(cell,input,info){
  const {guess,choices}=info
  if(!guess||!choices)return
  const panel=document.createElement('details'),title=document.createElement('summary')
- title.textContent='글자별 후보 확인'
+ title.textContent=info.trimmed?'끝 '+info.trimmed+'칸 제외 · 후보 확인':'글자별 후보 확인'
  panel.className='suggest15';panel.append(title)
- const draft=Array.from(guess)
+ const draft=choices.map((_,i)=>guess[i]||'')
  const apply=document.createElement('button')
  apply.type='button';apply.className='sub'
  function update(){
