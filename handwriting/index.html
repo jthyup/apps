@@ -977,6 +977,10 @@ css.textContent=`
 #class15 .identity15 input{width:132px}
 #class15 .identity15 canvas{display:block;height:27px;width:auto;margin:3px 0}
 #class15 .identity15 small{display:block;font-size:12px}
+#class15 .suggest15{font-size:12px;margin:6px 0;white-space:normal;max-width:235px}
+#class15 .suggest15 summary{color:#17634f;cursor:pointer}
+#class15 .suggest15 select{width:53px;padding:5px 2px;margin:2px 1px}
+#class15 .suggest15 button{white-space:normal;overflow-wrap:anywhere}
 #class15 .ocr15{width:220px}
 #class15 td.ocr15 input{width:236px}#class15 #fit15{width:auto}
 @media(max-width:800px){#mode15{width:calc(100% - 32px)}#class15 .grid15{display:block}#class15 section{padding:15px}#class15 .dots{grid-template-columns:repeat(10,1fr)}}
@@ -1186,7 +1190,7 @@ function scan15(canvas,page,grid){
  }
  return cells
 }
-function readName15(reg,kind='font',top=32){
+function readName15(reg,kind='font',top=32,cells=[],roster=[]){
  const ink=[],letters=[]
  const digits=kind==='number',font=kind==='font',size=font?16:14,start=font?61:digits?94:157
  for(let i=0;i<(font?10:digits?2:5);i++){
@@ -1195,6 +1199,7 @@ function readName15(reg,kind='font',top=32){
   else ink.push('')
  }
  if(!letters.length)return {guess:'',ink}
+ if(!digits)return recognize15(ink,kind,cells,roster)
  function vector(a){
   const v=new Float32Array(576)
   for(let y=0;y<a.h;y++)for(let x=0;x<a.w;x++)if(a[y][x]){
@@ -1211,14 +1216,14 @@ function readName15(reg,kind='font',top=32){
   return v
  }
  try{
- const cache=digits?'numbers15':'bank15'
+ const cache='numbers15'
  if(!self[cache]){
   const bank=[],ctx=new OffscreenCanvas(4096,64).getContext('2d',{willReadFrequently:true})
   for(const family of ['Malgun Gothic','Gungsuh','Gulim']){
    ctx.font='55px "'+family+'",sans-serif'
-   for(let b=digits?48:44032;b<(digits?58:55204);b+=64){
+   for(let b=48;b<(58);b+=64){
     ctx.clearRect(0,0,4096,64)
-    const end=Math.min(64,(digits?58:55204)-b)
+    const end=Math.min(64,(58)-b)
     for(let i=0;i<end;i++)ctx.fillText(String.fromCharCode(b+i),64*i+3,53)
     const data=ctx.getImageData(0,0,4096,64).data
     for(let i=0;i<end;i++){
@@ -1235,19 +1240,12 @@ function readName15(reg,kind='font',top=32){
   }
   self[cache]=bank
  }
- if(!self.common15){
-  const dec=new TextDecoder('euc-kr'),codes=[]
-  for(let i=176;i<=200;i++)for(let j=161;j<=254;j++)codes.push(i,j)
-  self.common15=new Set(dec.decode(new Uint8Array(codes)))
- }
  const guess=letters.map((a,index)=>{
   if(digits&&a.w/a.h<.26)return "1"
   const v=vector(a)
-  let best=digits ? .74 : .82,ch='?'
+  let best=.74,ch='?'
   for(const [c,t] of self[cache]){
-   if(!digits&&!self.common15.has(c))continue
-   let score=(font&&index===letters.length-1&&c==='체')?.046:0
-   if(kind==='name')score+=(index===0?'김이박최정강조윤장임한오서신권황안송전고문손양유명홍심남노하곽성차주우구백민류나진지엄채원천방공현함변염여추도소석선설마길연위표금가':'가경규나건다도동라린민빈서선성수승시아안연영예온우원윤은율재정준주지진채하현호희환유인하율훈').includes(c)?.037:0
+   let score=0
    for(let i=0;i<576;i++)score+=v[i]*t[i]
    if(score>best){best=score;ch=c}
   }
@@ -1255,6 +1253,161 @@ function readName15(reg,kind='font',top=32){
  }).join('')
  return {guess,ink}
  }catch{return {guess:'',ink}}
+}
+function recognize15(ink,kind,cells=[],roster=[]){
+ const font=kind==='font',letters=ink.filter(Boolean).map(decode15)
+ if(!letters.length)return {ink,guess:''}
+ // Compare stroke directions and ink distribution at different resolutions.
+ function vector(a){
+  const m=new Float32Array(36*36),v=new Float32Array(6*6*8+12*12)
+  for(let y=0;y<a.h;y++)for(let x=0;x<a.w;x++)if(a[y][x]){
+   let u=2+(x+.5)*31/a.w,t=2+(y+.5)*31/a.h,i=u|0,j=t|0,k=i+j*36
+   u-=i;t-=j;m[k]+=(1-u)*(1-t);m[k+1]+=u*(1-t);m[k+36]+=(1-u)*t;m[k+37]+=u*t
+  }
+  for(const d of [1,36,1,36]){
+   const b=m.slice()
+   for(let i=d;i<m.length-d;i++)m[i]=b[i-d]+2*b[i]+b[i+d]
+  }
+  function add(n,start,step,x,y,w){
+   let u=x*(n-1)/35,t=y*(n-1)/35,i=u|0,j=t|0,k=start+(i+j*n)*step
+   u-=i;t-=j;v[k]+=w*(1-u)*(1-t);v[k+step]+=w*u*(1-t);v[k+n*step]+=w*(1-u)*t;v[k+(n+1)*step]+=w*u*t
+  }
+  for(let y=1;y<35;y++)for(let x=1;x<35;x++){
+   const i=x+y*36,dx=m[i+1]-m[i-1],dy=m[i+36]-m[i-36],w=Math.sqrt(dx*dx+dy*dy)
+   if(w){
+    const theta=8+Math.atan2(dy,dx)*4/Math.PI,b=theta|0
+    add(6,b&7,8,x,y,w*(1-theta+b));add(6,(b+1)&7,8,x,y,w*(theta-b))
+   }
+   if(m[i])add(12,288,1,x,y,m[i])
+  }
+  for(const [l,h,weight] of [[0,288,.72],[288,432,.28]]){
+   let sum=1e-7
+   for(let i=l;i<h;i++)sum+=v[i]
+   for(let i=l;i<h;i++)v[i]=Math.sqrt(weight*v[i]/sum)
+  }
+  return v
+ }
+ try{
+ const key='hanBank15'
+ if(!self[key]){
+  const bank=[],ctx=new OffscreenCanvas(4096,64).getContext('2d',{willReadFrequently:true})
+  let chars='0123456789'
+  {
+   const codes=[]
+   for(let i=176;i<=200;i++)for(let j=161;j<=254;j++)codes.push(i,j)
+   chars+=new TextDecoder('euc-kr').decode(new Uint8Array(codes))+'!?.,♡♥ABCDEFGHIJKLMNOPQRSTUVWXYZ'
+  }
+  for(const family of ['Malgun Gothic','Gungsuh','Gulim']){
+   ctx.font='54px "'+family+'",'+(family==='Gungsuh'?'"Noto Serif CJK KR","Noto Serif CJK JP",serif':'"Noto Sans CJK KR","Noto Sans CJK JP",sans-serif')
+   for(let b=0;b<chars.length;b+=64){
+    ctx.clearRect(0,0,4096,64)
+    const group=chars.slice(b,b+64)
+    for(let i=0;i<group.length;i++)ctx.fillText(group[i],64*i+3,53)
+    const data=ctx.getImageData(0,0,4096,64).data
+    for(let i=0;i<group.length;i++){
+     const rows=[]
+     for(let y=0;y<64;y++){
+      const row=new Uint8Array(64),off=4*(y*4096+i*64)+3
+      for(let x=0;x<64;x++)row[x]=+(data[off+4*x]>100)
+      rows.push(row)
+     }
+     const a=trim(rows)
+     if(a)bank.push([group[i],vector(a),a.w/a.h])
+    }
+   }
+  }
+  self[key]=bank
+ }
+ const bank=self[key].slice()
+ for(const [c,s] of cells){
+  const a=decode15(s)
+  bank.push([c,vector(a),a.w/a.h,true])
+ }
+ const last=letters.length-1
+ const scores=letters.map((a,index)=>{
+  const v=vector(a),scores=new Map(),ratio=a.w/a.h
+  for(const [c,t,r,hand] of bank){
+   let score=0
+   for(let i=0;i<v.length;i++)score+=v[i]*t[i]
+   score-=Math.min(.09,Math.abs(Math.log(ratio/r))*.04)
+   if(hand)score+=.008
+   if(kind==='name'&&!/[가-힣]/.test(c))continue
+   if(font&&index===last&&c==='체')score+=.06
+   if(score>(scores.get(c)||0))scores.set(c,score)
+  }
+  return scores
+ })
+ const match=kind==='name'?matchRoster15(scores,roster):null
+ return {...rank15(scores,letters,ink,kind),match}
+ }catch{return {guess:'',ink}}
+}
+function matchRoster15(scores,roster){
+ // Do not use the sheet number or name frequencies to rank student names.
+ const candidates=[]
+ for(let i=0;i<roster.length;i++){
+  const word=roster[i]?.trim().normalize('NFC')
+  if(!word||word.length<2||word.length>scores.length||word.length<scores.length-1)continue
+  const extra=word.length!==scores.length
+  let value=0
+  for(let skip=extra?0:scores.length;skip<=scores.length;skip++){
+   const values=Array.from(word,(c,j)=>scores[j+(j>=skip?1:0)]?.get(c)||0)
+   if(values.every(Boolean))value=Math.max(value,values.reduce((a,b)=>a+b,0)/word.length)
+  }
+  if(value)candidates.push({n:i+1,value:value-(extra ? .04:0),extra})
+ }
+ if(candidates.length<2)return null
+ candidates.sort((a,b)=>b.value-a.value)
+ const [best,next]=candidates
+ return {n:best.n,clear:!best.extra&&best.value>.76&&best.value-next.value>.012}
+}
+function rank15(scores,letters,ink,kind){
+ const font=kind==='font',name=kind==='name',last=letters.length-1
+ const lex=font?
+ '글씨체 손글씨체 글자체 글씨 손글씨 글자 글꼴 글쓰기 쓰기 필기 필기체 궁서체 고딕체 명조체 돋움체 바탕체 동글동글 반듯반듯 삐뚤빼뚤 삐뚤 똑바로 예쁜 멋진 귀여운 귀여워 사랑스러운 깜찍한 작은 커다란 작은 크고 작고 멋있는 재미있는 웃긴 이상한 신나는 행복한 부드러운 특별한 동그란 동글이 둥근 반듯한 나만의 세상에 하나뿐인 우리의 우리반 우리 나의 내이름 이름 내가 나는 나도 너도 나의 하루 오늘 오늘은 내일 매일 좋은 아침 저녁 학교 선생님 친구 친구들 가족 공주 왕자 강아지 고양이 토끼 곰돌이 햄스터 사탕 딸기 사과 포도 초코 우유 달콤한 바다 하늘 구름 무지개 별빛 햇살 달빛 꽃잎 행복 사랑 사랑해 최고 짱짱 천재 공부 연필 그림 축구 야구 게임 급식 점심 배고픈 배고파 맛있는 맛있다 마음 세상 힘내 용기 웃음 웃는 잘쓰는 잘쓴 잘써 잘쓸 잘해 잘한다 할수 있다 있는 있어 없다 끝났다 드디어 했다 하는 하고 하자 좋아 좋아해 너무 정말 자랑 자신감 화이팅 파이팅 대한민국 한글 초등학교 학년 반짝 반짝이는 슈퍼 블랙 화이트 핑크 블루 휴먼 학교생활 이야기 꿈꾸는':
+ '서준 서연 지우 하준 민준 도윤 서윤 하윤 지호 시우 지유 지민 지훈 지안 하은 서현 지아 수아 윤서 민서 준우 예준 하율 예은 예원 수빈 현우 은우 건우 정우 선우 연우 시윤 유준 준서 지후 지윤 도현 주원 재윤 준호 우진 현준 시현 다은 민지 서아 지원 다인 채원 채은 하린 지현 소율 수현 태윤 다연 동현 예린 준영 민수 서우 재현 승현 승민 유나 하늘 수연 은서 윤아 지수 유진 민재 채윤 나연 민우 다현 지환 성민 준혁 지성 시연 예지 소연 가은 유빈 현서 서진 지율 윤호 은지 유정 예서 서영 지혜 서희 소윤 준수 진우 민호 시온 혜원 소희 지은 주환 연서 태민 승우 현수 서원 나윤 은채 지연 하영 정민 은호 수민'
+ const words=lex.split(' ')
+ const common='가나다라마바사아자차카타파하거너더러머버서어저처커터퍼허고노도로모보소오조초코토포호구누두루무부수우주추쿠투푸후기니디리미비시이지치키티피히그느드르므브스으즈츠크트프흐내네데레세에예제체테해게글씨손쓰잘한할한귀여운용의을를은는이에서하고학년내맘함있없정말오늘지금'
+ for(let i=0;i<scores.length;i++){
+  const a=letters[i],m=scores[i]
+  for(const [c,v] of m){
+   let b=0
+   if(font){
+    if(common.includes(c))b+=.019
+    if('글씨체'.includes(c))b+=.021
+    if(a.w/a.h<.30&&a.h>45&&c==='!')b+=.15
+    if(c==='체'&&i===last)b+=.025
+   }else if(name){
+    if(!i&&'김이박최정강조윤장임한오서신권황안송전고문손양유홍심남노하곽성차주우구백민류나진지엄채원천방공현함변염여추도소석선설마길연위표금가허배'.includes(c))b+=.063
+    if(i&&'가경규나건다도동라린민빈서선성수승시아안연영예온우원윤은율재정준주지진채하현호희환유인훈후혜혁미솔태해상형찬범빛'.includes(c))b+=.046
+    if(!i)b+='김이박최정'.includes(c)? .042:'강조윤장임한오서신권황안송전고문손양유홍'.includes(c)? .018:0
+    else if('준민서지우현연은원수윤영예시정호진재하성훈아'.includes(c))b+=.02
+   }
+   m.set(c,v+b)
+  }
+ }
+ const sorted=scores.map(m=>[...m].sort((a,b)=>b[1]-a[1]).slice(0,5))
+ const dp=[{score:0,text:''}]
+ for(let i=0;i<=last;i++){
+  const [top,quality]=sorted[i][0]||['?',0]
+  const offer=(w,bonus)=>{
+   const end=i+w.length,value=dp[i].score+bonus
+   if(!dp[end]||dp[end].score<value)dp[end]={score:value,text:dp[i].text+w}
+  }
+  offer(quality<.74?'?':top,0)
+  if(kind==='number'||name&&i!==1)continue
+  for(const word of words){
+   if(i+word.length>letters.length||name&&letters.length!==3)continue
+   let cost=0
+   for(let j=0;j<word.length;j++){
+    const sim=scores[i+j].get(word[j])||0,delta=sorted[i+j][0][1]-sim
+    if(sim<.74||delta>.085){cost=1;break}
+    cost+=delta
+   }
+   if(cost<1)offer(word,(font ? .039:.026)*word.length-cost)
+  }
+ }
+ const guess=dp[letters.length].text
+ return {ink,guess,choices:sorted.map((list,i)=>[...new Set([guess[i],...list.map(x=>x[0])])].filter(x=>x!=='?').slice(0,4))}
 }
 async function classWorker(e){
  const {op,blob,lessons,records,name,fix,manual,turn=0}=e.data
@@ -1282,8 +1435,8 @@ async function classWorker(e){
  let nameInfo=null,identity=null
  if(d===1&&code?.withName){
   if(reverse)reg=registration(canvas,0)
-  nameInfo=readName15(reg,'font',code.roster?35:32)
-  if(code.roster)identity={number:readName15(reg,'number',18.5),name:readName15(reg,'name',18.5)}
+  nameInfo=readName15(reg,'font',code.roster?35:32,cells)
+  if(code.roster)identity={number:readName15(reg,'number',18.5),name:readName15(reg,'name',18.5,cells,code.id===e.data.roomId?e.data.roster:[])}
  }
  canvas.width=1
  postMessage({code,identity,nameInfo,cells,rot:(turn+(reverse?2:0))%4})
@@ -1302,7 +1455,7 @@ function spawn15(){
  }
  `
  const core=src.slice(0,src.lastIndexOf('onmessage=')).replace('const absent=marks.indexOf(null)',recover+'const absent=marks.indexOf(null)')
- const data=[core,scanSrc,mask15,code15,grid15,readMark15,pack15,decode15,readName15,'onmessage='+classWorker].join('\n')
+ const data=[core,scanSrc,mask15,code15,grid15,readMark15,pack15,decode15,readName15,recognize15,matchRoster15,rank15,'onmessage='+classWorker].join('\n')
  const url=URL.createObjectURL(new Blob([data],{type:'text/javascript'}))
  const worker=new Worker(url);URL.revokeObjectURL(url);return worker
 }
@@ -1313,7 +1466,7 @@ function runWorker(data){
   const w=activeWorker||(activeWorker=spawn15());rejectJob=rej
   w.onmessage=e=>{rejectJob=null;e.data.error?rej(Error(e.data.error)):res(e.data)}
   w.onerror=e=>{w.terminate();activeWorker=null;rej(Error(e.message||'처리 오류'))}
-  w.postMessage({...data,lessons})
+  w.postMessage({...data,lessons,...(data.op==='scan'?{roomId:project.id,roster:nums.map(n=>student(n)?.name||'')}:{})})
  })
 }
 function checkStop(){if(stopped)throw Error('작업을 중지했어요.')}
@@ -1443,7 +1596,7 @@ async function readScans(list){
   const {code,cells=[]}=result,foreign=code&&code.id!==project.id
   const id=result.identity,written=Number(id?.number.guess)
   const r={identity:id,sheet:code?.n,nameInfo:result.nameInfo,outside:!!code&&code.n>nums.length,n:code?.n||0,d:code?.d||0,rot:result.rot??turn,blob,cells,foreign,reason:result.reason,manual:!code,url:URL.createObjectURL(await jpeg(thumb))}
-  r.selected=!!code&&(!id||(written===code.n&&student(r.n)?.name&&student(r.n)?.font))&&!r.outside&&!foreign&&!meta.has(key(r.n,r.d))&&(rosterOnly15(r)||cells.length>=Math.ceil(.65*lessons[r.d-1].length))
+  r.selected=!!code&&(!id||(written===code.n&&(!id.name.match||id.name.match.clear&&id.name.match.n===code.n)&&student(r.n)?.name&&student(r.n)?.font))&&!r.outside&&!foreign&&!meta.has(key(r.n,r.d))&&(rosterOnly15(r)||cells.length>=Math.ceil(.65*lessons[r.d-1].length))
   queue.push(r)
  }
  checkStop()
@@ -1483,20 +1636,44 @@ function identity15(r,cell){
  r.studentDraft=field.value
  field.oninput=()=>{r.studentDraft=field.value;summary()}
  cell.append(field)
- if(!known)offer15(cell,field,name.guess)
+ if(name.match){
+  const note=document.createElement('small'),m=name.match
+  note.textContent=!m.clear?'이름 구별 어려움 · 원본 확인':m.n===r.n?'명단과 일치':'명단 후보 '+m.n+'번 · 번호 확인'
+  note.style.color=m.clear&&m.n===r.n?'#16694e':'#a6530d'
+  cell.append(note)
+ }
+ if(!known)offer15(cell,field,name)
 }
-function offer15(cell,input,guess){
- if(!guess||guess.includes('?'))return
- const b=document.createElement('button')
- b.type='button';b.className='sub';b.textContent='후보 사용 · '+guess
- b.onclick=()=>{input.value=guess;input.oninput();input.focus()}
- cell.append(document.createElement('br'),b)
+function offer15(cell,input,info){
+ const {guess,choices}=info
+ if(!guess||!choices)return
+ const panel=document.createElement('details'),title=document.createElement('summary')
+ title.textContent='글자별 후보 확인'
+ panel.className='suggest15';panel.append(title)
+ const draft=Array.from(guess)
+ const apply=document.createElement('button')
+ apply.type='button';apply.className='sub'
+ function update(){
+  apply.disabled=draft.includes('?')
+  apply.textContent='입력 · '+draft.join('')
+ }
+ choices.forEach((list,i)=>{
+  const pick=document.createElement('select')
+  pick.setAttribute('aria-label',(i+1)+'번째 글자 후보')
+  for(const c of new Set([draft[i],...list,'']))pick.add(new Option(c||'제외',c))
+  pick.onchange=()=>{draft[i]=pick.value;update()}
+  panel.append(pick)
+ })
+ update()
+ apply.onclick=()=>{input.value=draft.join('');input.oninput();panel.open=false;input.focus()}
+ panel.append(document.createElement('br'),apply);cell.append(panel)
 }
 function rosterOnly15(r){
  return !r.cells.length&&!!r.identity?.name.ink.some(Boolean)
 }
 function different15(r){
- return r.identity&&(r.sheet!==r.n||Number(r.identity.number.guess)!==r.n||!r.studentDraft?.trim()||r.studentDraft.includes('?'))
+ const m=r.identity?.name.match
+ return r.identity&&((m&&(!m.clear||m.n!==r.n))||r.sheet!==r.n||Number(r.identity.number.guess)!==r.n||!r.studentDraft?.trim()||r.studentDraft.includes('?'))
 }
 function reviewName15(r,cell){
  cell.replaceChildren()
@@ -1520,11 +1697,11 @@ function reviewName15(r,cell){
  r.draft=input.value
  input.oninput=()=>{r.draft=input.value;summary()}
  cell.append(input)
- if(!saved)offer15(cell,input,guess)
+ if(!saved)offer15(cell,input,r.nameInfo)
 }
 $('batch15').onclick=()=>{
  for(const r of pending){
-  if(!r.n||!r.d||r.manual||r.foreign||r.outside||r.reason||meta.has(key(r.n,r.d))||r.cells.length!==lessons[r.d-1].length||pending.some(p=>p!==r&&p.n===r.n&&p.d===r.d))continue
+  if((r.identity?.name.match&&(!r.identity.name.match.clear||r.identity.name.match.n!==r.n))||!r.n||!r.d||r.manual||r.foreign||r.outside||r.reason||meta.has(key(r.n,r.d))||r.cells.length!==lessons[r.d-1].length||pending.some(p=>p!==r&&p.n===r.n&&p.d===r.d))continue
   r.selected=true;r.tr.querySelector('input').checked=true
  }
  summary()
@@ -1570,7 +1747,7 @@ function summary(){
   r.tr.cells[5].style.color=warn?'#a6530d':'#16694e'
  }
  txt('reviewtitle','분류 확인 · '+selected+' / '+pending.length+'장 선택')
- txt('note15',(pending.some(r=>r.nameInfo)?'인쇄된 용지 번호로 배치했어요. 나눠 준 순서가 다르면 번호를 바꾸세요. 명단과 기존 글꼴 이름을 우선해요. 빈칸은 직접 입력하거나 원본과 맞을 때만 후보를 누르세요. ':'')+'중복 '+dup+'장 · 미분류 또는 제외 '+err+'장 · '+(valid?'체크한 장만 저장해요. 원본을 누르면 확대돼요.':'중복 선택, 번호, 일차와 글꼴 이름의 ? 표시를 확인하세요.'))
+ txt('note15',(pending.some(r=>r.nameInfo)?'인쇄된 용지 번호로 배치했어요. 나눠 준 순서가 다르면 번호를 바꾸세요. 명단과 기존 글꼴 이름을 우선해요. 빈칸은 직접 입력하거나 글자별 후보를 확인하고 입력하세요. 명단 후보가 다르면 번호를 확인하세요. ':'')+'중복 '+dup+'장 · 미분류 또는 제외 '+err+'장 · '+(valid?'체크한 장만 저장해요. 원본을 누르면 확대돼요.':'중복 선택, 번호, 일차와 글꼴 이름의 ? 표시를 확인하세요.'))
  $('commit15').disabled=!selected||!valid
 }
 async function commit(){
