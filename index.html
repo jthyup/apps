@@ -181,13 +181,14 @@
         <input id="q" type="search" placeholder="앱 이름, 메모로 찾기" autocomplete="off">
         <kbd>/</kbd>
       </div>
-      <a class="btn primary stats-link" href="https://script.google.com/macros/s/AKfycbywdrOaADC6o02O8yewPZNy5EKIIhXkvxydn_ZrouQzeDwT_xx-GKFQ5hLzI3KizyC3/exec" target="_blank" rel="noreferrer noopener" title="소유자 Google 계정으로만 열 수 있습니다"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="5" y="10" width="14" height="11" rx="3"/><path d="M8 10V7a4 4 0 0 1 8 0v3M12 15v2"/></svg>방문 통계</a>
+      <a class="btn primary stats-link" href="https://script.google.com/macros/s/AKfycbywdrOaADC6o02O8yewPZNy5EKIIhXkvxydn_ZrouQzeDwT_xx-GKFQ5hLzI3KizyC3/exec" target="_blank" rel="noreferrer noopener" title="소유자 Google 계정으로 통계를 열면 이 브라우저의 방문을 따로 집계합니다"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="5" y="10" width="14" height="11" rx="3"/><path d="M8 10V7a4 4 0 0 1 8 0v3M12 15v2"/></svg>방문 통계</a>
       <button class="btn" id="editToggle" data-act="toggle-edit">편집</button>
     </div>
     <div class="chips" id="chips"></div>
     <div id="toolbar"></div>
     <div id="banner"></div>
   </header>
+  <p id="pairNote" role="status" hidden style="font-size:14px;color:var(--muted);margin:0 0 16px;line-height:1.6"></p>
   <main id="main"></main>
   <footer style="font-size:13px;color:var(--muted);padding-bottom:24px"><details><summary style="cursor:pointer">방문 수는 어떻게 세나요?</summary><p>앱마다 브라우저에 마지막 방문 날짜를 기록합니다. 제작자가 따로 등록한 브라우저에는 구분 표시를 저장합니다. 앱 코드와 일반·제작자 방문의 첫 열기 여부만 보내서 일일 합계를 냅니다. 통계에는 계정, 이름, 입력 내용, IP 주소를 저장하지 않습니다. 직접 집계가 연결된 앱은 앱을 열 때, 그 외 앱은 모음이나 복사한 연결 링크를 열 때 집계합니다. 저장 전 편집 내용은 통계에 보내지 않습니다.</p></details></footer>
 </div>
@@ -537,7 +538,16 @@ function countVisit(app) {
     return true;
   }
   if (followPublishedLink()) return;
-  countVisit('hub');
+  var justPaired=false;
+  if(location.hash==='#browser-ready'){
+    try {
+      var returnedAt=Number(sessionStorage.getItem('webapps.pairReturn.v1'));
+      justPaired=Date.now()-returnedAt<60000 && returnedAt>0 && localStorage.getItem('webapps.ownerBrowser.v1')==='1';
+      sessionStorage.removeItem('webapps.pairReturn.v1');
+      history.replaceState(history.state,'',location.pathname+location.search);
+    } catch (_) {}
+  }
+  if(!justPaired)countVisit('hub');
 
   // Keep the published ids stable across local edits, restores and exported HTML.
   function preparePublication(list) {
@@ -940,7 +950,80 @@ function countVisit(app) {
     if (e.key === "Escape" && document.activeElement === $("q")) { $("q").value = ""; query = ""; render(); $("q").blur(); }
   });
 
+  // Only the owner-only report can confirm an attempt. The public URL contains
+  // a fresh digest, never the proof, a persistent identifier or an account.
+  function connectReport() {
+    var button=document.querySelector(".stats-link");
+    if (!button || location.origin!=='https://jthyup.github.io' || self!==top) return;
+    var report=button.href, notice=$('pairNote'), current=0, ticket;
+    var stopKey='webapps.ownerAutoOff.v1', pref='webapps.ownerBrowser.v1';
+    var completed='webapps.ownerApplied.v1', runKey='webapps.pendingPair.v1';
+    var sites=PUBLISHED.filter(r=>r.direct).map(r=>r.key).sort().join('|');
+    function eligible() {
+      try {
+        return localStorage.getItem(stopKey)!=='1' &&
+          (localStorage.getItem(pref)!=='1'||localStorage.getItem(completed)!==sites);
+      } catch (_) {return false}
+    }
+    function show(message) {notice.textContent=message;notice.hidden=!message}
+    function hex(bytes){return Array.from(bytes,v=>v.toString(16).padStart(2,'0')).join('')}
+    async function prepare() {
+      ticket=null;
+      if(!eligible())return;
+      try {
+        var proof=hex(crypto.getRandomValues(new Uint8Array(32)));
+        var bytes=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(proof));
+        ticket={proof:proof,challenge:hex(new Uint8Array(bytes))};
+      } catch (_) {}
+    }
+    async function waitForLogin(attempt,own) {
+      var started=Date.now(),delays=[1700,2400,4200,7000,11000,15000],i=0;
+      while(Date.now()-started<240000 && current===attempt && eligible()) {
+        await new Promise(resolve=>setTimeout(resolve,delays[Math.min(i++,delays.length-1)]));
+        if(current!==attempt||!eligible()||Date.now()-started>240000)return;
+        try {
+          var controller=new AbortController();
+          var limit=setTimeout(()=>controller.abort(),12000);
+          var result;
+          try {
+            var response=await fetch('https://script.google.com/macros/s/AKfycbwq8pvlROUkCB3asi0UHsEmHmn8yJ4CjTAwVN1h3V0uhTgCYheWX498G4smT03p6HdX/exec',{
+              method:'POST',body:'enroll:check:'+own.proof,credentials:'omit',referrerPolicy:'no-referrer',cache:'no-store',signal:controller.signal
+            });
+            result=response.ok?await response.text():'';
+          } finally {clearTimeout(limit)}
+          if(result!=='confirmed')continue;
+          if(current!==attempt||!eligible()||Date.now()-started>240000)return;
+          if($('editor').open||editing){show('편집을 마친 다음 방문 통계를 다시 열면 자동으로 등록됩니다.');return}
+          sessionStorage.setItem(runKey,JSON.stringify({proof:own.proof,at:Date.now(),sites:sites}));
+          location.replace('https://jthyup.github.io/apps/browser/#automatic');
+          return;
+        } catch (_) {}
+      }
+      if(current===attempt)show('');
+    }
+    button.addEventListener('click',function(e){
+      if(!e.isTrusted||e.defaultPrevented||e.button!==0||e.altKey||e.ctrlKey||e.shiftKey||e.metaKey)return;
+      if(!ticket||!eligible()||editing||$('editor').open)return;
+      var own=ticket,attempt=++current;
+      prepare();
+      button.href=report+'?pair='+own.challenge;
+      setTimeout(()=>{button.href=report},0);
+      show('소유자 계정으로 통계를 열면 이 브라우저가 자동 등록됩니다. 등록이 끝날 때까지 이 탭을 열어 두세요.');
+      waitForLogin(attempt,own);
+    });
+    window.addEventListener('storage',function(e){
+      if(e.key===pref||e.key===stopKey||e.key===completed||e.key===null){
+        current++;show('');prepare();if(!editing&&!$('editor').open)render();
+      }
+    });
+    window.addEventListener('pagehide',function(){current++});
+    window.addEventListener('pageshow',function(e){if(e.persisted){show('');prepare();if(!editing)render()}});
+    prepare();
+  }
+
   load(); render();
+  connectReport();
+  if(justPaired)toast("이 브라우저의 방문을 따로 집계합니다.");
 })();
 </script>
 </body>

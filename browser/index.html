@@ -2,7 +2,7 @@
 <html lang="ko"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="referrer" content="origin"><meta name="robots" content="noindex,nofollow">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'self' https://script.google.com/macros/s/AKfycbwq8pvlROUkCB3asi0UHsEmHmn8yJ4CjTAwVN1h3V0uhTgCYheWX498G4smT03p6HdX/exec https://script.googleusercontent.com/macros/echo; base-uri 'none'; form-action 'none'">
 <title>내 브라우저 설정 · 웹앱 방문 통계</title>
 <style>
 *{box-sizing:border-box}body{background:#f6f5ef;color:#222d29;font:16px/1.65 system-ui,sans-serif;word-break:keep-all;margin:0}
@@ -13,7 +13,7 @@ aside{padding:16px 18px;border-radius:12px;background:#eff5f1;margin:20px 0}asid
 <p>등록한 브라우저에서 여는 앱은 ‘내 방문’에 따로 집계됩니다. 이 브라우저를 다른 사람과 함께 쓴다면 등록하지 마세요.</p>
 <aside aria-live="polite"><h2 id="status">등록 상태를 확인하는 중입니다.</h2><p id="note"></p><ol id="list"></ol></aside>
 <div id="actions" hidden><button id="on">이 브라우저를 관리자용으로 등록</button><button id="off" hidden>등록 해제</button></div>
-<p>등록과 해제 중에는 화면이 여러 번 바뀝니다. 완료될 때까지 이 탭을 열어 두세요. 설정 과정은 방문으로 세지 않습니다.</p>
+<p>등록을 해제하면 자동 등록도 꺼집니다. 등록과 해제 중에는 화면이 여러 번 바뀝니다. 완료될 때까지 이 탭을 열어 두세요. 설정 과정은 방문으로 세지 않습니다.</p>
 <p>이 표시는 통계 열람 권한을 주지 않습니다. 사이트 데이터를 지우거나 브라우저를 바꾸면 다시 등록하세요. 통계에서 내 방문을 구분하기 위해 계정이나 IP 주소를 저장하지 않습니다.</p></section>
 <nav><a href="https://script.google.com/macros/s/AKfycbywdrOaADC6o02O8yewPZNy5EKIIhXkvxydn_ZrouQzeDwT_xx-GKFQ5hLzI3KizyC3/exec" rel="noreferrer">← 방문 통계로</a><a href="../" rel="noreferrer">내 웹앱 모음</a></nav>
 </main><script>
@@ -48,6 +48,44 @@ function showButtons(active){
  $('on').textContent=active?'다시 등록':'이 브라우저를 관리자용으로 등록';
  $('off').hidden=!active;
 }
+const autoOff='webapps.ownerAutoOff.v1', applied='webapps.ownerApplied.v1';
+const runKey='webapps.pendingPair.v1';
+async function notifyOwner(proof,status){
+ if(!/^[0-9a-f]{64}$/.test(proof||''))return;
+ try {
+   const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),10000);
+   try{
+     const response=await fetch('https://script.google.com/macros/s/AKfycbwq8pvlROUkCB3asi0UHsEmHmn8yJ4CjTAwVN1h3V0uhTgCYheWX498G4smT03p6HdX/exec',{
+        method:'POST',credentials:'omit',referrerPolicy:'no-referrer',cache:'no-store',
+        body:'enroll:'+status+':'+proof,signal:controller.signal
+     });
+     return response.ok?await response.text():'';
+   } finally { clearTimeout(timer) }
+ } catch (_) {return ''}
+}
+async function autoApply(){
+ const task=JSON.parse(sessionStorage.getItem(runKey)||'null');
+ sessionStorage.removeItem(runKey);
+ if(!task||!/^[0-9a-f]{64}$/.test(task.proof)||!Number.isFinite(task.at)||Date.now()-task.at>60000||task.at>Date.now()||localStorage.getItem(autoOff)==='1'){
+   show('등록 요청이 없거나 만료되었습니다.','웹앱 모음에서 방문 통계를 열어 주세요.');return;
+ }
+ show('소유자 확인을 마쳤습니다.','앱에 관리자용 표시를 저장하고 있습니다.');
+ try {
+   await start('on',task);
+ } catch (_) {
+   show('등록을 마치지 못했습니다.','웹앱 모음에서 방문 통계를 다시 열어 주세요.');
+   await notifyOwner(task.proof,'failed');
+ }
+}
+async function finishPair(task,success){
+ if(success){
+   localStorage.setItem(applied,task.sites);
+   sessionStorage.setItem('webapps.pairReturn.v1',String(Date.now()));
+ }
+ await notifyOwner(task.proof,success?'done':'failed');
+ if(success)location.replace('https://jthyup.github.io/apps/#browser-ready');
+}
+
 async function init(){
  if(location.origin!=='https://jthyup.github.io'||top!==self)throw Error();
  const active=localStorage.getItem(pref)==='1';
@@ -58,12 +96,13 @@ async function init(){
     return advance(state);
  }
  sessionStorage.removeItem(progress);
+ if(fragment==='automatic')return autoApply();
  if(!active){
     const data=new TextEncoder().encode(fragment);
     const digest=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',data)),v=>v.toString(16).padStart(2,'0')).join('');
     if(digest!=='e3a6deb9ebf863d9bc98d4066d502ba54724740db0293dc4b247f277050c1ba9')return show('소유자 통계에서 열어 주세요.','소유자 계정으로 방문 통계를 연 다음 ‘내 브라우저 설정’을 선택하세요.');
  }
- show(active?'관리자용 브라우저로 등록됨':'아직 등록하지 않은 브라우저입니다.',active?'같은 브라우저에서 사용한 앱의 방문을 따로 셉니다. 등록을 해제하면 다음부터 일반 방문으로 집계합니다.':'등록을 마친 다음부터 일반 방문과 내 방문을 구분합니다.');
+ show(active?'관리자용 브라우저로 등록됨':localStorage.getItem(autoOff)==='1'?'자동 등록을 껐습니다.':'아직 등록하지 않은 브라우저입니다.',active?'같은 브라우저에서 사용한 앱의 방문을 따로 셉니다. 등록을 해제하면 다음부터 일반 방문으로 집계합니다.':localStorage.getItem(autoOff)==='1'?'다시 등록하기 전에는 방문 통계를 열어도 일반 방문으로 집계합니다.':'등록을 마친 다음부터 일반 방문과 내 방문을 구분합니다.');
  showButtons(active);
  for(const mode of ['on','off'])$(mode).onclick=e=>{
    if(!e.isTrusted)return;
@@ -71,7 +110,7 @@ async function init(){
    start(mode).catch(()=>{show('설정을 완료하지 못했습니다.','이 브라우저에서 사이트 데이터 저장을 허용한 뒤 다시 시도하세요.');showButtons(active)});
  };
 }
-async function start(mode){
+async function start(mode,task=null){
  show('적용할 웹앱을 확인하고 있습니다.');
  const resp=await fetch('../',{cache:'no-store',credentials:'omit',referrerPolicy:'no-referrer',redirect:'error'});
  if(!resp.ok)throw Error();
@@ -87,12 +126,27 @@ async function start(mode){
    seen.add(u.origin);
  }
  sessionStorage.setItem(progress,'null');
- if(mode==='on')localStorage.setItem(pref,'1');
- else localStorage.removeItem(pref);
- advance({start:Date.now(),mode,queue,results:[{name:'내 웹앱 모음 및 GitHub 앱',ok:true}]});
+ if(mode==='on'){
+   if(task && localStorage.getItem(autoOff)==='1')throw Error();
+   localStorage.setItem(pref,'1');
+   localStorage.removeItem(autoOff);
+   localStorage.removeItem(applied);
+ } else {
+   localStorage.setItem(autoOff,'1');
+   localStorage.removeItem(pref);
+   localStorage.removeItem(applied);
+   sessionStorage.removeItem(runKey);
+ }
+ return advance({start:Date.now(),mode,queue,task,results:[{name:'내 웹앱 모음 및 GitHub 앱',ok:true}]});
 }
 function advance(state){
- const {queue,mode,results}=state;
+ const {queue,mode,results,task}=state;
+ if(mode==='on'&&localStorage.getItem(autoOff)==='1'){
+   sessionStorage.removeItem(progress);
+   show('자동 등록을 중지했습니다.','등록 해제 설정을 유지합니다.');
+   if(task)return notifyOwner(task.proof,'failed');
+   return;
+ }
  if(queue.length){
    const target=queue[0];
    const u=new URL(target.url);
@@ -106,9 +160,11 @@ function advance(state){
  const failed=results.filter(r=>!r.ok);
  show(failed.length?'설정을 확인해 주세요':mode==='on'?'이 브라우저를 관리자용으로 등록했습니다.':'이 브라우저의 등록을 해제했습니다.',
   failed.length?'설정하지 못한 앱이 있습니다. 저장 설정을 확인하고 통계에서 다시 시도하세요.':results.length+'개 사이트에 적용했습니다. 방문 통계에서 다른 사용자와 내 방문을 나눠 볼 수 있습니다.');
+ if(mode==='off'&&!failed.length)$('note').textContent='다시 등록하기 전까지는 방문 통계를 열어도 자동으로 등록되지 않습니다.';
  for(const result of results){
    const li=document.createElement('li');li.textContent=result.name+' · '+(result.ok?'완료':'저장 실패');$('list').append(li);
  }
+ if(task)return finishPair(task,!failed.length);
 }
 init().catch(()=>show('설정 화면을 열지 못했습니다.','저장 설정을 확인한 후 소유자 통계에서 다시 열어 주세요.'));
 </script></body></html>
