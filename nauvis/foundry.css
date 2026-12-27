@@ -116,3 +116,6 @@ dialog .exit{position:absolute;right:14px;top:12px;border:0;background:none;font
 .distribution{display:block;font-size:11px;margin-top:2px} #answers>small:first-child{margin:16px 0 4px;color:var(--mint)}
 
 @media(max-width:480px){footer span{width:100%}footer{padding-bottom:18px}}
+#answers .pick{display:flex;align-items:center;gap:7px}
+#answers .pick input{flex:none;width:20px;height:20px;margin:0 0 7px;cursor:pointer}
+#answers .pick button{flex:1;min-width:0}

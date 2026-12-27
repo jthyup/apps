@@ -114,7 +114,7 @@
    const {blueprint}=await new Response(stream).json();blueprints.push({index,blueprint})
   }
   const blueprint_book={item:'blueprint-book',version:blueprints[0].blueprint.version,active_index:0,
-   label:'나우비스 · '+labels[steps[0].item]+' 외 '+(steps.length-1)+'종',blueprints};
+   label:'나우비스 · '+labels[steps[0].item]+(steps.length>1?' 외 '+(steps.length-1)+'종':''),blueprints};
   const stream=new Blob([JSON.stringify({blueprint_book})]).stream().pipeThrough(new CompressionStream('deflate'));
   const bytes=new Uint8Array(await new Response(stream).arrayBuffer());let s='';
   for(let i=0;i<bytes.length;i+=16384)s+=String.fromCharCode(...bytes.subarray(i,i+16384));
@@ -134,22 +134,28 @@
   try{response=Advisor.plan(q,Factory)}catch(e){box.append(create('p',e.message));return}
   const {provider,summary,steps,cautions}=response;
   box.append(create('small',provider),create('p',summary));
-  const buttons=[];
-  for(const step of steps){
-   if(!recipes.has(step.item))continue;
-   const b=button('',()=>{
-    for(const x of buttons)x.classList.toggle('active',x===b);
-    choose(step.item,step.target)
-   });
+  const buttons=[],checks=[],lines=steps.filter(s=>recipes.has(s.item));
+  for(const step of lines){
+   const b=button('',()=>{for(const x of buttons)x.classList.toggle('active',x===b);choose(step.item,step.target)});
    const span=create('span',labels[step.item]+' · '+fmt(step.target)+'개/분');
    if(!step.reason.startsWith('추가로 필요한 재료는'))span.append(create('small',step.reason));
-   b.append(span,create('span','→'));box.append(b);buttons.push(b)
+   b.append(span,create('span','→'));buttons.push(b);
+   if(lines.length>1){
+    const row=create('div','','pick'),c=create('input');
+    c.type='checkbox';c.checked=true;c.setAttribute('aria-label',labels[step.item]+' 청사진 책에 포함');
+    checks.push(c);row.append(c,b);box.append(row)
+   }else box.append(b)
   }
-  if(buttons.length>1){
-   const copyBook=button('청사진 책 복사 · '+buttons.length+'종',()=>perform(copyBook,async rev=>{
-    const code=await book(steps);if(rev===generation)await copyText(code,'청사진 책을 복사했어요. 각 라인을 따로 배치하세요.')
-   }),'book');
-   box.append(copyBook,create('small','목표량 기준의 개별 라인이에요. 라인 사이의 벨트는 직접 연결하세요.'))
+  if(lines.length>1){
+   const picked=()=>lines.filter((_,i)=>checks[i].checked);
+   const copyBook=button('',async()=>{
+    await perform(copyBook,async rev=>{const code=await book(picked());if(rev===generation)await copyText(code,'청사진 책을 복사했어요. 각 라인을 따로 배치하세요.')});
+    sync()
+   },'book');
+   const sync=()=>{const n=picked().length;copyBook.textContent='청사진 책 복사 · '+n+'종';copyBook.disabled=!n};
+   for(const c of checks)c.onchange=()=>{generation++;$('manualCopy').hidden=true;$('raw').value='';sync()};
+   sync();
+   box.append(copyBook,create('small','이미 공급 중인 재료는 체크 해제하세요. 목표량 기준의 개별 라인이라 라인 사이의 벨트는 직접 연결해야 해요.'))
   }
   if(cautions.length){
    const notes=create('details');notes.append(create('summary','별도 공급과 계산 조건'));
