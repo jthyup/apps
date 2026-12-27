@@ -1,0 +1,78 @@
+<!doctype html><html lang="ko"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="session" content="__SESSION_KEY__"><meta name="theme-color" content="#101619">
+<title>청사진 제작소 · 나우비스</title>
+<link rel="icon" href="data:,"><link rel="stylesheet" href="/style.css">
+<script src="/map.js" defer></script><script src="/intent.js" defer></script><script src="/ui.js" defer></script><script src="/assist.js" defer></script></head>
+<body><header>
+<div class="brand"><svg width="34" height="34" viewBox="0 0 34 34" fill="none"><rect width="34" height="34" rx="8" fill="#f6b557"/><path d="M7 26V13l7 4v-5l7 4V8h5v18z" stroke="#20201d" stroke-width="2.5" stroke-linejoin="round"/><path d="M11 21h3m3 0h3" stroke="#20201d" stroke-width="2"/></svg>청사진 제작소</div>
+<div id="fileName" hidden></div><button id="home" hidden>세이브 변경</button>
+<span class="local"><i></i>내 PC에서 실행 중</span></header>
+<main id="start">
+<section class="panel welcome">
+<div class="eyebrow">NAUVIS　 /　 BLUEPRINT STUDIO　 2.0</div>
+<h1>공장을 선택해 줘</h1>
+<p class="explain">저장된 공장 배치와 연구 상태에 맞춰 청사진을 만들게.</p>
+<div class="line"><h2>내 세이브</h2><button id="refresh" class="quiet">↻　새로고침</button></div>
+<div id="saves"></div>
+<input type="file" id="upload" accept=".zip" hidden>
+<button id="pick">＋　다른 세이브 ZIP 선택</button>
+<button id="scan" class="primary">세이브 분석하기　→</button>
+<div class="note" id="safety">세이브 복사본으로 분석해. Codex에 질문할 때만 질문과 생산 요약을 전송해. 원본과 지도는 이 PC에 남아.</div>
+<div id="scanStatus" role="status"></div>
+</section></main>
+<main id="desk" hidden>
+<aside>
+<details id="assist" open>
+<summary>✦　AI 증설 도우미</summary>
+<p class="note">공장 전체의 최근 10분을 보고 생산 목표를 제안해. 원하는 항목을 눌러 청사진을 만들 수 있어.</p>
+<textarea id="question" maxlength="400" rows="2" aria-label="공장에 대한 질문" placeholder="예) 10분마다 로켓 한 대를 발사하려면?"></textarea>
+<div id="examples"><button>병목 찾아줘</button><button>로켓 발사 준비</button><button>노란 팩 30개/분</button></div>
+<div class="askrow"><button id="analyze">내 PC에서 분석</button><button id="codex">Codex에 질문</button></div>
+<div class="note" id="provider"></div>
+<div role="status" id="advice"></div>
+</details>
+<section><div class="eyebrow">01　/　생산 목표</div>
+<h1>무엇을 더 만들까?</h1>
+<label for="search">품목 또는 생산 목표</label>
+<div class="searchLine"><input id="search" placeholder="예) 빨간 칩 분당 120개" autocomplete="off"><button id="clear" aria-label="품목 지우기">×</button></div>
+<div id="choice"></div>
+<div id="quick"></div>
+<div id="trend"></div>
+<div class="inputs"><div><label for="qty">추가 생산량</label><div class="qty"><input id="qty" type="number" min="0.1" step="any" value="120"><span>개/분</span></div></div>
+<div><label for="machine">생산 기계</label><select id="machine"><option value="assembling-machine-2">조립 기계 2</option><option value="assembling-machine-3">조립 기계 3</option><option value="electric-furnace">전기 용광로</option></select></div></div>
+<div class="line position"><span>설치 위치</span><button class="quiet" id="auto">자동 추천</button></div>
+<button id="locate">⌖　지도에서 직접 지정</button>
+<label class="check"><input type="checkbox" id="connect" checked>가까운 재료 벨트 끝과 전력망 연결 시도</label>
+<button class="primary" id="build">청사진 만들기　→</button>
+<div class="note" id="help">고체 재료 1~3종을 직접 받는 단일 품목 생산 라인이야. 부족한 재료는 별도로 공급해 줘.</div>
+<div id="buildStatus" role="status"></div>
+</section>
+<section id="result" hidden>
+<div class="eyebrow">02　/　설계 결과</div>
+<div id="metrics" class="metrics"></div>
+<h2>필요한 재료 <small>최대 가동 기준</small></h2><div id="costs"></div>
+<h2>연결 지점 <small>누르면 지도로 이동</small></h2><div id="ports"></div>
+<details><summary id="partsTitle">건설 자재</summary><div id="parts"></div></details>
+</section>
+<details id="history" hidden><summary>이번에 만든 청사진</summary><div id="historyList"></div></details>
+<details class="faq"><summary>작동 범위와 주의사항</summary>
+<p>나우비스의 현재 배치에 일반 품질 기계, 빠른 벨트와 전기 용광로를 사용해. 연구한 제작법 중 고체 재료가 최대 세 종류인 단일 생산품을 지원해.</p>
+<p>표시된 생산량은 재료가 충분할 때의 설계 추정치야. 모듈과 신호기 보너스, 실제 유입량은 반영하지 않아. 배치 검사는 시설의 배치 가능 여부와 전력 연결을 확인해.</p>
+<p>자동 연결은 스캔 시 재료가 있던 벨트 끝만 사용해. 공급량과 목적지를 확인한 뒤 설치해 줘. 다른 청사진을 설치한 뒤에는 새로 저장하고 다시 분석해야 중복 배치를 피할 수 있어.</p></details>
+</aside>
+<section id="stage">
+<div class="mapBar"><div class="mapTitle"><span>나우비스</span><small id="played"></small></div>
+<div class="tools"><button id="full">전체 공장</button><button id="fit">새 설계도</button><button id="layer">기존 공장만</button><button aria-label="축소" id="minus">−</button><button aria-label="확대" id="plus">＋</button></div></div>
+<div id="canvasBox"><canvas id="canvas"></canvas>
+<div id="guide">드래그로 이동 · 휠로 확대 · 시설에 마우스를 올려 정보 확인</div>
+<div id="tip" hidden></div><div id="mapStatus"><span id="coords">X 0　Y 0</span> <b></b> 기존 시설 <b></b> 새 설비 <b></b> 연결됨</div>
+</div>
+<div id="bar" hidden>
+<div id="verify"><strong id="testResult"></strong><span id="testDetail"></span></div>
+<div class="actions"><button id="retry">배치 재검사</button><button id="download">TXT</button><button id="copy" class="primary">청사진 복사</button></div>
+</div>
+<div id="manual" hidden><textarea id="raw" readonly rows="2"></textarea></div>
+</section>
+</main><div id="toast" role="status" hidden></div>
+</body></html>

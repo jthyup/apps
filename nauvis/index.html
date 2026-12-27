@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#10191f">
+<title>나우비스 청사진 제작소 · 팩토리오</title>
+<script data-visit="daily">
+;(function countVisit(app) {
+  if (location.origin !== "https://jthyup.github.io" || window.top !== window.self) return;
+  const pref = 'webapps.ownerBrowser.v1';
+  const hub = 'https://jthyup.github.io/';
+  const action = /^#visits-(on|off|open)$/.exec(location.hash || '');
+  // Only a first-party navigation from the hub can copy the counting preference.
+  // It conveys no permissions. Bookmarks, messages and copied links cannot activate it.
+  if (action && location.origin + '/' !== hub && document.referrer === hub) {
+    let ok = false;
+    try {
+      if (action[1] === 'off') localStorage.removeItem(pref);
+      else localStorage.setItem(pref, '1');
+      ok = (localStorage.getItem(pref) === '1') === (action[1] !== 'off');
+    } catch (_) {}
+    if (action[1] !== 'open') {
+      location.replace(hub + 'apps/browser/#' + (ok ? 'saved-' : 'failed-') + app);
+      return;
+    }
+    try { history.replaceState(history.state, '', location.pathname + location.search); } catch (_) {}
+  }
+  const day = new Date(Date.now() + 32400000).toISOString().slice(0, 10);
+  let flag = 'x';
+  try {
+    const own = localStorage.getItem(pref) === '1';
+    const marker = (own ? 'webapps.ownerDay.' : 'webapps.visitDay.') + app;
+    const first = localStorage.getItem(marker) !== day;
+    flag = own ? (first ? 'a' : 'b') : (first ? '1' : '0');
+    if (first) localStorage.setItem(marker, day);
+  } catch (_) {}
+  try {
+    fetch('https://script.google.com/macros/s/AKfycbwq8pvlROUkCB3asi0UHsEmHmn8yJ4CjTAwVN1h3V0uhTgCYheWX498G4smT03p6HdX/exec', {
+      method: 'POST', mode: 'no-cors', credentials: 'omit', referrerPolicy: 'no-referrer',
+      keepalive: true, body: app + ':' + flag
+    }).catch(function () {});
+  } catch (_) {}
+})("v1");
+</script>
+
+<meta name="description" content="팩토리오 우주 시대 생산 목표에 맞춰 청사진을 만들고, 재료와 기계 수를 확인하세요. PC판에서는 내 세이브도 분석해요.">
+<link rel="stylesheet" href="foundry.css">
+<link rel="icon" href="mark.svg">
+<script src="factory.js" defer></script><script src="intent.js" defer></script>
+<script src="draft.js" defer></script><script src="studio.js" defer></script>
+</head><body>
+<svg class="defs" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+<symbol id="copyI" viewBox="0 0 24 24"><rect x="8" y="8" width="13" height="13" rx="2.5"/><path d="M15.5 5V4a1 1 0 0 0-1-1H5a2 2 0 0 0-2 2v10a1 1 0 0 0 1 1h1"/></symbol>
+<symbol id="compI" viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="14" rx="2"/><path d="M8 21h8M12 18v3M8 10l3 2-3 2M13 14h3"/></symbol>
+<symbol id="sparkI" viewBox="0 0 24 24"><path d="M10 3l2.7 7.3L20 13l-7.3 2.7L10 23l-2.7-7.3L0 13l7.3-2.7z" fill="currentColor" stroke="none"/><path d="M19 1v6m-3-3h6"/></symbol>
+<symbol id="dlI" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></symbol>
+<symbol id="fitI" viewBox="0 0 24 24"><path d="M9 4H4v5m11-5h5v5M4 15v5h5m11-5v5h-5"/><rect x="9" y="9" width="6" height="6" rx="1"/></symbol>
+<symbol id="arrowI" viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7"/></symbol>
+</svg>
+<header><div class="wrap head">
+<div class="logo"><img src="mark.svg" alt="" width="38" height="38"><div>청사진 제작소<small>NAUVIS STUDIO</small></div></div>
+<div class="headActions"><button class="plain" data-open="how">사용법</button><button data-open="download" class="pc"><svg><use href="#compI"/></svg>내 세이브 분석</button></div>
+</div></header>
+<main class="wrap">
+<div class="heading"><div><h1>생산 라인 설계</h1><p>품목과 분당 목표를 선택하면 바로 쓸 수 있는 청사진을 만들어요.</p></div><span class="stamp"><i></i> FACTORIO　/　SPACE AGE</span></div>
+<div class="workspace">
+<section class="panel setup">
+<nav class="tabs" aria-label="설계 방식"><button id="manualTab" aria-pressed="true">직접 설계</button><button id="aiTab" aria-pressed="false"><svg><use href="#sparkI"/></svg>AI 추천</button></nav>
+<div id="aiBox" hidden>
+<label for="question">무엇을 만들고 싶나요?</label>
+<textarea rows="3" id="question" maxlength="320" placeholder="예) 로켓을 10분마다 한 번 발사하고 싶어">로켓을 10분마다 한 번 발사하고 싶어</textarea>
+<div class="chips" id="goals"><button>로켓 발사 준비</button><button>노란 팩 30개/분</button><button>빨간 칩 120개/분</button></div>
+<button id="advise" class="primary"><svg><use href="#sparkI"/></svg>목표 분석하기</button>
+<div id="answers" aria-live="polite"></div>
+<p class="muted">브라우저에서 한국어 목표를 분류하고 제작법으로 계산해요. 세이브 기반 병목 분석과 Codex 연결은 <button class="link" data-open="download">PC판</button>에서 쓸 수 있어요.</p>
+</div>
+<div id="manualBox">
+<label for="item">생산 품목</label>
+<select id="item" aria-label="생산 품목"></select>
+<div class="chips" id="quick"></div>
+<label for="amount">분당 목표 생산량</label>
+<div class="qty"><button id="decrease" aria-label="목표량 줄이기">−</button><input type="number" id="amount" value="60" min="0.1" step="any" inputmode="decimal"><span>개/분</span><button id="increase" aria-label="목표량 늘리기">＋</button></div>
+<div class="chips rates" id="preset"></div>
+<label for="machine">생산 설비</label>
+<select id="machine"><option value="assembling-machine-2">조립 기계 2</option><option value="assembling-machine-3">조립 기계 3</option><option value="electric-furnace">전기 용광로</option></select>
+<div class="line"><label for="hand">투입기 한 손 용량</label><select id="hand"><option value="1">1개</option><option value="2">2개</option><option value="3">3개</option></select></div>
+<p id="info" class="muted"></p>
+</div>
+</section>
+<section class="panel board">
+<div class="boardtop"><div><div class="kicker">BLUEPRINT</div><h2 id="title">생산 라인</h2></div>
+<div class="actions"><button id="export" title="문자열 TXT로 저장" aria-label="TXT로 저장"><svg><use href="#dlI"/></svg></button>
+<button id="copy" class="primary"><svg><use href="#copyI"/></svg>청사진 복사</button></div></div>
+<div id="blue"><canvas id="canvas" aria-label="설비와 재료 입구 배치도"></canvas>
+<div id="bad" hidden role="alert"></div>
+<div id="scale"></div>
+<div class="zoom"><button id="out" aria-label="축소">−</button><button id="fit" aria-label="화면에 맞추기"><svg><use href="#fitI"/></svg></button><button id="in" aria-label="확대">＋</button></div></div>
+<div class="legend"><span><b></b>재료 입구</span><span><b></b>완제품 출구</span><span><b></b>전신주</span><small>드래그로 이동 · 휠로 확대</small></div>
+<div class="metrics" id="metrics"></div>
+<div id="manualCopy" hidden><label for="raw">선택한 문자열을 복사하세요.</label><textarea id="raw" rows="2" readonly></textarea></div>
+</section>
+<section class="panel supply"><div class="line"><h3>분당 투입량</h3><small>최대 가동 기준</small></div><div id="costs"></div><p class="muted">왼쪽 입구 순서에 맞춰 공급하세요. 여러 줄이면 줄마다 따로 연결해요.</p></section>
+<section class="panel parts"><div class="line"><h3>준비할 건설 자재</h3><small id="total"></small></div><div id="materials"></div>
+<p class="muted">출력 벨트는 오른쪽으로 나가요. 전력을 연결한 다음 생산 상태를 확인하세요.</p></section>
+</div>
+<button id="promo" data-open="download"><svg><use href="#compI"/></svg><span><b>내 공장 배치에 맞춰 만들기</b><small>PC판에서 저장 파일을 선택해 빈터와 연결 경로를 찾고 실제 게임 엔진으로 배치를 검사해요.</small></span><svg><use href="#arrowI"/></svg></button>
+</main>
+<footer class="wrap"><span>NAUVIS STUDIO　2.0　·　비공식 제작 도구</span><a href="https://github.com/jthyup/apps/tree/main/nauvis" target="_blank" rel="noopener">GitHub ↗</a><a href="../">웹앱 모음 ↗</a></footer>
+<dialog id="download"><button class="exit" aria-label="닫기">×</button><div class="kicker">WINDOWS　/　LOCAL</div>
+<h2>내 세이브 분석하기</h2>
+<p>세이브를 PC에 둔 채 설치된 팩토리오로 배치를 검사해요. Windows, Python 3.10 이상, 팩토리오 2.1과 저장 당시의 모드가 필요해요.</p>
+<ol><li>아래 파일을 받아 압축을 풀고 <b>Start.cmd</b>를 두 번 클릭하세요.</li><li>열린 브라우저에서 세이브와 생산 목표를 선택하세요.</li><li>AI 증설 도우미에서 병목을 확인하고 추천 항목을 눌러 설계하세요.</li></ol>
+<a class="primary download" href="Nauvis-Studio-2.zip" download><svg><use href="#dlI"/></svg>PC판 내려받기 (.zip)</a>
+<p>기본 분석은 PC에서 실행해요. 선택 기능인 Codex CLI는 설치와 로그인이 필요해요. 전송을 확인하면 질문과 생산 요약을 보내며 계정 사용량이 차감될 수 있어요.</p>
+</dialog>
+<dialog id="how"><button class="exit" aria-label="닫기">×</button><div class="kicker">QUICK START</div><h2>게임에 청사진 넣기</h2>
+<ol><li>품목과 분당 생산량을 정하거나 <b>AI 추천</b>에 목표를 입력하세요.</li><li><b>청사진 복사</b>를 누르고 게임의 <b>문자열 가져오기</b>에서 붙여넣으세요.</li><li>원하는 빈터에 놓고 왼쪽에 재료, 오른쪽에 출력 벨트, 전신주에 전력을 연결하세요.</li></ol>
+<p>웹판은 나우비스의 기본 제작법과 일반 품질을 기준으로 한 품목씩 설계해요. 설비 수는 목표를 충족하도록 올림해요. 전력과 재료 공급, 투입기 연구, 모듈에 따라 실제 생산량은 달라질 수 있어요.</p>
+<button class="primary" data-open="download">PC판으로 세이브 분석하기</button></dialog>
+<div id="toast" hidden role="status"></div></body></html>
