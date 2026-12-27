@@ -228,6 +228,7 @@
 {
   "title": "내 웹앱 모음",
   "wildNightAdded": true,
+  "sisuWebAdded": true,
   "categories": ["학급편성", "인사·업무", "학급 운영", "수업", "행사", "게임", "기타"],
   "apps": [
     {
@@ -253,12 +254,14 @@
       "name": "교과전담·담임 시수 배정 도우미",
       "emoji": "🗓️",
       "category": "인사·업무",
-      "url": "https://claude.ai/artifact/2m13WKTMpT9LrmpLJLGYfH",
-      "updated": "2026-11-22",
+      "url": "https://sisu-timetable.web.app/",
+      "updated": "2026-12-27",
       "status": "active",
       "pinned": true,
-      "memo": "",
-      "versions": []
+      "memo": "교과전담 시수와 전담실 시간표를 배정하고 내 Google Drive에 저장할 수 있어요.",
+      "versions": [
+        { "label": "Claude 작업본", "url": "https://claude.ai/artifact/2m13WKTMpT9LrmpLJLGYfH", "date": "2026-11-22" }
+      ]
     },
     {
       "id": "saenggibu",
@@ -437,11 +440,34 @@
   }
   function shortDate(d) { return d ? d.replace(/^(\d{4})-(\d{2})-(\d{2})$/, function (_, y, m, dd) { return (+m) + "/" + (+dd); }) : ""; }
 
+  // Keep local edits and the position of the old Claude card.
+  function updateSisu(list) {
+    if (list.sisuWebAdded) return false;
+    var web = EMBED.apps.find(function (a) { return a.id === "sisu"; });
+    if (!web) return false;
+    var old = (web.versions || []).find(function (v) { return v.url === "https://claude.ai/artifact/2m13WKTMpT9LrmpLJLGYfH"; });
+    if (!list.apps.some(function (a) { return a.url === web.url || a.url === web.url.replace(/\/$/, ""); })) {
+      var card = old && list.apps.find(function (a) { return a.url === old.url; });
+      if (card) {
+        card.url = web.url;
+        card.updated = web.updated;
+        if (!card.memo) card.memo = web.memo;
+        if (!Array.isArray(card.versions)) card.versions = [];
+        if (!card.versions.some(function (v) { return v.url === old.url; })) card.versions.unshift(clone(old));
+      } else if (!list.apps.some(function (a) { return a.id === web.id; })) {
+        list.apps.push(clone(web));
+      }
+    }
+    list.sisuWebAdded = true;
+    return true;
+  }
+
   function load() {
     var local = null;
     try { local = JSON.parse(localStorage.getItem(STORE)); } catch (e) {}
     if (local && Array.isArray(local.apps) && !same(local, EMBED)) {
       data = local;
+      var updated = updateSisu(data);
       // Add the new game once while preserving locally edited cards and order.
       if (!data.wildNightAdded) {
         var wild = EMBED.apps.find(function (a) { return a.id === "wild-night"; });
@@ -450,6 +476,9 @@
           data.apps.splice(derby < 0 ? data.apps.length : derby + 1, 0, clone(wild));
         }
         data.wildNightAdded = true;
+        updated = true;
+      }
+      if (updated) {
         try { localStorage.setItem(STORE, JSON.stringify(data)); } catch (e) {}
       }
     }
@@ -708,7 +737,7 @@
     file.text().then(function (txt) {
       var d = JSON.parse(txt);
       if (!d || !Array.isArray(d.apps)) throw new Error("bad");
-      if (confirm("백업 파일의 앱 " + d.apps.length + "개로 지금 목록을 바꿀까요?")) { data = d; save(); toast("불러왔어요"); }
+      if (confirm("백업 파일의 앱 " + d.apps.length + "개로 지금 목록을 바꿀까요?")) { updateSisu(d); data = d; save(); toast("불러왔어요"); }
     }).catch(function () { alert("백업 파일을 읽지 못했어요."); }).finally(function () { e.target.value = ""; });
   });
   $("q").addEventListener("input", function (e) { query = e.target.value.trim(); render(); });
