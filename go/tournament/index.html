@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="ko"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>토너먼트 대진표 열기</title>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; form-action 'none'; connect-src https://script.google.com/macros/s/AKfycbwq8pvlROUkCB3asi0UHsEmHmn8yJ4CjTAwVN1h3V0uhTgCYheWX498G4smT03p6HdX/exec https://script.googleusercontent.com/macros/echo; script-src 'unsafe-inline'; style-src 'unsafe-inline'">
+<style>body{font:16px/1.65 system-ui;color:#243a33;background:#f6f5ef;text-align:center;padding:12vh 20px}a{color:#225947}</style>
+<script data-visit="daily">
+// 방문 통계 · 앱 코드와 오늘 첫 방문 여부만 보냅니다.
+(function () {
+  if (location.origin !== 'https://jthyup.github.io' || window.top !== window.self) return;
+  const app = 'tournament';
+  const marker = 'webapps.visitDay.' + app;
+  const day = new Date(Date.now() + 32400000).toISOString().slice(0, 10);
+  let flag = 'x';
+  try {
+    if (localStorage.getItem(marker) === day) flag = '0';
+    else { localStorage.setItem(marker, day); flag = '1'; }
+  } catch (_) {}
+  try {
+    fetch('https://script.google.com/macros/s/AKfycbwq8pvlROUkCB3asi0UHsEmHmn8yJ4CjTAwVN1h3V0uhTgCYheWX498G4smT03p6HdX/exec', {
+      method: 'POST', mode: 'no-cors', credentials: 'omit', referrerPolicy: 'no-referrer',
+      keepalive: true, body: app + ':' + flag
+    }).catch(function () {});
+  } catch (_) {}
+})();
+</script>
+<script>location.replace('https://claude.ai/artifact/WtfYSHDaywAhGsYondo7vZ');</script>
+<noscript><meta http-equiv="refresh" content="0;url=https://claude.ai/artifact/WtfYSHDaywAhGsYondo7vZ"></noscript>
+</head><body><a href="https://claude.ai/artifact/WtfYSHDaywAhGsYondo7vZ" rel="noreferrer">토너먼트 대진표 열기</a></body></html>

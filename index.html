@@ -4,6 +4,27 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>내 웹앱 모음</title>
+<script data-visit="daily">
+// 방문 통계 · 앱 코드와 오늘 첫 방문 여부만 보냅니다.
+(function () {
+  if (location.origin !== 'https://jthyup.github.io' || window.top !== window.self) return;
+  const app = 'hub';
+  const marker = 'webapps.visitDay.' + app;
+  const day = new Date(Date.now() + 32400000).toISOString().slice(0, 10);
+  let flag = 'x';
+  try {
+    if (localStorage.getItem(marker) === day) flag = '0';
+    else { localStorage.setItem(marker, day); flag = '1'; }
+  } catch (_) {}
+  try {
+    fetch('https://script.google.com/macros/s/AKfycbwq8pvlROUkCB3asi0UHsEmHmn8yJ4CjTAwVN1h3V0uhTgCYheWX498G4smT03p6HdX/exec', {
+      method: 'POST', mode: 'no-cors', credentials: 'omit', referrerPolicy: 'no-referrer',
+      keepalive: true, body: app + ':' + flag
+    }).catch(function () {});
+  } catch (_) {}
+})();
+</script>
+
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <style>
   :root {
@@ -42,6 +63,7 @@
     border: 1px solid var(--line); background: var(--surface); border-radius: 999px;
     padding: 8px 16px; cursor: pointer; white-space: nowrap;
   }
+  .stats-link {display:inline-flex;align-items:center;gap:6px;text-decoration:none;font-weight:650;font-size:14px}
   .btn:hover { border-color: var(--muted); }
   .btn.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
   @media (prefers-color-scheme: dark) { .btn.primary { color: #10201a; } }
@@ -178,6 +200,7 @@
         <input id="q" type="search" placeholder="앱 이름, 메모로 찾기" autocomplete="off">
         <kbd>/</kbd>
       </div>
+      <a class="btn primary stats-link" href="https://script.google.com/macros/s/AKfycbywdrOaADC6o02O8yewPZNy5EKIIhXkvxydn_ZrouQzeDwT_xx-GKFQ5hLzI3KizyC3/exec" target="_blank" rel="noreferrer noopener" title="소유자 Google 계정으로만 열 수 있습니다"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="5" y="10" width="14" height="11" rx="3"/><path d="M8 10V7a4 4 0 0 1 8 0v3M12 15v2"/></svg>방문 통계</a>
       <button class="btn" id="editToggle" data-act="toggle-edit">편집</button>
     </div>
     <div class="chips" id="chips"></div>
@@ -185,6 +208,7 @@
     <div id="banner"></div>
   </header>
   <main id="main"></main>
+  <footer style="font-size:13px;color:var(--muted);padding-bottom:24px"><details><summary style="cursor:pointer">방문 수는 어떻게 세나요?</summary><p>앱마다 브라우저에 마지막 방문 날짜만 표시하고, 앱 코드와 오늘 처음 열었는지 여부로 일일 합계를 냅니다. 통계에는 계정, 이름, 입력 내용, IP 주소를 저장하지 않습니다. 교직원 인사배정과 토너먼트 대진표는 연결 링크를 열 때 집계합니다.</p></details></footer>
 </div>
 
 <dialog id="editor">
@@ -510,6 +534,9 @@
   }
 
   function card(a) {
+    var route = a.id === 'insa' && a.url === 'https://claude.ai/artifact/9u7hBEXyS4FzDBFbFYHNBm' ? 'insa' :
+      a.id === 'tournament' && a.url === 'https://claude.ai/artifact/WtfYSHDaywAhGsYondo7vZ' ? 'tournament' : '';
+    if (route) a = Object.assign({}, a, {url:'https://jthyup.github.io/apps/go/'+route+'/'});
     var v = a.versions || [];
     var meta = [a.category, a.updated ? shortDate(a.updated) + " 수정" : ""].filter(Boolean).join(" · ");
     return '<article class="card' + (a.status === "archived" ? " is-archived" : "") + '" data-id="' + esc(a.id) + '">' +

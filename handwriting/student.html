@@ -1,4 +1,25 @@
 <!doctype html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="referrer" content="no-referrer"><title>내 글씨로 만드는 카드 · 손글씨 공방</title>
+<script data-visit="daily">
+// 방문 통계 · 앱 코드와 오늘 첫 방문 여부만 보냅니다.
+(function () {
+  if (location.origin !== 'https://jthyup.github.io' || window.top !== window.self) return;
+  const app = 'handwriting';
+  const marker = 'webapps.visitDay.' + app;
+  const day = new Date(Date.now() + 32400000).toISOString().slice(0, 10);
+  let flag = 'x';
+  try {
+    if (localStorage.getItem(marker) === day) flag = '0';
+    else { localStorage.setItem(marker, day); flag = '1'; }
+  } catch (_) {}
+  try {
+    fetch('https://script.google.com/macros/s/AKfycbwq8pvlROUkCB3asi0UHsEmHmn8yJ4CjTAwVN1h3V0uhTgCYheWX498G4smT03p6HdX/exec', {
+      method: 'POST', mode: 'no-cors', credentials: 'omit', referrerPolicy: 'no-referrer',
+      keepalive: true, body: app + ':' + flag
+    }).catch(function () {});
+  } catch (_) {}
+})();
+</script>
+
 <style>
 *{box-sizing:border-box}body{margin:0;background:#f7f6ef;color:#183c33;font:16px/1.5 system-ui,sans-serif;word-break:keep-all}main{width:min(100% - 32px,880px);margin:0 auto 44px}header{padding:22px 0 16px;display:flex;align-items:center;justify-content:space-between;font-size:14px}b{font-size:17px}h1{font-size:clamp(24px,5vw,32px);margin:4px 0 14px;letter-spacing:-1px}section{background:white;border:1px solid #e1e5dc;border-radius:20px;padding:16px}p{margin:0 0 10px;font-size:14px;color:#506961}button,a,.pick,textarea{font:inherit;border-radius:12px;border:1px solid #d7e1da;background:white;color:inherit;padding:10px;cursor:pointer;text-decoration:none;text-align:center}button,.pick,a{font-weight:700;font-size:14px}button:disabled{opacity:.45;cursor:default}.green,[aria-pressed=true]{color:white;background:#165e4d;border-color:#165e4d}.row{display:flex;gap:7px}.row>*{flex:1;min-width:0}textarea{resize:vertical;width:100%;text-align:left;cursor:text;display:block}#layout{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:14px;align-items:start}figure{margin:0;display:grid;place-items:center;padding:16px;background:#edece2;border-radius:20px}canvas{display:block;max-width:100%;max-height:62vh;width:auto;height:auto;box-shadow:0 7px 18px #2a41271c;border-radius:6px}small{color:#58736a;font-size:13px}h2{font-size:15px;margin:16px 0 8px}input[type=range]{width:100%;accent-color:#165e4d}#connection{overflow-wrap:anywhere}#themes button{border-radius:50%;width:36px;height:36px;flex:none;border:2px solid white;box-shadow:0 0 0 1px #ccc}#themes [aria-pressed=true]{outline:2px solid #165e4d}#themes{gap:13px;margin:10px 4px 18px}#hint{margin-top:9px}#actions{margin-top:16px}#tabs{margin-top:14px}#tabs button{padding:10px 4px}#saveFont{background:#f3f8f5}#warn{color:#9f411c}a[hidden],input[hidden]{display:none}
 @media(max-width:650px){#layout{grid-template-columns:100%;gap:12px}canvas{max-height:40svh}header{padding-top:14px}figure{padding:10px}section{padding:13px}main{width:calc(100% - 24px)}}
