@@ -189,7 +189,7 @@
     <div id="banner"></div>
   </header>
   <main id="main"></main>
-  <footer style="font-size:13px;color:var(--muted);padding-bottom:24px"><details><summary style="cursor:pointer">방문 수는 어떻게 세나요?</summary><p>앱마다 브라우저에 마지막 방문 날짜만 표시하고, 앱 코드와 오늘 처음 열었는지 여부로 일일 합계를 냅니다. 통계에는 계정, 이름, 입력 내용, IP 주소를 저장하지 않습니다. 직접 집계가 연결된 앱은 앱을 열 때, 그 외 앱은 모음이나 복사한 연결 링크를 열 때 집계합니다. 저장 전 편집 내용은 통계에 보내지 않습니다.</p></details></footer>
+  <footer style="font-size:13px;color:var(--muted);padding-bottom:24px"><details><summary style="cursor:pointer">방문 수는 어떻게 세나요?</summary><p>앱마다 브라우저에 마지막 방문 날짜를 기록합니다. 제작자가 따로 등록한 브라우저에는 구분 표시를 저장합니다. 앱 코드와 일반·제작자 방문의 첫 열기 여부만 보내서 일일 합계를 냅니다. 통계에는 계정, 이름, 입력 내용, IP 주소를 저장하지 않습니다. 직접 집계가 연결된 앱은 앱을 열 때, 그 외 앱은 모음이나 복사한 연결 링크를 열 때 집계합니다. 저장 전 편집 내용은 통계에 보내지 않습니다.</p></details></footer>
 </div>
 
 <dialog id="editor">
@@ -461,15 +461,35 @@ function planVisits(catalog) {
 }
 // END catalog visits
 
-// 방문 통계 · 앱 코드와 오늘 첫 방문 여부만 보냅니다.
+// 방문 통계 · 앱 코드와 일반·내 방문의 첫 열기 구분만 보냅니다.
 function countVisit(app) {
   if (location.origin !== 'https://jthyup.github.io' || window.top !== window.self) return;
-  const marker = 'webapps.visitDay.' + app;
+  const pref = 'webapps.ownerBrowser.v1';
+  const hub = 'https://jthyup.github.io/';
+  const action = /^#visits-(on|off|open)$/.exec(location.hash || '');
+  // Only a first-party navigation from the hub can copy the counting preference.
+  // It conveys no permissions. Bookmarks, messages and copied links cannot activate it.
+  if (action && location.origin + '/' !== hub && document.referrer === hub) {
+    let ok = false;
+    try {
+      if (action[1] === 'off') localStorage.removeItem(pref);
+      else localStorage.setItem(pref, '1');
+      ok = (localStorage.getItem(pref) === '1') === (action[1] !== 'off');
+    } catch (_) {}
+    if (action[1] !== 'open') {
+      location.replace(hub + 'apps/browser/#' + (ok ? 'saved-' : 'failed-') + app);
+      return;
+    }
+    try { history.replaceState(history.state, '', location.pathname + location.search); } catch (_) {}
+  }
   const day = new Date(Date.now() + 32400000).toISOString().slice(0, 10);
   let flag = 'x';
   try {
-    if (localStorage.getItem(marker) === day) flag = '0';
-    else { localStorage.setItem(marker, day); flag = '1'; }
+    const own = localStorage.getItem(pref) === '1';
+    const marker = (own ? 'webapps.ownerDay.' : 'webapps.visitDay.') + app;
+    const first = localStorage.getItem(marker) !== day;
+    flag = own ? (first ? 'a' : 'b') : (first ? '1' : '0');
+    if (first) localStorage.setItem(marker, day);
   } catch (_) {}
   try {
     fetch('https://script.google.com/macros/s/AKfycbwq8pvlROUkCB3asi0UHsEmHmn8yJ4CjTAwVN1h3V0uhTgCYheWX498G4smT03p6HdX/exec', {
@@ -668,18 +688,28 @@ function countVisit(app) {
 
   function card(a) {
     var url = launchAddress(a);
+    var item = publishedCard(a), openURL = url, policy = "";
+    // Only the actual owner navigation carries the local preference. Copies stay public.
+    try {
+      if (item && item.direct && location.origin === 'https://jthyup.github.io' &&
+          localStorage.getItem('webapps.ownerBrowser.v1') === '1' &&
+          new URL(url).origin !== location.origin && !new URL(url).hash && url.startsWith('https://')) {
+        openURL = url + '#visits-open';
+        policy = ' referrerpolicy="origin"';
+      }
+    } catch (_) {}
     if (url !== a.url) a = Object.assign({}, a, {url:url});
     var v = a.versions || [];
     var meta = [a.category, a.updated ? shortDate(a.updated) + " 수정" : ""].filter(Boolean).join(" · ");
     return '<article class="card' + (a.status === "archived" ? " is-archived" : "") + '" data-id="' + esc(a.id) + '">' +
-      '<a class="card-main" href="' + esc(safeUrl(a.url)) + '" target="_blank" rel="noopener">' +
+      '<a class="card-main" href="' + esc(safeUrl(openURL)) + '"' + policy + ' target="_blank" rel="noopener">' +
         '<span class="emoji">' + esc(a.emoji || "🧩") + '</span>' +
         '<span class="body"><span class="name">' + esc(a.name) + '</span>' +
         '<span class="meta">' + esc(meta) + '</span>' +
         (a.memo ? '<span class="memo">' + esc(a.memo) + '</span>' : "") + '</span>' +
       '</a>' +
       '<button class="star' + (a.pinned ? " on" : "") + '" data-act="pin" title="즐겨찾기" aria-label="즐겨찾기">★</button>' +
-      '<div class="btn-row"><a class="go primary" href="' + esc(safeUrl(a.url)) + '" target="_blank" rel="noopener">사이트 열기 ↗</a>' +
+      '<div class="btn-row"><a class="go primary" href="' + esc(safeUrl(openURL)) + '"' + policy + ' target="_blank" rel="noopener">사이트 열기 ↗</a>' +
         '<button type="button" class="go" data-act="copy" data-url="' + esc(a.url) + '" title="사이트 주소 복사">🔗 링크 복사</button>' +
         (a.manageUrl ? '<a class="go" href="' + esc(safeUrl(a.manageUrl)) + '" target="_blank" rel="noopener">' + esc(manageLabel(a.manageUrl)) + ' ↗</a>' : "") +
         (a.statsUrl ? '<a class="go" href="' + esc(safeUrl(a.statsUrl)) + '" target="_blank" rel="noopener">📊 조회수 ↗</a>' : "") +

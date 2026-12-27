@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="ko"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="origin"><meta name="robots" content="noindex,nofollow">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'self'; base-uri 'none'; form-action 'none'">
+<title>내 브라우저 설정 · 웹앱 방문 통계</title>
+<style>
+*{box-sizing:border-box}body{background:#f6f5ef;color:#222d29;font:16px/1.65 system-ui,sans-serif;word-break:keep-all;margin:0}
+main{width:min(92%,590px);margin:clamp(30px,9vh,100px) auto}section{background:white;border:1px solid #d9dfd8;border-radius:18px;padding:clamp(20px,5vw,36px);margin-bottom:20px}h1{font-size:28px;letter-spacing:-.06em;margin:6px 0 16px}h2{font-size:18px;margin:0}span,a{color:#226452;font-weight:600;font-size:14px;text-underline-offset:4px}p,li{color:#596961;font-size:14px}button{font:inherit;font-size:15px;font-weight:600;border:1px solid #cedad2;background:white;color:#365447;border-radius:10px;padding:11px 16px;cursor:pointer;margin:4px 6px 4px 0}button:first-child{background:#226452;color:white;border-color:#226452}button:hover{filter:brightness(.93)}button:focus-visible,a:focus-visible{outline:3px solid #ce8945;outline-offset:3px}
+aside{padding:16px 18px;border-radius:12px;background:#eff5f1;margin:20px 0}aside p{margin:6px 0 0}ol{margin:8px 0 0;padding-left:20px}nav{display:flex;justify-content:space-between;padding:0 6px}
+</style></head>
+<body><main><section><span>웹앱 방문 통계</span><h1>내 브라우저 설정</h1>
+<p>등록한 브라우저에서 여는 앱은 ‘내 방문’에 따로 집계됩니다. 이 브라우저를 다른 사람과 함께 쓴다면 등록하지 마세요.</p>
+<aside aria-live="polite"><h2 id="status">등록 상태를 확인하는 중입니다.</h2><p id="note"></p><ol id="list"></ol></aside>
+<div id="actions" hidden><button id="on">이 브라우저를 관리자용으로 등록</button><button id="off" hidden>등록 해제</button></div>
+<p>등록과 해제 중에는 화면이 여러 번 바뀝니다. 완료될 때까지 이 탭을 열어 두세요. 설정 과정은 방문으로 세지 않습니다.</p>
+<p>이 표시는 통계 열람 권한을 주지 않습니다. 사이트 데이터를 지우거나 브라우저를 바꾸면 다시 등록하세요. 통계에서 내 방문을 구분하기 위해 계정이나 IP 주소를 저장하지 않습니다.</p></section>
+<nav><a href="https://script.google.com/macros/s/AKfycbywdrOaADC6o02O8yewPZNy5EKIIhXkvxydn_ZrouQzeDwT_xx-GKFQ5hLzI3KizyC3/exec" rel="noreferrer">← 방문 통계로</a><a href="../" rel="noreferrer">내 웹앱 모음</a></nav>
+</main><script>
+// BEGIN catalog visits
+function planVisits(catalog) {
+  const direct = ["sisu","jinkup","saenggibu","gb-jeonbo","classroom-archive","handwriting","metronome","sword-math","gyul-hap","brain-arena","wild-night","newstudent","eraser"];
+  const linked = ['insa','tournament'];
+  const numbered = n => Number.isInteger(n) && n >= 1 && n <= 256;
+  const seen = new Set();
+  let last = numbered(catalog.visitSequence) ? catalog.visitSequence : 0;
+  for (const card of catalog.apps) if (numbered(card.visitNo)) last = Math.max(last,card.visitNo);
+  const entries = catalog.apps.map(card => {
+    if (direct.includes(card.id)) return {card, key:card.id, direct:true};
+    if (linked.includes(card.id)) return {card, key:card.id, direct:false};
+    const no = numbered(card.visitNo) && !seen.has(card.visitNo) ? card.visitNo : ++last;
+    if (!numbered(no)) throw Error('방문 통계 등록 한도를 확인하세요.');
+    seen.add(no);
+    card.visitNo=no;
+    return {card, key:'v'+no, direct:card.visitMode==='direct'};
+  });
+  if (last) catalog.visitSequence=last;
+  return entries;
+}
+// END catalog visits
+const $=id=>document.getElementById(id);
+const pref='webapps.ownerBrowser.v1', progress='webapps.browserSetup.v1';
+const fragment=location.hash.slice(1);
+history.replaceState(null,'',location.pathname);
+function show(title,detail){$('status').textContent=title;$('note').textContent=detail||''}
+function showButtons(active){
+ $('actions').hidden=false;
+ $('on').textContent=active?'다시 등록':'이 브라우저를 관리자용으로 등록';
+ $('off').hidden=!active;
+}
+async function init(){
+ if(location.origin!=='https://jthyup.github.io'||top!==self)throw Error();
+ const active=localStorage.getItem(pref)==='1';
+ const state=JSON.parse(sessionStorage.getItem(progress)||'null');
+ const returned=/^(saved|failed)-([a-z0-9-]+)$/.exec(fragment);
+ if(returned && state && Date.now()-state.start<300000 && state.queue[0]?.key===returned[2]){
+    state.results.push({name:state.queue.shift().name,ok:returned[1]==='saved'});
+    return advance(state);
+ }
+ sessionStorage.removeItem(progress);
+ if(!active){
+    const data=new TextEncoder().encode(fragment);
+    const digest=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',data)),v=>v.toString(16).padStart(2,'0')).join('');
+    if(digest!=='e3a6deb9ebf863d9bc98d4066d502ba54724740db0293dc4b247f277050c1ba9')return show('소유자 통계에서 열어 주세요.','소유자 계정으로 방문 통계를 연 다음 ‘내 브라우저 설정’을 선택하세요.');
+ }
+ show(active?'관리자용 브라우저로 등록됨':'아직 등록하지 않은 브라우저입니다.',active?'같은 브라우저에서 사용한 앱의 방문을 따로 셉니다. 등록을 해제하면 다음부터 일반 방문으로 집계합니다.':'등록을 마친 다음부터 일반 방문과 내 방문을 구분합니다.');
+ showButtons(active);
+ for(const mode of ['on','off'])$(mode).onclick=e=>{
+   if(!e.isTrusted)return;
+   $('actions').hidden=true;
+   start(mode).catch(()=>{show('설정을 완료하지 못했습니다.','이 브라우저에서 사이트 데이터 저장을 허용한 뒤 다시 시도하세요.');showButtons(active)});
+ };
+}
+async function start(mode){
+ show('적용할 웹앱을 확인하고 있습니다.');
+ const resp=await fetch('../',{cache:'no-store',credentials:'omit',referrerPolicy:'no-referrer',redirect:'error'});
+ if(!resp.ok)throw Error();
+ const match=(await resp.text()).match(/<script id="app-data" type="application\/json">([\s\S]*?)<\/script>/);
+ const entries=planVisits(JSON.parse(match[1]));
+ entries.push({key:'eraser',direct:true,card:{url:'https://gmideraser.netlify.app/',name:'교실 대소동 · 지우개 찾기'}});
+ const queue=[],seen=new Set([location.origin]);
+ for(const {card,key,direct} of entries){
+   if(!direct)continue;
+   const u=new URL(card.url);
+   if(seen.has(u.origin)||u.protocol!=='https:'||u.username||u.password||u.hash||u.search)continue;
+   queue.push({name:card.name,url:u.href,key});
+   seen.add(u.origin);
+ }
+ sessionStorage.setItem(progress,'null');
+ if(mode==='on')localStorage.setItem(pref,'1');
+ else localStorage.removeItem(pref);
+ advance({start:Date.now(),mode,queue,results:[{name:'내 웹앱 모음 및 GitHub 앱',ok:true}]});
+}
+function advance(state){
+ const {queue,mode,results}=state;
+ if(queue.length){
+   const target=queue[0];
+   const u=new URL(target.url);
+   if(!['on','off'].includes(mode)||u.protocol!=='https:'||u.username||u.password||u.hash||u.search)throw Error();
+   sessionStorage.setItem(progress,JSON.stringify(state));
+   show((mode==='on'?'등록':'해제')+' 중 · '+results.length+' / '+(results.length+queue.length),target.name);
+   location.replace(u.href+'#visits-'+mode);
+   return;
+ }
+ sessionStorage.removeItem(progress);
+ const failed=results.filter(r=>!r.ok);
+ show(failed.length?'설정을 확인해 주세요':mode==='on'?'이 브라우저를 관리자용으로 등록했습니다.':'이 브라우저의 등록을 해제했습니다.',
+  failed.length?'설정하지 못한 앱이 있습니다. 저장 설정을 확인하고 통계에서 다시 시도하세요.':results.length+'개 사이트에 적용했습니다. 방문 통계에서 다른 사용자와 내 방문을 나눠 볼 수 있습니다.');
+ for(const result of results){
+   const li=document.createElement('li');li.textContent=result.name+' · '+(result.ok?'완료':'저장 실패');$('list').append(li);
+ }
+}
+init().catch(()=>show('설정 화면을 열지 못했습니다.','저장 설정을 확인한 후 소유자 통계에서 다시 열어 주세요.'));
+</script></body></html>
