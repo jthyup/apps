@@ -253,6 +253,7 @@
   "title": "내 웹앱 모음",
   "wildNightAdded": true,
   "sisuWebAdded": true,
+  "newstudentAdded": true,
   "categories": ["학급편성", "인사·업무", "학급 운영", "수업", "행사", "게임", "기타"],
   "apps": [
     {
@@ -272,6 +273,18 @@
         { "label": "성적 순서 추가", "url": "https://claude.ai/artifact/HEt6wziuxr789p27t8nHGH", "date": "2026-11-06" },
         { "label": "초기 버전", "url": "https://claude.ai/artifact/MBHFV6iUHK2BLfGdUsPE95", "date": "2026-11-06" }
       ]
+    },
+    {
+      "id": "newstudent",
+      "name": "첫걸음 · 신입생 반편성",
+      "emoji": "🌱",
+      "category": "학급편성",
+      "url": "https://firstclass-planner-kr.web.app/",
+      "updated": "2026-12-27",
+      "status": "active",
+      "pinned": true,
+      "memo": "초등 1학년을 반별로 고르게 배정하고 교환을 추천해요. 내 Google Drive에 저장할 수 있어요.",
+      "versions": []
     },
     {
       "id": "sisu",
@@ -486,12 +499,30 @@
     return true;
   }
 
+  // Add the planner once to existing lists. Keep personal edits and later removals.
+  function addNewStudent(list) {
+    if (list.newstudentAdded) return false;
+    var app = EMBED.apps.find(function (a) { return a.id === "newstudent"; });
+    if (!app) return false;
+    var exists = list.apps.some(function (a) {
+      var url = String(a.url || "").split(/[?#]/)[0].replace(/\/index\.html$/, "/");
+      return a.id === app.id || url === app.url || url + "/" === app.url;
+    });
+    if (!exists) {
+      var after = list.apps.findIndex(function (a) { return a.id === "jinkup"; });
+      list.apps.splice(after < 0 ? list.apps.length : after + 1, 0, clone(app));
+    }
+    list.newstudentAdded = true;
+    return true;
+  }
+
   function load() {
     var local = null;
     try { local = JSON.parse(localStorage.getItem(STORE)); } catch (e) {}
     if (local && Array.isArray(local.apps) && !same(local, EMBED)) {
       data = local;
       var updated = updateSisu(data);
+      if (addNewStudent(data)) updated = true;
       // Add the new game once while preserving locally edited cards and order.
       if (!data.wildNightAdded) {
         var wild = EMBED.apps.find(function (a) { return a.id === "wild-night"; });
@@ -764,7 +795,7 @@
     file.text().then(function (txt) {
       var d = JSON.parse(txt);
       if (!d || !Array.isArray(d.apps)) throw new Error("bad");
-      if (confirm("백업 파일의 앱 " + d.apps.length + "개로 지금 목록을 바꿀까요?")) { updateSisu(d); data = d; save(); toast("불러왔어요"); }
+      if (confirm("백업 파일의 앱 " + d.apps.length + "개로 지금 목록을 바꿀까요?")) { updateSisu(d); addNewStudent(d); data = d; save(); toast("불러왔어요"); }
     }).catch(function () { alert("백업 파일을 읽지 못했어요."); }).finally(function () { e.target.value = ""; });
   });
   $("q").addEventListener("input", function (e) { query = e.target.value.trim(); render(); });
