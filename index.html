@@ -4,26 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>내 웹앱 모음</title>
-<script data-visit="daily">
-// 방문 통계 · 앱 코드와 오늘 첫 방문 여부만 보냅니다.
-(function () {
-  if (location.origin !== 'https://jthyup.github.io' || window.top !== window.self) return;
-  const app = 'hub';
-  const marker = 'webapps.visitDay.' + app;
-  const day = new Date(Date.now() + 32400000).toISOString().slice(0, 10);
-  let flag = 'x';
-  try {
-    if (localStorage.getItem(marker) === day) flag = '0';
-    else { localStorage.setItem(marker, day); flag = '1'; }
-  } catch (_) {}
-  try {
-    fetch('https://script.google.com/macros/s/AKfycbwq8pvlROUkCB3asi0UHsEmHmn8yJ4CjTAwVN1h3V0uhTgCYheWX498G4smT03p6HdX/exec', {
-      method: 'POST', mode: 'no-cors', credentials: 'omit', referrerPolicy: 'no-referrer',
-      keepalive: true, body: app + ':' + flag
-    }).catch(function () {});
-  } catch (_) {}
-})();
-</script>
+<meta name="referrer" content="no-referrer">
 
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <style>
@@ -208,7 +189,7 @@
     <div id="banner"></div>
   </header>
   <main id="main"></main>
-  <footer style="font-size:13px;color:var(--muted);padding-bottom:24px"><details><summary style="cursor:pointer">방문 수는 어떻게 세나요?</summary><p>앱마다 브라우저에 마지막 방문 날짜만 표시하고, 앱 코드와 오늘 처음 열었는지 여부로 일일 합계를 냅니다. 통계에는 계정, 이름, 입력 내용, IP 주소를 저장하지 않습니다. 교직원 인사배정과 토너먼트 대진표는 연결 링크를 열 때 집계합니다.</p></details></footer>
+  <footer style="font-size:13px;color:var(--muted);padding-bottom:24px"><details><summary style="cursor:pointer">방문 수는 어떻게 세나요?</summary><p>앱마다 브라우저에 마지막 방문 날짜만 표시하고, 앱 코드와 오늘 처음 열었는지 여부로 일일 합계를 냅니다. 통계에는 계정, 이름, 입력 내용, IP 주소를 저장하지 않습니다. 직접 집계가 연결된 앱은 앱을 열 때, 그 외 앱은 모음이나 복사한 연결 링크를 열 때 집계합니다. 저장 전 편집 내용은 통계에 보내지 않습니다.</p></details></footer>
 </div>
 
 <dialog id="editor">
@@ -220,7 +201,8 @@
     </div>
     <label>사이트 주소<input name="url" type="url" required placeholder="https://..."></label>
     <label>관리 주소 (선택: Netlify·GitHub 등 수정하러 가는 곳)<input name="manageUrl" type="url" placeholder="https://app.netlify.com/... 또는 https://github.com/..."></label>
-    <label>조회수 주소 (선택: GoatCounter 등)<input name="statsUrl" type="url" placeholder="https://○○○.goatcounter.com/"></label>
+    <p class="hint">모음에 공개하면 방문 통계에 자동으로 추가됩니다. 자체 집계가 없는 앱은 여기서 열거나 ‘링크 복사’로 공유한 주소를 열 때 집계됩니다.</p>
+    <label>기존 통계 페이지 주소 (선택)<input name="statsUrl" type="url" placeholder="https://○○○.goatcounter.com/"></label>
     <div class="row2">
       <label>분류<input name="category" list="catList" placeholder="예: 수업"></label>
       <label>최근 수정일<input name="updated" type="date"></label>
@@ -457,6 +439,124 @@
   var PRISTINE = "<!DOCTYPE html>\n" + document.documentElement.outerHTML;
   var EMBED = JSON.parse(document.getElementById("app-data").textContent);
 
+// BEGIN catalog visits
+function planVisits(catalog) {
+  const direct = ["sisu","jinkup","saenggibu","gb-jeonbo","classroom-archive","handwriting","metronome","sword-math","gyul-hap","brain-arena","wild-night","newstudent","eraser"];
+  const linked = ['insa','tournament'];
+  const numbered = n => Number.isInteger(n) && n >= 1 && n <= 256;
+  const seen = new Set();
+  let last = numbered(catalog.visitSequence) ? catalog.visitSequence : 0;
+  for (const card of catalog.apps) if (numbered(card.visitNo)) last = Math.max(last,card.visitNo);
+  const entries = catalog.apps.map(card => {
+    if (direct.includes(card.id)) return {card, key:card.id, direct:true};
+    if (linked.includes(card.id)) return {card, key:card.id, direct:false};
+    const no = numbered(card.visitNo) && !seen.has(card.visitNo) ? card.visitNo : ++last;
+    if (!numbered(no)) throw Error('방문 통계 등록 한도를 확인하세요.');
+    seen.add(no);
+    card.visitNo=no;
+    return {card, key:'v'+no, direct:card.visitMode==='direct'};
+  });
+  if (last) catalog.visitSequence=last;
+  return entries;
+}
+// END catalog visits
+
+// 방문 통계 · 앱 코드와 오늘 첫 방문 여부만 보냅니다.
+function countVisit(app) {
+  if (location.origin !== 'https://jthyup.github.io' || window.top !== window.self) return;
+  const marker = 'webapps.visitDay.' + app;
+  const day = new Date(Date.now() + 32400000).toISOString().slice(0, 10);
+  let flag = 'x';
+  try {
+    if (localStorage.getItem(marker) === day) flag = '0';
+    else { localStorage.setItem(marker, day); flag = '1'; }
+  } catch (_) {}
+  try {
+    fetch('https://script.google.com/macros/s/AKfycbwq8pvlROUkCB3asi0UHsEmHmn8yJ4CjTAwVN1h3V0uhTgCYheWX498G4smT03p6HdX/exec', {
+      method: 'POST', mode: 'no-cors', credentials: 'omit', referrerPolicy: 'no-referrer',
+      keepalive: true, body: app + ':' + flag
+    }).catch(function () {});
+  } catch (_) {}
+}
+
+  var PUBLISHED = planVisits(EMBED);
+  function normalizedAddress(value) {
+    try {
+      var url = new URL(value);
+      if (!/^https?:$/.test(url.protocol) || url.username || url.password) return '';
+      return url.href;
+    } catch (_) { return ''; }
+  }
+  function publishedCard(card) {
+    var url = normalizedAddress(card.url);
+    return url && PUBLISHED.find(function (row) {
+      return row.card.id === card.id && normalizedAddress(row.card.url) === url;
+    });
+  }
+  function launchAddress(card) {
+    var entry = publishedCard(card);
+    if (!entry || entry.direct) return card.url;
+    if (entry.key === 'insa' || entry.key === 'tournament') {
+      return 'https://jthyup.github.io/apps/go/'+entry.key+'/';
+    }
+    return 'https://jthyup.github.io/apps/?open='+entry.key;
+  }
+  // Resolve only against the published list. Never redirect to a user-supplied URL.
+  function followPublishedLink() {
+    if (location.origin !== 'https://jthyup.github.io' || window.top !== window.self) return false;
+    var key = new URLSearchParams(location.search).get('open');
+    if (!/^v[1-9]\d{0,2}$/.test(key || '')) return false;
+    var entry = PUBLISHED.find(function (item) { return item.key === key; });
+    var address = entry && normalizedAddress(entry.card.url);
+    if (!address) return false;
+    var destination = new URL(address);
+    if (destination.origin === location.origin && /^\/apps(?:\/(?:index\.html)?)?$/.test(destination.pathname)) return false;
+    // Old share links still work after the destination adds its own counter.
+    if (!entry.direct) countVisit(entry.key);
+    location.replace(address);
+    return true;
+  }
+  if (followPublishedLink()) return;
+  countVisit('hub');
+
+  // Keep the published ids stable across local edits, restores and exported HTML.
+  function preparePublication(list) {
+    var out = clone(list);
+    out.visitSequence = Math.max(EMBED.visitSequence || 0, out.visitSequence || 0);
+    out.apps.forEach(function (card) {
+      var old = PUBLISHED.find(function (item) {return item.card.id === card.id;});
+      if (old && old.card.visitNo) {
+        card.visitNo = old.card.visitNo;
+        if (old.direct && normalizedAddress(old.card.url) === normalizedAddress(card.url)) card.visitMode = 'direct';
+        else delete card.visitMode;
+      } else if (!old) {
+        delete card.visitNo;
+        delete card.visitMode;
+      }
+    });
+    delete out.seenVisitCards;
+    planVisits(out);
+    return out;
+  }
+
+  // Merge a newly published card once. Do not overwrite local edits, or restore deleted cards.
+  function syncPublished(list) {
+    var seen = new Set(Array.isArray(list.seenVisitCards) ? list.seenVisitCards : []);
+    var changed = false;
+    PUBLISHED.forEach(function (item) {
+      if (!item.card.visitNo || seen.has(item.key)) return;
+      var existing = list.apps.find(function (a) {
+        return a.id === item.card.id || normalizedAddress(a.url) === normalizedAddress(item.card.url);
+      });
+      if (!existing) list.apps.push(clone(item.card));
+      else if (existing.url === item.card.url) existing.id = item.card.id;
+      seen.add(item.key);
+      changed = true;
+    });
+    if (changed) list.seenVisitCards = Array.from(seen);
+    return changed;
+  }
+
   var data, editing = false, showArchived = false, query = "", activeCat = "전체", editingId = null;
   var $ = function (id) { return document.getElementById(id); };
 
@@ -523,6 +623,7 @@
       data = local;
       var updated = updateSisu(data);
       if (addNewStudent(data)) updated = true;
+      if (syncPublished(data)) updated = true;
       // Add the new game once while preserving locally edited cards and order.
       if (!data.wildNightAdded) {
         var wild = EMBED.apps.find(function (a) { return a.id === "wild-night"; });
@@ -540,6 +641,7 @@
     else { data = clone(EMBED); try { localStorage.removeItem(STORE); } catch (e) {} }
   }
   function save() {
+    if (!same(data, EMBED)) data.seenVisitCards = PUBLISHED.filter(function(r){return !!r.card.visitNo;}).map(function(r){return r.key;});
     try {
       if (same(data, EMBED)) localStorage.removeItem(STORE);
       else localStorage.setItem(STORE, JSON.stringify(data));
@@ -565,9 +667,8 @@
   }
 
   function card(a) {
-    var route = a.id === 'insa' && a.url === 'https://claude.ai/artifact/9u7hBEXyS4FzDBFbFYHNBm' ? 'insa' :
-      a.id === 'tournament' && a.url === 'https://claude.ai/artifact/WtfYSHDaywAhGsYondo7vZ' ? 'tournament' : '';
-    if (route) a = Object.assign({}, a, {url:'https://jthyup.github.io/apps/go/'+route+'/'});
+    var url = launchAddress(a);
+    if (url !== a.url) a = Object.assign({}, a, {url:url});
     var v = a.versions || [];
     var meta = [a.category, a.updated ? shortDate(a.updated) + " 수정" : ""].filter(Boolean).join(" · ");
     return '<article class="card' + (a.status === "archived" ? " is-archived" : "") + '" data-id="' + esc(a.id) + '">' +
@@ -620,7 +721,7 @@
       '<button class="btn small" data-act="import-json">백업 불러오기</button>' +
       '<button class="btn small primary" data-act="export-html">index.html 내려받기</button></div>' : "";
     $("banner").innerHTML = dirty() ?
-      '<div class="banner"><p><b>이 브라우저에만 저장된 변경이 있어요.</b> 다른 기기에서도 보이게 하려면 index.html을 내려받아 GitHub 저장소에 다시 올려 주세요.</p>' +
+      '<div class="banner"><p><b>이 브라우저에만 저장된 변경이 있어요.</b> index.html을 내려받아 GitHub에 올리면 새 앱이 모음과 방문 통계에 함께 표시됩니다.</p>' +
       '<button class="btn small primary" data-act="export-html">index.html 내려받기</button>' +
       '<button class="btn small" data-act="revert">변경 취소</button></div>' : "";
   }
@@ -694,6 +795,8 @@
     if (!data.categories) data.categories = [];
     if (data.categories.indexOf(obj.category) < 0) data.categories.push(obj.category);
     var i = data.apps.findIndex(function (a) { return a.id === editingId; });
+    if (i >= 0 && data.apps[i].visitNo) obj.visitNo = data.apps[i].visitNo;
+    if (i >= 0 && data.apps[i].url === obj.url && data.apps[i].visitMode) obj.visitMode = data.apps[i].visitMode;
     if (i >= 0) data.apps[i] = obj; else data.apps.push(obj);
     $("editor").close(); save(); toast("저장했어요");
   });
@@ -706,7 +809,9 @@
     setTimeout(function () { URL.revokeObjectURL(url); }, 1500);
   }
   function exportHtml() {
-    var json = JSON.stringify(data, null, 2).replace(/</g, "\\u003c");
+    var snapshot;
+    try { snapshot = preparePublication(data); } catch (err) { toast(err.message); return; }
+    var json = JSON.stringify(snapshot, null, 2).replace(/</g, "\\u003c");
     var re = /(<script id="app-data" type="application\/json">)[\s\S]*?(<\/script>)/;
     function build(src) {
       if (!re.test(src)) return null;
@@ -795,7 +900,7 @@
     file.text().then(function (txt) {
       var d = JSON.parse(txt);
       if (!d || !Array.isArray(d.apps)) throw new Error("bad");
-      if (confirm("백업 파일의 앱 " + d.apps.length + "개로 지금 목록을 바꿀까요?")) { updateSisu(d); addNewStudent(d); data = d; save(); toast("불러왔어요"); }
+      if (confirm("백업 파일의 앱 " + d.apps.length + "개로 지금 목록을 바꿀까요?")) { updateSisu(d); addNewStudent(d); syncPublished(d); data = d; save(); toast("불러왔어요"); }
     }).catch(function () { alert("백업 파일을 읽지 못했어요."); }).finally(function () { e.target.value = ""; });
   });
   $("q").addEventListener("input", function (e) { query = e.target.value.trim(); render(); });
