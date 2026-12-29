@@ -47,6 +47,8 @@
 .check[hidden]{display:none}.tile img.strip{aspect-ratio:300/93;margin-top:4px}.tile button{min-width:20px}.tile .detected{color:#a5381b;font-size:12px}.tile b{font-size:12px}
 .sheet-options{display:grid;grid-template-columns:1fr 1fr;gap:10px}.sheet-options .sheet{color:#155e4c;background:#f4faf6;border-color:#c4dcd1;padding:12px 3px;gap:4px;font-size:15px}.sheet-options .sheet:hover{background:#e7f4eb}.sheet-options .sheet:focus-visible{outline:3px solid #155e4c;outline-offset:2px}
 #eng-add{margin-top:22px;padding:20px;border:2px solid #155e4c;border-radius:16px;background:#f4faf6}#eng-add p{font-size:14px}#eng-add label{font-size:15px}#eng-add input[type=file]{width:100%;padding:10px;border:1px solid #cdd7d0;border-radius:11px;background:white;font-size:14px}#eng-add input[type=text]{background:white}#eng-add .bad{color:#a5381b;font-weight:bold}#eng-make{margin-top:18px}#eng-thumb{display:block;width:110px;border:1px solid #cdd7d0;border-radius:6px}#eng-result{margin-top:16px}#eng-example{font-size:30px;margin:10px 0}</style>
+<link rel="stylesheet" href="ink-studio.css?v=29a">
+<script src="ink-repair.js?v=29a"></script>
 <header><strong><i>✎</i>손글씨 공방</strong><button onclick="document.querySelector('dialog').showModal()">사용 방법　ⓘ</button></header>
 <main><div class="hero"><h1>내 손글씨로 만드는 <em>한글 폰트</em></h1><p>활동지에 쓴 글씨를 한글 11,172자로 조합해요.</p>
 <aside><svg width="203" height="155" viewBox="0 0 203 155" fill="none" stroke="#205947" stroke-linecap="round" stroke-linejoin="round"><rect x="30" y="16" width="133" height="120" rx="8" fill="#e2ede0" transform="rotate(12 90 80)"/><rect x="29" y="15" width="136" height="120" rx="7" fill="#fffef8" stroke-width="2"/><path d="M40 41H154M40 69H154M40 97H154M40 121H154" stroke="#c9ddd2"/><path d="M48 54L76 52Q75 70 52 89M89 45L87 98M88 69L102 66M116 77Q100 60 113 56Q120 54 123 65Q136 47 140 61Q141 71 116 84Z" stroke-width="4"/><path d="M165 45l15 9-41 63-17 10 2-20Z" fill="#ffcf60" stroke-width="2"/><path d="M124 107l15 10-17 10Z" fill="#ffe6cc"/><path d="M123 120l5 3-6 4Z" fill="#205947"/><path d="M165 45l6-9q4-6 15 5l-6 13Z" fill="#f19b81"/><path d="M9 55l12 5M14 39l7 9M182 91v16M174 99h16" stroke-width="3"/></svg></aside></div>
@@ -451,6 +453,7 @@ function natural(D,symbols,name,notify,fix){
  checkParts(D,P,variants,ends)
  const oeBase=centerOe(P['ㅗ'])
  const finalTops={...tops},joinedFinals=selectFinals(D,P,ends,finalTops)
+ repairInk({D,P,variants,ends,tops,finalTops,symbols,fix})
  let cache=new Map()
  function shape(a,w,h){
  let k=R(w)+'/'+R(h)
@@ -992,7 +995,8 @@ go.onclick=()=>{
  if(!title.value.trim())title.value=suggestion='내손글씨체'
  invalidate();let v=version,name=title.value.trim().normalize('NFC')
  if(!/^[가-힣ㄱ-ㅣa-zA-Z0-9 _-]{1,31}$/.test(name)||/^(con|nul|aux|prn|com\d|lpt\d)$/i.test(name)){err.textContent='이름은 한글, 영문, 숫자, 띄어쓰기, - 또는 _ 로 적어 주세요.';return}
- let url=URL.createObjectURL(new Blob([$('#engine').textContent,'\nsheets[5]='+JSON.stringify(engSheet)],{type:'text/javascript'}))
+ if(!window.repairInk){err.textContent='글자 보정 도구를 불러오지 못했어요. 새로고침 후 다시 시도해 주세요.';return}
+ let url=URL.createObjectURL(new Blob([repairInk.toString(),'\n',$('#engine').textContent,'\nsheets[5]='+JSON.stringify(engSheet)],{type:'text/javascript'}))
  job=new Worker(url);sortButton.disabled=true;URL.revokeObjectURL(url)
  $('#reviewOrder').hidden=true;$('#reason').textContent='';progress.hidden=false;progress.value=0;statusBox.textContent='글자 칸을 읽고 있어요…';go.textContent='만들기 취소'
  function fail(msg){if(v!==version)return;invalidate();err.textContent=msg}
@@ -1017,12 +1021,16 @@ go.onclick=()=>{
  job.postMessage({files:files.map((f,i)=>({blob:f.blob,turn:f.turn,sheet:slotOf(f,i)})),name,fix:$('#fix').checked})
 }
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&job)invalidate()})
-</script><script>
+</script>
+<script src="ink-paper.js?v=29a"></script>
+<script src="ink-group.js?v=29a"></script>
+<script src="ink-studio.js?v=29a"></script>
+<script>
 (()=>{
 'use strict'
 const one=document.querySelector('main'),head=document.querySelector('header'),help=head.querySelector('button')
 const nav=document.createElement('nav'),panel=document.createElement('main')
-nav.id='mode15';nav.innerHTML='<button aria-pressed="true">하루 완성</button><button aria-pressed="false">학급 프로젝트</button>'
+nav.id='mode15';nav.innerHTML='<button aria-pressed="true">하루 완성</button><button aria-pressed="false">학급 프로젝트</button><button aria-pressed="false">내 글씨 활용하기</button>'
 panel.id='class15';panel.hidden=true
 head.after(nav);one.after(panel)
 const css=document.createElement('style')
@@ -1755,7 +1763,8 @@ function spawn15(){
  }
  `
  const core=src.slice(0,src.lastIndexOf('onmessage=')).replace('const absent=marks.indexOf(null)',recover+'const absent=marks.indexOf(null)')
- const data=[core,scanSrc,mask15,code15,grid15,readMark15,pack15,decode15,readName15,predict15,fuse15,jamo15,boost15,recognize15,matchRoster15,rank15,'onmessage='+classWorker].join('\n')
+ if(!window.repairInk)throw Error('글자 보정 도구를 불러오지 못했어요. 새로고침해 주세요.')
+ const data=[repairInk,core,scanSrc,mask15,code15,grid15,readMark15,pack15,decode15,readName15,predict15,fuse15,jamo15,boost15,recognize15,matchRoster15,rank15,'onmessage='+classWorker].join('\n')
  const url=URL.createObjectURL(new Blob([data],{type:'text/javascript'}))
  const worker=new Worker(url);URL.revokeObjectURL(url);return worker
 }
@@ -2362,8 +2371,47 @@ sendOne.onclick=async()=>{try{
  if(!save.href.startsWith('blob:'))return
  await sharePhone(await (await fetch(save.href)).arrayBuffer(),save.download)
  }catch{alert('QR 기능을 불러오지 못했어요. TTF를 직접 전달해 주세요.')}}
+// Load only the requested pupil's outlines. Keep the class worker and studio jobs separate.
+async function studioRoster(){
+ if(busy)throw Error('학급 작업이 끝난 뒤 다시 눌러 주세요.')
+ if(!project){
+  if(!db)await dbOpen()
+  projects=await dbOp('rooms',false,s=>s.getAll())
+  if(projects.length)await selectProject(projects.find(p=>p.id===Number(localStorage.getItem('class15:last')))||projects[0])
+ }
+ if(!project||!nums.some(complete))throw Error('학급 프로젝트에서 1~4일차를 저장하거나, 글꼴 파일을 직접 열어 주세요.')
+ const id=project.id,room=project.name
+ return nums.filter(complete).map(n=>{
+  const name=fontName(n),author=student(n).name||n+'번',keys=available(n).map(d=>key(n,d))
+  return {name,author,room,n,id,async load(){
+   const records=await Promise.all(keys.map(k=>dbOp('pages',false,s=>s.get(k))))
+   if(records.some(x=>!x))throw Error('학생 자료가 바뀌었어요. 학급 글꼴을 다시 연결해 주세요.')
+   const w=spawn15()
+   try{return await new Promise((resolve,reject)=>{
+    w.onmessage=e=>e.data.error?reject(Error(e.data.error)):resolve(e.data.bytes)
+    w.onerror=e=>reject(Error(e.message||'학생 글꼴 생성 실패'))
+    w.postMessage({op:'font',name,records})
+   })}finally{w.terminate()}
+  }}
+ })
+}
 const old=help.onclick
+const studio=document.createElement('main')
+studio.id='inkStudio';studio.hidden=true;panel.after(studio)
+let studioUI
 function switchMode(show){
+ const create=show==='studio'
+ studio.hidden=!create;nav.children[2].setAttribute('aria-pressed',create)
+ if(create){
+  one.hidden=panel.hidden=true
+  nav.children[0].setAttribute('aria-pressed',false);nav.children[1].setAttribute('aria-pressed',false)
+  if(!window.InkStudio||!window.InkPaper||!window.InkGroup){studio.textContent='편집기를 불러오지 못했어요. 새로고침해 주세요.';return}
+  studioUI??=InkStudio.mount(studio,{roster:studioRoster,saveAs})
+  help.onclick=studioUI.guide
+  const save=document.getElementById('save')
+  studioUI.open(save.href.startsWith('blob:')?save:null)
+  return
+ }
  one.hidden=show;panel.hidden=!show
  nav.children[0].setAttribute('aria-pressed',!show);nav.children[1].setAttribute('aria-pressed',show)
  help.onclick=show?()=>{$('guide15').open=true;$('guide15').scrollIntoView()}:old
@@ -2376,10 +2424,19 @@ function switchMode(show){
 }
 function chooseMode(show){
  switchMode(show)
- try{history.replaceState(null,'',location.pathname+location.search+(show?'#class15':''))}catch{}
+ try{history.replaceState(null,'',location.pathname+location.search+(show==='studio'?'#create':show?'#class15':''))}catch{}
 }
 nav.children[0].onclick=()=>chooseMode(false);nav.children[1].onclick=()=>chooseMode(true)
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!panel.hidden)stop()})
+nav.children[2].onclick=()=>chooseMode('studio')
+function shortcut(anchor,label){
+ const go=document.createElement('button');go.className='sheet';go.textContent=label
+ go.onclick=()=>{chooseMode('studio');nav.scrollIntoView({block:'start'})}
+ anchor.after(go)
+}
+shortcut(document.getElementById('save'),'내 글씨 활용하기 →')
+shortcut($('zip15'),'학급 글씨 활용하기 →')
 if(location.hash==='#class15')switchMode(true)
+if(location.hash==='#create')switchMode('studio')
 })()
 </script><script src="english.js" onerror="document.getElementById('eng-error').textContent='영어 추가 기능을 불러오지 못했어요. 페이지를 새로고침해 주세요.'"></script></html>

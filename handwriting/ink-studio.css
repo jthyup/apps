@@ -1,0 +1,102 @@
+/* Workbench for the handwriting projects */
+body #mode15 {flex-wrap:wrap}
+#inkStudio {--ink:#153f35;--leaf:#155e4c;--rule:#d8e1d9;color:var(--ink);font-size:14px;line-height:1.48;word-break:keep-all}
+#inkStudio :is(button,select,input,textarea,summary){font:inherit;letter-spacing:-.035em;color:inherit;min-width:0}
+#inkStudio :is(button,select,input:not([type=range]),textarea){padding:9px 11px;border:1px solid #ccd9d1;border-radius:10px;background:white;outline-offset:2px}
+#inkStudio :is(button,summary){cursor:pointer;font-weight:700}
+#inkStudio :is(button,input,select,textarea,summary):focus-visible {outline:3px solid #c68325}
+#inkStudio button:hover:enabled {background:#edf5f0;filter:none}
+#inkStudio button:disabled {cursor:default}
+#inkStudio button.primary {background:var(--leaf);border-color:var(--leaf);color:white}
+#inkStudio button.primary:hover:enabled {background:#0c493b}
+#inkStudio .quiet {background:none;border-color:transparent;font-size:13px}
+#inkStudio .flex {display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+#inkStudio .spread {justify-content:space-between}
+#inkStudio .lead {margin:26px 0 17px;gap:14px}
+#inkStudio h1 {font-size:clamp(24px,3.8vw,34px);margin:0}
+#inkStudio h2 {font-size:20px}
+#inkStudio h3 {margin:0;font-size:16px}
+#inkStudio .fontbar {display:flex;flex-wrap:wrap;gap:7px;align-items:center;min-width:0}
+#inkStudio .fontbar select {width:clamp(150px,20vw,245px);font-weight:700}
+#inkStudio :is(.tip,small){color:#516a62;font-size:13px}
+#inkStudio .tools {display:grid;grid-template-columns:repeat(9,minmax(0,1fr));gap:5px;padding:6px;background:#ecefe8;border-radius:18px;margin:0 0 18px}
+#inkStudio .tools button {display:flex;flex-direction:column;align-items:center;gap:7px;justify-content:center;padding:13px 2px;border:none;background:transparent;border-radius:13px;white-space:nowrap;font-size:14px}
+#inkStudio .tools button svg {width:28px;height:28px;color:#346452;stroke-width:1.6;fill:none;stroke-linecap:round;stroke-linejoin:round}
+#inkStudio .tools [aria-pressed=true],#inkStudio .tools [aria-pressed=true]:hover:enabled {background:#155e4c;color:white;box-shadow:0 2px 5px #2252411f}
+#inkStudio .tools [aria-pressed=true] svg {color:#ffdf86}
+#inkStudio .desk {display:grid;grid-template-columns:minmax(360px, .9fr) minmax(400px,1.15fr);gap:18px;align-items:start}
+#inkStudio .box {background:white;border:1px solid var(--rule);border-radius:19px;box-shadow:0 4px 12px #30483d06;min-width:0}
+#inkStudio .editor {padding:20px 22px}
+#inkStudio .row2 {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+#inkStudio label {font-size:14px;font-weight:700;display:block;margin:12px 0 0;min-width:0}
+#inkStudio .field {display:block;width:100%;margin:6px 0 0;font-size:15px;font-weight:400}
+#inkStudio textarea {resize:vertical;min-height:96px;line-height:1.58}
+#inkStudio .field[type=color]{padding:4px;min-height:40px}
+#inkStudio .photos {margin-top:12px}
+#inkStudio .photos img {width:58px;height:44px;object-fit:cover;border-radius:6px}
+#inkStudio .choices {display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:10px 0 0}
+#inkStudio .choices button {display:flex;align-items:center;justify-content:center;gap:5px;padding:9px 3px;font-size:13px}
+#inkStudio .choices span {width:16px;height:16px;border:1px solid #0001;border-radius:50%}
+#inkStudio .choices [aria-pressed=true] {border-color:#155e4c;box-shadow:inset 0 0 0 1px #155e4c}
+#inkStudio .part {margin-top:17px;border-top:1px solid var(--rule);padding-top:15px}
+#inkStudio :is(.completed,.info) {padding:10px 14px;background:#e0efe7;border-radius:10px;margin:0 0 14px;overflow-wrap:anywhere;white-space:pre-line}
+#inkStudio [data-danger=true] {color:#8f381d;background:#ffeedf}
+#inkStudio [role=status]:empty,#inkStudio [role=alert]:empty {display:none}
+#inkStudio .preview {position:sticky;top:12px;overflow:hidden}
+#inkStudio .previewbar {padding:12px 17px}
+#inkStudio .pagebar {display:flex;align-items:center;gap:6px}
+#inkStudio .pagebar button {padding:3px 12px;font-size:18px}
+#inkStudio .stage {display:flex;justify-content:center;align-items:center;background-color:#e8eee9;background-image:radial-gradient(#9fb6a868 1px,transparent 1px);background-size:14px 14px;padding:22px;min-height:290px;position:relative;overflow:auto}
+#inkStudio canvas {max-height:clamp(295px,54vh,650px);display:block;max-width:100%;height:auto;width:auto;box-shadow:0 5px 20px #193c3029}
+#inkStudio .alpha canvas {background:repeating-conic-gradient(#ececec 0% 25%,white 0% 50%) 50% / 20px 20px}
+#inkStudio .zoomed {align-items:flex-start;max-height:67vh;justify-content:flex-start}
+#inkStudio .zoomed canvas {max-height:none;max-width:none;flex:none;margin:auto}
+#inkStudio .export {padding:14px 18px}
+#inkStudio .export button {flex:1;padding:12px}
+#inkStudio .preview .tip,#inkStudio .preview [role=alert] {padding:0 18px 14px;margin:0}
+#inkStudio [role=alert] {color:#a14017;font-weight:bold}
+#inkStudio .roster {display:flex;gap:6px;overflow:auto;padding:6px 0}
+#inkStudio .roster button {padding:7px 10px;flex:none;font-size:13px;max-width:160px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#inkStudio .roster button[aria-pressed=true]{background:#e4f3ea;border-color:#28755b}
+#inkStudio .mini button {font-size:13px;padding:6px 9px}
+#inkStudio .notefoot {margin:14px 0;font-size:13px;color:#546e64;text-align:center}
+#inkStudio dialog {width:min(510px,94vw);max-height:88vh;overflow:auto;padding:22px}
+#inkStudio dialog li {margin:9px 0}
+#inkStudio .uploading {box-shadow:0 0 0 3px #7eb69d}
+#inkStudio .ruler {display:flex;align-items:center;gap:8px}
+#inkStudio .ruler input {flex:1;width:50%}
+#inkStudio .ruler output {min-width:46px;text-align:right}
+#inkStudio .bottomline {margin-top:16px}
+#inkStudio .bottomline button {font-size:13px}
+@media(max-width:945px){
+ #inkStudio .tools button {font-size:13px}
+ #inkStudio .desk {grid-template-columns:minmax(305px,1fr) minmax(350px,1.1fr);gap:12px}
+ #inkStudio .editor {padding:16px}
+ #inkStudio .lead {margin-top:18px}
+}
+@media(max-width:760px){
+ body #mode15 {width:calc(100% - 28px);display:grid;grid-template-columns:.83fr 1fr 1.13fr;gap:4px}
+ body #mode15 button {font-size:clamp(12px,3.5vw,15px);padding:10px 1px;white-space:nowrap}
+ #inkStudio .tools {grid-template-columns:repeat(3,1fr);gap:3px;padding:4px}
+ #inkStudio .tools button {flex-direction:row;gap:5px;font-size:clamp(12px,3.35vw,14px);padding:10px 1px}
+ #inkStudio .tools button svg {width:20px;height:20px}
+ #inkStudio .desk {grid-template-columns:100%}
+ #inkStudio .preview {position:static;grid-row:1}
+ #inkStudio .stage {padding:13px;min-height:145px}
+ #inkStudio canvas {max-height:36svh}
+ #inkStudio .editor {padding:16px}
+ #inkStudio .fontbar {width:100%;gap:5px}
+ #inkStudio .fontbar select {width:100%;flex:1}
+ #inkStudio .fontbar button {font-size:13px;padding:10px 7px}
+ #inkStudio .previewbar {padding:9px 12px}
+ #inkStudio .export {padding:10px}
+ #inkStudio .field {font-size:16px}
+ #inkStudio .lead h1 {font-size:23px}
+ #inkStudio .notefoot {text-align:left}
+ #result .row {flex-wrap:wrap}
+}
+@media(max-width:430px) {
+ #inkStudio .fontbar select {flex:1 0 100%}
+ #inkStudio .fontbar button {flex:1}
+ #inkStudio .previewbar h3 {font-size:14px}
+}
