@@ -101,6 +101,10 @@ dialog h2{font-size:24px;letter-spacing:-.05em;font-weight:850;line-height:38px}
 .levels{display:grid;grid-template-columns:repeat(5,1fr);gap:9px;margin:20px 0}
 .level{font-size:18px;aspect-ratio:1.08;border-radius:15px;position:relative;font-weight:750}
 .level.current{color:#ffedb4;border:2px solid #ffdb79;background:#53476a}
+.level.misty::before{content:'✧';font-size:14px;line-height:1;position:absolute;left:3px;top:1px;color:#ffe8a5;text-shadow:0 0 7px #e5b5ff}
+.level.misty:not(.current){background:linear-gradient(145deg,#7467ba8c,#48417a58);border-color:#c2abf88c}
+#mistBadge{color:#fff0ba;background:linear-gradient(135deg,#7461aeab,#3c4580a8);border:1px solid #d1c6ff75;border-radius:1em;padding:1px .65em;font-size:.85em;font-weight:750;line-height:1.45}
+@media(max-width:420px){.metrics:has(#mistBadge:not([hidden])){gap:10px;font-size:14px}}
 .level.solved::after{content:'✓';font-size:12px;position:absolute;right:4px;bottom:0;color:#7bffcd}
 dialog p{line-height:1.7;color:#c9d5fa;font-size:16px}
 dialog strong{color:#ffde87}
@@ -237,6 +241,23 @@ dialog h2{overflow-wrap:anywhere;word-break:break-all}
 .backLogin{color:#f7dc90;font-size:15px;margin-top:8px}
 .importGoogle{display:flex;align-items:center;gap:8px;margin-top:14px;font-size:15px;line-height:1.45}
 .importGoogle input{width:18px;height:18px;accent-color:#ffdf82}
+#policyLink{position:absolute;bottom:max(0px,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);padding:4px 14px;min-height:22px;font-size:12px;font-weight:650;color:#e2e8ff;text-shadow:0 1px 2px #151943;text-decoration:underline;text-underline-offset:3px;white-space:nowrap}
+#notice:not(:empty)+#policyLink{display:none}
+#privacy{width:min(560px,93vw);user-select:text;-webkit-user-select:text;overflow-wrap:anywhere}
+#privacy p,#privacy h3{font-size:15px;margin:10px 0;line-height:1.7}
+#privacy h3{font-size:18px;margin-top:22px}
+#privacy .simple{background:#171e438c;border-radius:14px;padding:12px 14px}
+#privacy a,#panel a,.textLink{color:#ffdf91;text-decoration:underline;text-underline-offset:3px}
+#policyDone,.fullWidth{width:100%;margin-top:15px}
+#panel .textLink{width:100%;min-height:40px;font-size:14px;margin-top:8px}
+#panel .removeLink{color:#ffbfbf}
+.privacyCheck{display:flex;gap:10px;align-items:flex-start;line-height:1.6;font-weight:650;font-size:15px;margin:16px 0 6px}
+.privacyCheck input{accent-color:#ffdb74;flex:none;width:19px;height:19px;margin:3px 0}
+#panel .fine{font-size:14px;line-height:1.55;color:#d4dfff}
+#panel .danger{background:#973453;box-shadow:0 3px 0 #6c1c32;color:white}
+#deletePassword{width:100%;background:#131f4c;border:1px solid #9aa6dd;border-radius:13px;padding:12px;color:white;font:inherit;font-size:16px;margin-top:7px}
+#deleteStatus{color:#ffe58d;font-size:14px;margin-top:12px}
+@media(max-height:540px) and (min-aspect-ratio:6/5){#policyLink{left:12px;transform:none;font-size:11px;padding:4px}#game .tools{margin-bottom:20px}}
 </style>
 </head>
 <body>
@@ -264,7 +285,7 @@ dialog h2{overflow-wrap:anywhere;word-break:break-all}
   </header>
   <section class="score" aria-label="진행 상황">
     <h1><svg viewBox="0 0 52 30" aria-hidden="true"><g id="shine" fill="#ffdb7c"><path d="M39 0Q40 13 51 15Q40 16 39 30Q37 17 27 15Q38 13 39 0Z"/><path d="M15 1Q16 8 22 9Q16 10 15 17Q14 10 8 9Q14 8 15 1Z"/><circle cx="4" cy="22" r="2.2"/></g></svg><span id="levelName">레벨 1</span><svg viewBox="0 0 52 30" aria-hidden="true"><use href="#shine"/></svg></h1>
-    <div class="metrics"><div>이동 <b id="moves">0</b></div><i></i><div>완성 <b><span id="finished">0</span><small>/</small><span id="total">2</span></b></div></div>
+    <div class="metrics"><span id="mistBadge" hidden>✧ 별안개</span><div>이동 <b id="moves">0</b></div><i></i><div>완성 <b><span id="finished">0</span><small>/</small><span id="total">2</span></b></div></div>
   </section>
   <section id="arena" aria-label="시험관"></section>
   <canvas id="glass" aria-hidden="true"></canvas>
@@ -276,13 +297,43 @@ dialog h2{overflow-wrap:anywhere;word-break:break-all}
     <button class="action" id="extra"><svg viewBox="0 0 40 40" stroke-linecap="round" stroke-linejoin="round" stroke-width="3" fill="none"><g transform="rotate(18 17 20)"><path d="M9 5v25a6 6 0 0 0 12 0V5" fill="#74cfef40" stroke="#b1f4ff"/><path d="M6.5 5h17" stroke="#b1f4ff"/><path d="M12 21q3 1 6 0v9a3 3 0 1 1-6 0Z" fill="#70eee7"/></g><path d="M31 17v11m-5.5-5.5h11" stroke="#85fce4"/></svg>병 추가<span id="remain" class="badge">2</span></button>
   </nav>
   <div id="notice"></div>
+  <button id="policyLink" type="button">개인정보 처리방침</button>
+  <dialog id="privacy" aria-labelledby="policyTitle">
+    <div class="dhead"><h2 id="policyTitle">개인정보 처리방침</h2><button id="privacyClose" class="round" aria-label="처리방침 닫기" type="button">✕</button></div>
+    <p>별빛 물약실 · 시행일 2027년 1월 1일</p>
+    <p class="simple"><strong>어린이도 읽어 주세요.</strong> 로그인하지 않아도 모든 단계를 즐길 수 있어요. 만 14세 미만은 이 기기에서만 플레이해 주세요. 이름, 학교, 전화번호, 비밀번호를 다른 사람에게 보내지 마세요.</p>
+    <h3>로그인하지 않을 때</h3>
+    <p>게임 진행과 설정은 이 브라우저에 저장합니다. 생년월일을 묻거나 나이 선택을 서버에 보내지 않습니다. 만 14세 미만은 법정대리인 동의를 확인하는 절차가 없어 회원 가입 및 계정 로그인을 제공하지 않습니다. 아동의 기존 계정이나 잘못 수집된 정보는 보호자와 함께 아래 연락처로 알려 주세요. 확인 후 이용 중지와 삭제를 처리합니다.</p>
+    <p>기기 기록은 브라우저의 사이트 데이터를 삭제할 때까지 남습니다. 사이트 데이터 전체 삭제 시 같은 주소의 다른 웹앱 기록도 사라질 수 있습니다. 비회원 기록은 회원 탈퇴와 별개입니다.</p>
+    <h3>계정을 이용할 때</h3>
+    <p><strong>목적과 근거</strong> 이용자가 동의한 범위에서 본인 확인, 계정 관리와 기기 간 이어하기에 사용합니다. 동의를 거절하거나 철회하면 계정 저장을 이용할 수 없지만 비회원 플레이는 가능합니다.</p>
+    <p><strong>아이디 방식</strong> 게임 아이디, 아이디로 만든 가상 이메일, 비밀번호를 인증에 사용합니다. 비밀번호 원문은 게임 저장소에 저장하지 않습니다. 실제 이름 대신 별명을 써 주세요.</p>
+    <p><strong>Google 로그인 및 연결</strong> 선택한 경우에만 Google 계정 식별자, 이메일과 기본 프로필(표시 이름·프로필 사진 등)을 Firebase 인증에서 처리합니다. Google 비밀번호는 게임이 받지 않습니다.</p>
+    <p><strong>공통</strong> 회원 식별자(UID), 게임 표시명, 현재 단계, 이동 내역, 추가한 병, 최고 기록, 설정, 동기화 버전·시각과 기록 암호화 키를 처리합니다. 직접 선택하면 비회원 기록도 가져옵니다. 로그인 유지 시 인증 정보는 브라우저에도 남습니다. 저장 대기 중인 암호화된 임시 기록은 동기화 또는 해당 기기의 탈퇴 처리 시 지웁니다. 다른 기기에서는 로그아웃하고 필요한 경우 사이트 데이터를 지워 주세요.</p>
+    <h3>처리 위탁 및 국외 이전</h3>
+    <p>계정 이용을 선택하고 국외 이전에 별도로 동의한 경우에만 로그인·연결·동기화할 때 아래 정보를 암호화된 통신으로 Google LLC에 전송합니다. 거부하려면 동의하지 않고 비회원으로 플레이하세요. <a href="https://firebase.google.com/support/privacy" target="_blank" rel="noopener noreferrer">Firebase 개인정보 안내</a> · <a href="https://support.google.com/policies/contact/general_privacy_form" target="_blank" rel="noopener noreferrer">Google 개인정보 문의</a></p>
+    <p><strong>미국 · Firebase Authentication</strong> 계정 생성·관리와 로그인에 위 인증 정보와 UID를 사용합니다. 탈퇴 시 삭제를 요청하며 Google의 운영·백업 시스템에서 제거되기까지 최대 180일이 걸릴 수 있습니다. 보안·오용 방지용 IP 기록은 수 주간 보관합니다.</p>
+    <p><strong>싱가포르 · Firebase Realtime Database</strong> UID, 아이디 또는 게임 표시명과 위 게임 기록·키를 동기화하기 위해 탈퇴 시까지 보관합니다. 접속 IP 및 브라우저 정보는 서비스 운영을 위해 수일간 처리될 수 있습니다.</p>
+    <h3>접속 및 방문 통계</h3>
+    <p>비회원도 웹페이지를 열면 GitHub, Inc.의 GitHub Pages가 보안을 위해 접속 IP를 기록합니다. 방문 수 집계를 위해 Google Apps Script에 앱 코드와 당일 첫 접속 여부 등 집계 구분만 전송합니다. 아이디·이메일·퍼즐 기록은 집계에 넣지 않습니다. 당일 방문 표시는 브라우저에 두고 다음 방문일에 갱신합니다.</p>
+    <p>웹페이지와 통계 요청은 해외 인프라를 거칠 수 있으며 접속 정보는 각 제공자의 정책에 따라 처리됩니다. <a href="https://docs.github.com/ko/site-policy/privacy-policies/github-general-privacy-statement" target="_blank" rel="noopener noreferrer">GitHub 개인정보 안내</a> · <a href="https://policies.google.com/privacy?hl=ko" target="_blank" rel="noopener noreferrer">Google 개인정보 안내</a></p>
+    <h3>보관, 안전 조치와 파기</h3>
+    <p>회원 기록은 탈퇴 또는 서비스 종료 시까지 이용합니다. 계정별 접근 규칙을 적용하고 게임 기록을 암호화합니다. 복호화 키도 같은 계정 저장소에 있으므로 운영자도 볼 수 없는 방식은 아닙니다. 광고·판매 목적으로 이용하거나 제3자에게 제공하지 않습니다.</p>
+    <p><strong>상단 아이디 → 내 기록 → 회원 탈퇴</strong>에서 본인 확인 후 게임 저장 데이터와 인증 계정을 삭제합니다. 연결한 Google 계정 자체는 유지됩니다. 삭제된 게임 기록은 복구할 수 없습니다. 처리 중 오류가 표시되면 다시 시도하거나 아래로 문의하세요. 보유 목적이 사라진 정보는 법령상 보관해야 하는 경우를 제외하고 지체 없이 전자적으로 삭제합니다.</p>
+    <h3>권리 행사와 문의</h3>
+    <p>본인 또는 법정대리인은 열람·정정·삭제·처리 정지·동의 철회를 요청할 수 있습니다. 별빛 물약실 운영자(개인정보 보호 담당)에게 <a href="mailto:donnie05124@gmail.com">donnie05124@gmail.com</a>으로 문의해 주세요. 비밀번호나 인증번호는 보내지 마세요. 요청 처리에 필요한 회신 주소와 문의 내용은 처리 후 지체 없이 삭제합니다.</p>
+    <p>권리 침해 상담은 개인정보침해 신고센터(118), 분쟁 조정은 개인정보분쟁조정위원회(1833-6972)를 이용할 수 있습니다. 방침을 바꾸면 이 화면에서 시행일과 변경 내용을 알립니다.</p>
+    <button id="policyDone" class="secondary" type="button">닫기</button>
+  </dialog>
   <dialog id="panel" aria-labelledby="panelTitle"></dialog>
 </main>
 <script>
 'use strict';
-// Each tube is a string, bottom first. Transfer the largest same-colour run that fits.
+// Tubes read bottom first. Lowercase layers are sealed in starlight mist.
+// Only contiguous, exposed (uppercase) colours can flow together.
 const capacity = 4;
 const topOf = s => s.slice(-1);
+const isHidden = c => c>='a' && c<='z';
 function runLength(s) {
   let n=0;
   while(n<s.length && s[s.length-1-n]===topOf(s)) n++;
@@ -300,7 +351,8 @@ function moved(board, from, to) {
   if(!n) return null;
   const out=board.slice();
   out[to]+=out[from].slice(-n);
-  out[from]=out[from].slice(0,-n);
+  const left=board[from].slice(0,-n);
+  out[from]=isHidden(topOf(left)) ? left.slice(0,-1)+topOf(left).toUpperCase() : left;
   return out;
 }
 // Ignore tube numbering when detecting equivalent positions. The actual path keeps it.
@@ -357,7 +409,7 @@ const levels=[
   "PBCG BROC GBRC RGOC RGOP BPPO",
   "OBPP CGOO BCBG RCGO RRGP BPCR",
   "RORC OGPB SOBP CCRS BOBR SGGC PPGS",
-  "POGR OCBP OSGP PSRG CSSC GRBO BCRB",
+  "OBSG GRCP GRSP RCOS RPOB BCSO CBPG",
   "OROG RSBP BPPP GGOS CCGB COBS RSRC",
   "CPRP CBGO RSSS PBGG CSRB BOOO PGCR",
   "SCCS GOPR OPGC ORPP OGBS RCBS BBRG",
@@ -375,7 +427,7 @@ const levels=[
   "RCYR OSYV PBRP CBOV GOCS VSPB VPGY BYRG OCSG"
 ].map(s=>s.split(" ").concat("",""));
 
-// A level number is also its seed. Keep the original 30 boards and save format.
+// Levels 1–30 are fixed. A generated level number is also its seed.
 // Ordinary level IDs remain numbers. Larger ones use decimal strings, even in JSON.
 function levelId(value){
   const digits=String(value);
@@ -472,6 +524,34 @@ function puzzleFor(n){
     if(route)return {start,route};
   }
   return reserveBoard(rules,random);
+}
+
+const mistLevel = n => n>levels.length && BigInt(n)%5n===1n;
+function withMist(puzzle){
+  const start=puzzle.start.map(s=>s.slice(0,-1).toLowerCase()+topOf(s));
+  // Split a proven move at each covered boundary, even for matching colours.
+  // This preserves the generated puzzle and its solution without guessing new seeds.
+  const route=[];
+  let b=start;
+  for(const move of puzzle.route){
+    const [i,j]=move;
+    const amount=Math.min(capacity-b[j].length,runLength(b[i].toUpperCase()));
+    const remaining=b[i].length-amount;
+    while(b[i].length>remaining){
+      b=moved(b,i,j);
+      route.push(move);
+    }
+  }
+  // A solved open board may still have a matching, unseen bottom layer.
+  for(let i=0;i<b.length;i++){
+    if(!isHidden(b[i][0]))continue;
+    const j=b.indexOf('');
+    while(b[i]){
+      b=moved(b,i,j);
+      route.push([i,j]);
+    }
+  }
+  return {start,route};
 }
 
 const $=id=>document.getElementById(id);
@@ -591,23 +671,24 @@ function drawSky() {
   }
 }
 
+// Display name, body, edge, meniscus and symbol. Save IDs never depend on the tint.
 const colors={
-  P:['분홍','#ff679e','#ea398b','#ff9dc7','♥'],
-  O:['주황','#ff9930','#e56b0a','#ffc56a','✦'],
-  G:['초록','#72e563','#2bc95c','#a9f78a','▲'],
-  R:['빨강','#ff4349','#dc1839','#ff8472','●'],
-  B:['파랑','#435cff','#2536d9','#758bff','◆'],
-  C:['하늘','#32c8ff','#108cde','#84eaff','■'],
-  S:['은색','#dadff0','#a3aec9','#fcfcff','✚'],
-  V:['보라','#b16af7','#9143ce','#d197ff','☾'],
-  Y:['노랑','#ffe654','#edb719','#fff99a','★'],
-  T:['청록','#1dd9ba','#0a9f98','#78fae2','⬟'],
-  K:['갈색','#a25d35','#713417','#cf9764','✿'],
-  N:['남회색','#424c6a','#1d2746','#7887a8','◯'],
-  L:['연두','#c6ed35','#8ebe1b','#edff8d','⬢'],
-  D:['진초록','#137f51','#075537','#46b278','▼'],
-  A:['살구','#ffc4a6','#ec927b','#ffe0c5','♣'],
-  F:['자주','#cc32bf','#911897','#ef88ed','✖']
+  P:['라벤더','#bc8aff','#9055e6','#e9caff','♥'],
+  O:['귤색','#ff8d25','#e4540c','#ffbd72','✦'],
+  G:['라임','#70df32','#37b91b','#b9fc78','▲'],
+  R:['장미색','#ff416b','#d80b47','#ff95a6','●'],
+  B:['파랑','#3165ee','#193eca','#83b4ff','◆'],
+  C:['민트','#2eeec8','#06b59b','#a2ffe0','■'],
+  S:['레몬색','#ffe750','#eab320','#fff8a5','✚'],
+  V:['하늘색','#34c8ff','#0b93d7','#9eeaff','☾'],
+  Y:['분홍','#ff99d4','#ee5db3','#ffcfeb','★'],
+  T:['청록','#047fa3','#00506c','#59c9cf','⬟'],
+  K:['밤색','#9d5037','#6c2921','#dd9266','✿'],
+  N:['남색','#36356a','#1f2048','#6f7eae','◯'],
+  L:['진주색','#f1f3ff','#bfcbe9','#ffffff','⬢'],
+  D:['진초록','#14703a','#07503b','#4db67d','▼'],
+  A:['살구색','#ffc7a0','#ed9472','#ffe6cf','♣'],
+  F:['자주색','#ac269e','#741385','#ea77df','✖']
 };
 const inner=new Path2D('M-26 10H26V186A26 26 0 0 1 -26 186Z');
 const outer=new Path2D('M-31 11H31V186A31 31 0 0 1 -31 186Z');
@@ -640,11 +721,27 @@ function spillAngle(amount) {
   }
   return (low+high)*.5;
 }
+const mistTint=['별안개','#35477f','#202855','#9892ef'];
+function drawMist(g,h,rand){
+  // A tiny star cluster against a band of nebula, anchored to each hidden layer.
+  g.save();g.translate(0,h+21);
+  const flip=rand()>.5?1:-1;
+  g.scale(flip,1);
+  halo(g,1,0,25,'#908afa88');
+  shape(g,'M-26 7 Q-18 -3 -6 1 T26 -8 V-2 Q13 10 1 6 T-26 15Z',
+    grad(g,-26,6,26,-6,['#839be200','#c2b1ff52','#798dff00']));
+  star(g,-2,0,9,'#fcf5d8');
+  star(g,11,-8,4,'#eae6ff');
+  star(g,-13,7,3.2,'#c7eaff');
+  for(let d=0;d<4;d++)oval(g,rand()*38-19,rand()*27-13,1,1,'#cadcffab');
+  g.restore();
+}
 function liquid(g,s,amount,a,idx){
   if(amount<.005||!s)return;
   g.save();g.clip(inner);
   for(let k=Math.ceil(amount)-1;k>=0;k--){
-    const n=Math.min(amount,k+1),h=liquidLine(a,n), c=colors[s[k]];
+    const n=Math.min(amount,k+1),h=liquidLine(a,n);
+    const hidden=isHidden(s[k]),c=hidden?mistTint:colors[s[k]];
     const finalLayer=n===amount;
     g.save();g.rotate(-a);
     g.beginPath();g.rect(-240,h,480,280);g.clip();g.rotate(a);
@@ -653,19 +750,20 @@ function liquid(g,s,amount,a,idx){
     g.rotate(-a);
     g.fillStyle=grad(g,0,h,0,h+12,[c[3]+'85',c[1]+'00']);g.fillRect(-235,h,470,13);
     g.restore();
-    if(!a && (finalLayer || s[k+1]!==s[k])){
+    if(!a && (hidden || finalLayer || s[k+1]!==s[k])){
       oval(g,0,h,26.2,4.5,grad(g,0,h-4,0,h+5,[c[3],c[3],c[1]]));
       g.beginPath();g.ellipse(0,h,26,4.4,0,.17,2.55);g.strokeStyle='#ffffff65';g.lineWidth=1;g.stroke();
     }
     if(!a && n-k>.6) {
       const rand=randomSeries(8149+idx*6+k*22);
+      if(hidden){drawMist(g,h,rand);continue}
       for(let i=0;i<4;i++){
         const x=-19+38*rand(),y=h+9+(n-k)*22*rand(),r=.68+rand()*1.36;
         oval(g,x,y,r,r,'#ffffff35');oval(g,x-.2*r,y-.4*r,r*.42,r*.34,'#ffffff5a');
       }
       if(level>levels.length ? prefs.endlessMarks : prefs.marks){
         g.font=level>levels.length?'bold 26px sans-serif':'bold 20px sans-serif';g.textAlign='center';g.textBaseline='middle';
-        g.fillStyle='BVKNDF'.includes(s[k])?'#fff':'#1c1b47bf';g.fillText(c[4],0,h+21);
+        g.fillStyle='BTKNDF'.includes(s[k])?'#fff':'#111330';g.fillText(c[4],0,h+21);
       }
     }
   }
@@ -750,8 +848,23 @@ const levelURL=new URL(location.href);
 const requestedLevel=levelId(levelURL.searchParams.get('level'));
 const linkedLevel=requestedLevel!==null;
 if(linkedLevel)level=requestedLevel;
-function save(){
+// A move list is meaningful only for the board it was played on.
+// Keep an earlier attempt separate from the new level 15 and retain its best score.
+const level15Version=2, mistVersion='mist1';
+let mistActive=false;
+function currentReplay(){
   const replay=[extra,historyList.map(s=>s.move)];
+  if(mistActive)replay.push(mistVersion);
+  if(level===15){
+    const prior=saves[15];
+    const archived=prior?.length===2 ? prior : prior?.[3];
+    replay.push(level15Version);
+    if(archived?.[0] || archived?.[1]?.length)replay.push(archived);
+  }
+  return replay;
+}
+function save(){
+  const replay=currentReplay();
   if(user){
     saves[level]=replay;
     if(!loadingAccount)queueSave();
@@ -773,13 +886,19 @@ function restore(n,reset=false){
     levelURL.searchParams.set('level',String(level));
     try{history.replaceState(history.state,'',levelURL.href)}catch{}
   }
-  const puzzle=puzzleFor(n);
-  board=puzzle.start;
   let replay=saves[n];
+  const changed=n===15 && replay && replay[2]!==level15Version;
+  const explainChange=changed && !reset && (replay[0] || replay[1]?.length);
+  if(changed)replay=null;
   if(!reset && !user && n>levels.length){
     try{replay=JSON.parse(localStorage.getItem(storeKey+'.'+n))}catch{}
   }
-  if(puzzle.route)routes.set(board,puzzle.route);
+  // An unfinished pre-mist replay keeps its original move rules until restart.
+  const legacy=mistLevel(n) && !reset && replay?.[2]!==mistVersion && !!replay?.[1]?.length;
+  mistActive=mistLevel(n) && !legacy;
+  const puzzle=puzzleFor(n), play=mistActive?withMist(puzzle):puzzle;
+  board=play.start;
+  if(play.route)routes.set(board,play.route);
   if(!reset && Array.isArray(replay)){
     const [more,moves]=replay;
     if([0,1,2].includes(more) && Array.isArray(moves)){
@@ -792,7 +911,9 @@ function restore(n,reset=false){
       }
     }
   }
-  render();save();
+  const notice=explainChange?'새로 바뀐 15단계를 처음부터 시작해요.':
+    legacy && !won(board)?'기존 판을 이어가요. 다시 시작하면 별안개가 나타나요.':'';
+  render(notice);save();
 }
 function bubble(kind='select') {
   if(!prefs.sound)return;
@@ -864,6 +985,7 @@ function paint(now=performance.now()) {
 }
 function firstTip(){
   if(activePours.length && won(board))return '마지막 물약을 붓고 있어요.';
+  if(mistActive && !historyList.length)return '윗칸을 옮기면 그 아래 색이 보여요.';
   return won(board)?'모든 색을 모았어요! 결과를 보려면 병을 눌러요.':'옮길 물약이 든 병을 선택하세요.';
 }
 function tell(text,warning=false) {
@@ -873,6 +995,7 @@ function tell(text,warning=false) {
 }
 function render(text){
   $('levelName').textContent='레벨 '+level;
+  $('mistBadge').hidden=!mistActive;
   $('levelName').className=String(level).length>=7?'longNumber':'';
   $('moves').textContent=historyList.length;$('total').textContent=board.length-2-extra;
   $('finished').textContent=board.filter((s,i)=>!locked(i)&&complete(s)).length;
@@ -887,7 +1010,10 @@ function render(text){
     });
   }
   board.forEach((s,i)=>{
-    const el=area.children[i], detail=!s?'비어 있음':(complete(s)?'완성, ':'위에서부터 ')+s.split('').reverse().map(c=>colors[c][0]).join(', ');
+    const covered=mistActive?s.search(/[A-Z]/):0;
+    const visible=s.slice(Math.max(0,covered)).split('').reverse().map(c=>colors[c][0]);
+    if(covered>0)visible.push('별안개 '+covered+'칸');
+    const el=area.children[i], detail=!s?'비어 있음':(complete(s)?'완성, ':'위에서부터 ')+visible.join(', ');
     el.setAttribute('aria-label',(i+1)+'번 병, '+detail);
     el.disabled=locked(i);
     el.setAttribute('aria-pressed',i===selected);
@@ -917,7 +1043,8 @@ function selectionTip(different=false){
 function undo(){
   if(activePours.length || !historyList.length)return;
   const prev=historyList.pop().board;
-  board=prev.concat(Array(board.length-prev.length).fill(''));
+  board=prev.length===board.length?prev:prev.concat(Array(board.length-prev.length).fill(''));
+  if(board!==prev && routes.has(prev))routes.set(board,routes.get(prev));
   selected=hintTarget=-1;render();save();bubble();
 }
 function suggest(){
@@ -1002,7 +1129,8 @@ function drawPour(p,now){
     ctx.strokeStyle=c[3];ctx.lineWidth=.32*w;ctx.stroke();
     oval(ctx,lipX,end,w*1.3,2*k,c[3]);
   }
-  drawTube({x,y,scale:k},source,from,{amount,a,flying:true,done:false});
+  // The new colour appears as the last drop lands, never while still pouring.
+  drawTube({x,y,scale:k},q===1?board[from]:source,from,{amount,a,flying:true,done:false});
 }
 
 function show(title,content,cls=''){
@@ -1011,6 +1139,7 @@ function show(title,content,cls=''){
     '<button class="round" id="closeDialog" aria-label="닫기"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="2"><path d="M4 4l12 12M4 16 16 4"/></svg></button></div>'+content;
   $('closeDialog').onclick=()=>panel.close();
   if(!panel.open)panel.showModal();
+  panel.scrollTop=0;
 }
 panel.addEventListener('click',e=>{
   if(e.target!==panel||accountBusy)return;
@@ -1025,7 +1154,7 @@ function openLevel(n){
 function levelMenu(){
   if(activePours.length)return;
   let start=pageStart(level);
-  show('레벨 선택','<p class="countNote">지금까지 <strong>'+Object.keys(records).length+'개</strong> 완성 · 31단계부터 무한 도전</p>'+
+  show('레벨 선택','<p class="countNote">지금까지 <strong>'+Object.keys(records).length+'개</strong> 완성 · <strong>✧</strong> 별안개 단계</p>'+
     '<div class="pageNav"><button class="secondary" id="prevPage">이전 30개</button><strong id="range" aria-live="polite"></strong><button class="secondary" id="nextPage">다음 30개</button></div>'+
     '<div id="levelList" class="levels"></div>'+
     '<form id="jump"><input id="goNumber" type="text" inputmode="numeric" autocomplete="off" placeholder="레벨 번호 입력" aria-label="이동할 레벨 번호" required><button class="primary" type="submit">바로 가기</button></form>');
@@ -1038,9 +1167,10 @@ function levelMenu(){
     list.replaceChildren();
     for(let i=0;i<30;i++){
       const n=offsetLevel(start,i),btn=document.createElement('button');
-      btn.className='level'+(n===level?' current':'')+(records[n]?' solved':'');
+      const mist=mistLevel(n);
+      btn.className='level'+(n===level?' current':'')+(records[n]?' solved':'')+(mist?' misty':'');
       btn.textContent=n;
-      btn.setAttribute('aria-label','레벨 '+n+(records[n]?', 완료, 최고 기록 '+records[n]+'회':'')+(level===n?', 현재 레벨':''));
+      btn.setAttribute('aria-label','레벨 '+n+(mist?', 별안개':'')+(records[n]?', 완료, 최고 기록 '+records[n]+'회':'')+(level===n?', 현재 레벨':''));
       if(n===level)btn.setAttribute('aria-current','true');
       btn.onclick=()=>openLevel(n);
       list.appendChild(btn);
@@ -1067,8 +1197,9 @@ function victory(){
 }
 function help(){
   if(activePours.length)return;
-  show('게임 방법','<p>한 병에 <strong>같은 색 물약 4칸</strong>을 모으세요. 모든 물약을 색깔별로 나누면 성공이에요.</p><p class="line">먼저 옮길 병을 누르고, <strong>빈 병</strong>이나 <strong>맨 위가 같은 색인 병</strong>을 누르세요. 이어진 같은 색은 빈칸만큼 함께 이동해요. 물약을 붓는 중에도 <strong>다른 두 병</strong>을 눌러 동시에 옮길 수 있어요.</p>'+
-  '<p class="line">막히면 힌트를 보거나 빈 병을 두 번까지 추가하세요. <strong>31단계부터</strong> 새 퍼즐이 끝없이 이어져요. 이 구간은 색을 구별하기 쉽도록 기호를 기본으로 표시해요.</p>'+
+  show('게임 방법','<p>한 병에 <strong>같은 색 물약 4칸</strong>을 모으세요. 모든 물약을 색깔별로 나누면 성공이에요.</p><p class="line">먼저 옮길 병을 누르고, <strong>빈 병</strong>이나 <strong>맨 위가 같은 색인 병</strong>을 누르세요. 보이는 같은 색이 이어지면 빈칸만큼 함께 이동해요. 물약을 붓는 중에도 <strong>다른 두 병</strong>을 눌러 동시에 옮길 수 있어요.</p>'+
+  '<p class="line">막히면 힌트를 보거나 빈 병을 두 번까지 추가하세요. <strong>31단계부터</strong> 새 퍼즐이 끝없이 이어져요. 이 구간은 색마다 기호를 표시해요.</p>'+
+  '<p class="line"><strong>✧ 별안개</strong>는 31단계부터 다섯 단계마다 나타나요. 처음엔 맨 위 한 칸만 보여요. 보이는 물약을 모두 옮기면 바로 아래 한 칸이 드러나요. 숨은 색이 같아도 따로 옮겨야 해요.</p>'+
   '<div class="line"><button class="opt" role="switch" id="marks">색깔마다 기호 표시<span></span></button><button class="opt" role="switch" id="motion">물 붓기 애니메이션<span></span></button></div><p>로그인하면 다른 기기에서도 마지막 수부터 이어서 할 수 있어요. 비회원 기록은 이 브라우저에만 남아요. 방문 통계에는 게임 코드와 당일 첫 방문 구분만 보내요.</p>');
   for(const id of ['marks','motion']){
     const key=id==='marks'&&level>levels.length?'endlessMarks':id;
@@ -1096,7 +1227,7 @@ $('extra').onclick=()=>{
 $('sound').onclick=()=>{prefs.sound=!prefs.sound;soundToggle();save();bubble()};
 $('hint').onclick=suggest;
 document.addEventListener('keydown',e=>{
-  if(panel.open||e.altKey||e.metaKey||e.ctrlKey||e.repeat)return;
+  if(policy.open||panel.open||e.altKey||e.metaKey||e.ctrlKey||e.repeat)return;
   if(e.key==='Escape'){selected=hintTarget=-1;render()}
   else if(e.key.toLowerCase()==='z')undo();
   else if(e.key.toLowerCase()==='h')suggest();
@@ -1105,6 +1236,49 @@ document.addEventListener('keydown',e=>{
 // Sign-in and saves share one Firebase UID, even after a second provider is linked.
 const firebaseConfig={"apiKey":"AIzaSyABuJvHiVt6Z6cMIbNrxNJllU0UgGjsiAo","authDomain":"starlight-water-sort.firebaseapp.com","projectId":"starlight-water-sort","databaseURL":"https://starlight-water-sort-default-rtdb.asia-southeast1.firebasedatabase.app","appId":"1:34331964936:web:206cfd6f3b963c0c1043bd","messagingSenderId":"34331964936"};
 const remembered=storeKey+'.firebase.remember';
+// The previous login marker alone cannot trigger a connection before consent.
+const consentVersion='privacy-2027-01';
+const policy=$('privacy');
+function privacyMenu(){
+  if(!policy.open)policy.showModal();
+  policy.scrollTop=0;
+}
+$('policyLink').onclick=privacyMenu;
+$('privacyClose').onclick=$('policyDone').onclick=()=>policy.close();
+function ageMenu(){
+  show('계정 이용 안내',
+    '<p class="loginNote">나이에 맞는 저장 방법을 안내해 드려요. 생년월일은 입력하지 않아요.</p>'+
+    '<div class="twins"><button class="secondary" id="younger">만 14세 미만</button><button class="secondary" id="older">만 14세 이상</button></div>'+
+    '<button class="textLink" id="viewAgePolicy">개인정보 처리방침</button>');
+  $('viewAgePolicy').onclick=privacyMenu;
+  $('younger').onclick=()=>{
+    try{localStorage.removeItem(remembered)}catch{}
+    show('이 기기에서 즐겨요','<p>로그인하지 않아도 모든 단계를 할 수 있어요. 게임 기록은 여기 있는 브라우저에만 남아요. 이름이나 학교는 쓰지 않아도 돼요.</p>'+
+      '<p class="line">이미 만든 계정을 지우고 싶다면 보호자와 함께 아래 안내를 읽어 주세요.</p>'+
+      '<button id="childPolicy" class="textLink">보호자와 개인정보 처리방침 보기</button><button class="primary fullWidth" id="stayGuest">게임으로 돌아가기</button>');
+    $('childPolicy').onclick=privacyMenu;
+    $('stayGuest').onclick=()=>panel.close();
+  };
+  $('older').onclick=consentMenu;
+}
+function consentMenu(){
+  show('로그인과 저장',
+    '<p class="fine">계정으로 이어 하려면 두 가지 동의가 필요해요. 동의하지 않아도 이 기기에서 모든 단계를 플레이할 수 있어요.</p>'+
+    '<form id="consentForm">'+
+    '<label class="privacyCheck"><input type="checkbox" required id="collectOk">개인정보 수집·이용 동의</label>'+
+    '<p class="fine">본인 확인과 이어하기를 위해 아이디·인증 정보, 회원 번호, 진행 기록과 설정을 <strong>탈퇴 또는 서비스 종료 시까지</strong> 처리해요. Google 로그인이나 연결을 선택하면 이메일과 기본 프로필도 처리해요.</p>'+
+    '<label class="privacyCheck"><input type="checkbox" required id="transferOk">개인정보 국외 이전 동의</label>'+
+    '<p class="fine">가입·로그인·연결·저장할 때 Google LLC에 암호화 통신으로 전송해요. 미국에서 인증 정보를 처리하고 싱가포르에 회원 번호·표시명과 게임 기록을 저장해요. 탈퇴 시 삭제하며 인증 시스템의 백업 등은 최대 180일이 걸릴 수 있어요. 접속 정보의 보관 기간과 문의처는 처리방침에서 확인하세요.</p>'+
+    '<button class="textLink" id="fullPolicy" type="button">개인정보 처리방침과 문의처</button>'+
+    '<div class="twins"><button class="secondary" id="noCloud" type="button">비회원 유지</button><button class="primary" type="submit">계속하기</button></div></form>');
+  $('fullPolicy').onclick=privacyMenu;
+  $('noCloud').onclick=()=>panel.close();
+  $('consentForm').onsubmit=e=>{
+    e.preventDefault();
+    if($('collectOk').checked && $('transferOk').checked)loginMenu();
+  };
+}
+
 const utf8=str=>new TextEncoder().encode(str);
 const asHex=arr=>Array.from(new Uint8Array(arr),b=>b.toString(16).padStart(2,'0')).join('');
 const randomBytes=n=>crypto.getRandomValues(new Uint8Array(n));
@@ -1158,7 +1332,8 @@ async function cloud(op,u,{rev,data}={}){
   catch(err){
     if(!String(err.code||err.message).toLowerCase().includes('permission'))throw err;
     const current=await readSlot(u.id);
-    if(current?.data===data)return current;
+    if(!current)throw Error('missing profile');
+    if(current.data===data)return current;
     if(current&&current.rev!==rev)throw Object.assign(Error('conflict'),{code:409});
     throw err;
   }
@@ -1187,7 +1362,7 @@ async function unseal(u,data){
   return value;
 }
 function snapshot(includeGuest=false){
-  const all={...saves,[level]:[extra,historyList.map(s=>s.move)]};
+  const all={...saves,[level]:currentReplay()};
   if(includeGuest){
     // Only the game's numbered keys can be imported from this shared origin.
     const prefix=storeKey+'.';
@@ -1200,7 +1375,7 @@ function snapshot(includeGuest=false){
       }
     }
   }
-  return JSON.stringify({v:1,level,prefs,records,saves:all});
+  return JSON.stringify({v:1,level,prefs,records,saves:all,consent:consentVersion});
 }
 function showSync(state,note=''){
   const u=user;
@@ -1226,6 +1401,7 @@ function clearDraft(u,data){
   try{if(draft(u)?.data===data)localStorage.removeItem(draftKey(u))}catch{}
 }
 function queueSave(){
+  if(user.deleting)return;
   const u=user,seq=++u.seq;
   if(!u.conflict)showSync('busy');
   clearTimeout(u.timer);
@@ -1238,14 +1414,14 @@ function queueSave(){
   }).catch(()=>{if(user===u&&seq===u.seq)showSync('error','이 기기에서 기록을 암호화하지 못했어요.')});
 }
 async function flush(u){
-  if(!u||u!==user||u.conflict)return;
+  if(!u||u!==user||u.deleting||u.conflict)return;
   await u.preparing;
-  if(u!==user||u.conflict)return;
+  if(u!==user||u.deleting||u.conflict)return;
   if(u.upload)return u.upload;
   if(!u.latest)return;
   clearTimeout(u.timer);
   u.upload=(async()=>{
-    while(u===user && u.latest && !u.conflict){
+    while(u===user && u.latest && !u.deleting && !u.conflict){
       const data=u.sending=u.latest;
       showSync('busy');
       try{
@@ -1258,6 +1434,8 @@ async function flush(u){
         if(!u.latest)showSync('saved');
       }catch(e){
         if(u!==user)return;
+        if(e.message==='missing profile'&&!u.deleting){await releaseAccount(u,u.id);tell('서버에 기록이 없어 비회원으로 전환했어요.');return}
+        if(u.deleting)return;
         if(e.code===409){u.conflict=true;showSync('conflict');return}
         showSync('error',e.code===413?'기록이 너무 커서 저장하지 못했어요.':'');
         if(e.code!==413)u.timer=setTimeout(()=>flush(u),10000);
@@ -1291,16 +1469,19 @@ async function enter(keys,row,remember,creating=false){
   displayGame(data,true);
   if(u.conflict){showSync('conflict');accountMenu()}
   else if(u.latest)await flush(u);
+  else if(data.consent!==consentVersion)queueSave();
   else showSync('saved');
 }
 async function openProfile(person,name,carry,remember,isNew=false){
   const uid=person.uid;
   let row=await readSlot(uid),creating=false;
   if(!row){
-    if(!isNew&&!name&&!hasGoogle(person))throw Error('missing profile');
+    if(!isNew){
+      missingSave(person);return;
+    }
     const hex=asHex(randomBytes(32)),nick=name||'구글계정';
     const keys=await slotKey(uid,nick,hex);
-    const data=await seal(keys,carry?snapshot(true):JSON.stringify({v:1,level:1,records:{},saves:{},prefs:defaultPrefs}));
+    const data=await seal(keys,carry?snapshot(true):JSON.stringify({v:1,level:1,records:{},saves:{},prefs:defaultPrefs,consent:consentVersion}));
     if(data.length>840000)throw Object.assign(Error(),{code:413});
     const initial={name:nick,key:hex,rev:1,data,updated:fb.D.serverTimestamp()};
     try{await inTime(fb.D.set(gameRef(uid),initial));creating=true}
@@ -1315,7 +1496,7 @@ async function openProfile(person,name,carry,remember,isNew=false){
   let saved=false;
   try{
     await fb.A.setPersistence(fb.auth,remember?fb.A.indexedDBLocalPersistence:fb.A.inMemoryPersistence);
-    if(remember){localStorage.setItem(remembered,'1');saved=true}
+    if(remember){localStorage.setItem(remembered,consentVersion+':'+uid);saved=true}
     else localStorage.removeItem(remembered);
   }catch{await fb.A.setPersistence(fb.auth,fb.A.inMemoryPersistence)}
   if(fb.auth.currentUser?.uid!==uid)throw Error('user changed');
@@ -1334,7 +1515,7 @@ function googleOptions(){
   const remember=$('keep').checked;
   show('구글로 계속하기','<p class="loginNote">이미 게임 아이디가 있다면 <strong>아이디로 먼저 로그인</strong>하고 내 기록에서 구글 계정을 연결하세요.</p>'+
     '<p class="loginNote line">구글로 처음 시작하면 새 계정이 생겨요. 연결한 계정은 기존 기록을 불러와요.</p>'+
-    '<label class="importGoogle"><input type="checkbox" id="googleCarry" checked>처음 시작할 때만 이 기기 기록 가져오기</label>'+
+    '<label class="importGoogle"><input type="checkbox" id="googleCarry">처음 시작할 때만 이 기기 기록 가져오기</label>'+
     '<button class="googleButton" id="googleBegin">Google 계정 선택</button>'+
     '<button id="googleBack" class="backLogin">게임 아이디로 로그인</button><p id="authError" role="alert"></p>');
   $('googleBack').onclick=()=>{loginMenu();$('keep').checked=remember};
@@ -1347,7 +1528,7 @@ async function googleLogin(remember,carry){
   busy(true);msg.textContent='구글 계정을 선택해 주세요.';
   try{
     const result=await fb.A.signInWithPopup(fb.auth,googleProvider());
-    await openProfile(result.user,'',carry,remember,true);
+    await openProfile(result.user,'',carry,remember,fb.A.getAdditionalUserInfo(result)?.isNewUser===true);
   }catch(e){msg.textContent=friendly(e)}
   finally{busy(false)}
 }
@@ -1387,16 +1568,126 @@ function busy(on){
 }
 panel.addEventListener('cancel',e=>{if(accountBusy)e.preventDefault()});
 panel.addEventListener('close',()=>{
-  if(!panel.open&&$('playerPW'))$('playerPW').value='';
+  if(!panel.open)for(const id of ['playerPW','deletePassword'])if($(id))$(id).value='';
 });
+// Removing an Auth user and its RTDB data is not a single transaction.
+// Do not delete the credential until the database acknowledges the removal.
+const deletionKey=uid=>storeKey+'.removing.'+uid;
+function markDeleting(uid,on){
+  try{if(on)localStorage.setItem(deletionKey(uid),'1');else localStorage.removeItem(deletionKey(uid))}catch{}
+}
+function stopLocalWrites(u){
+  if(!u)return;
+  u.deleting=true;u.seq++;clearTimeout(u.timer);
+}
+async function releaseAccount(u,uid,signOut=true){
+  if(u && user!==u)return;
+  stopLocalWrites(u);
+  try{
+    localStorage.removeItem(draftKey({id:uid}));
+    const marker=localStorage.getItem(remembered);
+    if(marker===consentVersion+':'+uid||marker==='1')localStorage.removeItem(remembered);
+  }catch{}
+  if(signOut&&fb.auth.currentUser?.uid===uid)try{await fb.A.signOut(fb.auth)}catch{}
+  if(user===u){
+    user=null;panel.close();showSync('');
+    displayGame(guestData(),false);
+  }
+}
+function removalNotice(title,message){
+  show(title,'<p id="removalNote" role="status"></p><button type="button" class="primary fullWidth" id="returnGuest">비회원으로 돌아가기</button>');
+  $('removalNote').textContent=message;
+  $('returnGuest').onclick=()=>panel.close();
+}
+// A missing record is never silently recreated by an old tab or a remembered login.
+function missingSave(person){
+  if(!person || person.uid!==fb.auth.currentUser?.uid)return;
+  try{localStorage.removeItem(remembered);localStorage.removeItem(draftKey({id:person.uid}))}catch{}
+  show('게임 기록이 없어요','<p>가입이나 탈퇴가 중단됐을 수 있어요. 기록을 자동으로 만들지 않았어요. 탈퇴를 마치거나, 다시 로그인해도 같은 화면이 보이면 운영자에게 문의하세요.</p>'+
+    '<button class="secondary fullWidth" id="finishRemoval">회원 탈퇴 계속하기</button><button id="missingHelp" class="textLink">개인정보 처리방침과 문의처</button>');
+  $('finishRemoval').onclick=()=>deleteMenu(null,person);
+  $('missingHelp').onclick=privacyMenu;
+}
+function deleteMenu(u=user,person=fb.auth.currentUser){
+  if(!person||accountBusy||user!==u||(u&&u.id!==person.uid))return;
+  const pw=person.providerData.find(p=>p.providerId==='password');
+  const google=hasGoogle(person);
+  show('회원 탈퇴',
+    '<p>별빛 물약실의 <strong id="removeName"></strong> 계정과 모든 단계의 저장 기록, 연결 정보를 지웁니다. <strong>복구할 수 없어요.</strong></p>'+
+    '<p class="fine line">Google 계정 자체와 별도로 플레이한 비회원 기록은 유지돼요. 다른 기기에 남은 임시 데이터는 해당 기기에서 직접 지워 주세요.</p>'+
+    '<label class="privacyCheck"><input type="checkbox" id="deleteAgree">계정과 게임 기록을 영구 삭제할게요.</label>'+
+    (pw?'<form id="removeForm"><label for="deletePassword" class="fine">게임 비밀번호로 본인 확인</label><input type="password" id="deletePassword" required autocomplete="current-password" maxlength="128"><button type="submit" id="deleteByPW" class="primary danger fullWidth">비밀번호 확인 후 탈퇴</button></form>':'')+
+    (google?'<button type="button" id="deleteByGoogle" class="primary danger fullWidth">Google 본인 확인 후 탈퇴</button>':'')+
+    '<p id="deleteStatus" role="alert"></p><button type="button" id="cancelDelete" class="secondary fullWidth">취소</button>');
+  $('removeName').textContent=u?.name||'현재 로그인한';
+  $('cancelDelete').onclick=()=>u?accountMenu():missingSave(person);
+  const start=useGoogle=>{
+    if(!$('deleteAgree').checked){$('deleteStatus').textContent='먼저 삭제 안내를 읽고 체크해 주세요.';return}
+    const password=useGoogle?'':$('deletePassword').value;
+    if(pw)$('deletePassword').value='';
+    if(!useGoogle&&!password)return;
+    return removeAccount(u,person,useGoogle,password);
+  };
+  if(pw)$('removeForm').onsubmit=e=>{e.preventDefault();return start(false)};
+  if(google)$('deleteByGoogle').onclick=()=>start(true);
+}
+async function removeAccount(u,person,useGoogle,password){
+  const uid=person.uid,msg=$('deleteStatus');
+  const same=()=>fb.auth.currentUser?.uid===uid && user===u && (!u||u.id===uid);
+  if(accountBusy||!same()){msg.textContent='계정이 바뀌었어요. 다시 로그인해 주세요.';return}
+  if(typeof navigator!=='undefined' && navigator.onLine===false){msg.textContent='온라인 상태에서 다시 시도해 주세요.';return}
+  busy(true);
+  let checked=false,removed=false,slow;
+  try{
+    msg.textContent='본인 확인 중…';
+    const {A,D}=fb;
+    const result=useGoogle?await A.reauthenticateWithPopup(person,googleProvider()):
+      await A.reauthenticateWithCredential(person,A.EmailAuthProvider.credential(person.providerData.find(p=>p.providerId==='password').email,password));
+    if(result.user.uid!==uid||!same())throw Error('user changed');
+    await person.getIdToken(true);
+    if(!same())throw Error('user changed');
+    checked=true;
+    stopLocalWrites(u);markDeleting(uid,true);
+    msg.textContent='게임 기록을 삭제하고 있어요. 창을 닫지 마세요.';
+    slow=setTimeout(()=>{msg.textContent='서버 응답을 기다리고 있어요. 연결을 유지해 주세요. 아직 탈퇴 완료가 확인되지 않았어요.'},10000);
+    await u?.preparing;
+    await u?.upload;
+    if(!same())throw Error('user changed');
+    // Never treat a queued, offline write as success.
+    await D.remove(gameRef(uid));
+    removed=true;
+    msg.textContent='게임 기록을 삭제했어요. 로그인 계정을 지우고 있어요.';
+    if(!same())throw Error('user changed');
+    try{await A.deleteUser(person)}
+    catch(err){
+      let gone=false;
+      try{await A.reload(person)}catch(e){gone=e.code==='auth/user-not-found'}
+      if(!gone)throw err;
+    }
+    markDeleting(uid,false);
+    await releaseAccount(u,uid);
+    removalNotice('탈퇴 완료','게임 계정과 서버 기록을 삭제했어요. 비회원 기록은 이 기기에 남아 있어요.');
+  }catch(e){
+    if(removed){
+      await releaseAccount(u,uid);
+      removalNotice('계정 삭제 확인 필요','서버 게임 기록은 삭제했지만 계정 삭제는 확인하지 못했어요. 다시 로그인해서 탈퇴를 마치거나 처리방침의 문의처로 연락해 주세요.');
+    }else if(checked){
+      markDeleting(uid,false);
+      if(u && user===u){u.deleting=false;if(u.latest && !u.conflict)u.timer=setTimeout(()=>flush(u),500);}
+      msg.textContent='서버 기록 삭제를 확인하지 못해 계정 삭제를 중단했어요. 연결을 확인하고 다시 시도해 주세요.';
+    }else{
+      msg.textContent=e.code==='auth/user-mismatch'?'현재 연결한 Google 계정으로 다시 확인해 주세요.':friendly(e);
+    }
+  }finally{clearTimeout(slow);busy(false)}
+}
 function loginMenu(create=false,prior=''){
   show(create?'아이디 만들기':'로그인',
-    '<p class="loginNote">'+(create?'이메일 없이 게임 전용 아이디를 만들어요.':'다른 기기에서도 마지막으로 옮긴 물약부터 이어서 할 수 있어요.')+'</p>'+
+    '<p class="loginNote">'+(create?'실명이나 학교 이름 대신 별명으로 아이디를 만드세요.':'다른 기기에서도 마지막으로 옮긴 물약부터 이어서 할 수 있어요.')+'</p>'+
     '<form id="accountForm" autocomplete="on">'+
     '<label class="field" for="playerID">아이디</label><input name="username" id="playerID" autocomplete="username" autocapitalize="none" spellcheck="false" maxlength="20" placeholder="한글·영문·숫자·_·-  3~20자" required>'+
     '<label class="field" for="playerPW">비밀번호</label><div class="pwRow"><input id="playerPW" name="password" type="password" autocomplete="'+(create?'new':'current')+'-password" maxlength="128" placeholder="8자 이상" required>'+
     '<button type="button" id="viewPW" aria-label="비밀번호 보기">보기</button></div>'+
-    (create?'<label class="check import"><input type="checkbox" id="carry" checked><span>이 기기의 기록 가져오기<br>레벨 '+level+' · 이동 '+historyList.length+'회 · 완성 '+Object.keys(records).length+'개</span></label>':'')+
+    (create?'<label class="check import"><input type="checkbox" id="carry"><span>이 기기의 기록 가져오기<br>레벨 '+level+' · 이동 '+historyList.length+'회 · 완성 '+Object.keys(records).length+'개</span></label>':'')+
     '<label class="check"><input type="checkbox" id="keep">이 기기에서 로그인 유지 (개인 기기용)</label>'+
     '<small>'+(create?'다른 곳과 다른 비밀번호를 사용해 주세요. 구글을 연결하지 않으면 비밀번호 분실 시 복구할 수 없어요.':'비회원 기록은 이 기기에 따로 남아요.')+'</small><details class="dataInfo"><summary>로그인과 기록 저장 안내</summary><p>게임에 로그인하면 개인별 진행 기록과 설정을 Firebase에 저장해요. 구글로 로그인하거나 연결하면 구글 계정의 이메일과 기본 프로필이 Firebase 인증에 등록돼요. 공용 기기에서는 로그인 유지를 끄고 이용 후 로그아웃하세요.</p></details>'+
     '<p id="authError" role="alert"></p><div class="twins"><button type="button" id="switchAccount" class="secondary">'+(create?'로그인':'아이디 만들기')+'</button>'+
@@ -1452,20 +1743,23 @@ async function signOut(leaveDraft=false){
 function accountMenu(){
   if(activePours.length)return;
   const u=user;
-  if(!u){loginMenu();return}
+  if(!u){ageMenu();return}
   show('내 기록','<strong id="syncName"></strong><p id="syncDetail">레벨 '+level+' · 이동 '+historyList.length+'회 · 완성 '+Object.keys(records).length+'개</p>'+
     '<p id="syncText" role="status"></p><p class="loginNote line">'+
     (u.conflict?'두 기기의 진행 내용이 달라요. 유지할 기록을 골라 주세요.':'저장 완료 후 다른 기기에서 로그인하면 이어서 할 수 있어요. '+(u.remember?'이 기기는 로그인을 유지해요.':'다음에 다시 열면 로그인이 필요해요.'))+'</p>'+
     (hasGoogle(fb.auth.currentUser)?'<p id="linkMessage" class="linkHint connected">Google 계정 연결됨</p>':'<button id="linkGoogle" class="googleButton">Google 계정 연결</button><p class="linkHint" id="linkMessage" role="status">연결하면 구글로도 같은 기록을 열 수 있어요.</p>')+
-    '<div class="twins"><button class="secondary" id="logout">로그아웃</button><button class="primary" id="syncNow">'+(u.conflict?'기록 선택':'지금 동기화')+'</button></div>');
+    '<div class="twins"><button class="secondary" id="logout">로그아웃</button><button class="primary" id="syncNow">'+(u.conflict?'기록 선택':'지금 동기화')+'</button></div>'+
+    '<button class="textLink" id="viewMyPolicy">개인정보 처리방침</button><button class="textLink removeLink" id="deleteAccount">회원 탈퇴</button>');
   $('syncName').textContent=u.name;$('syncText').textContent=u.info;
   if($('linkGoogle'))$('linkGoogle').onclick=linkGoogle;
+  $('deleteAccount').onclick=()=>deleteMenu();
+  $('viewMyPolicy').onclick=privacyMenu;
   $('logout').onclick=()=>signOut();
   $('syncNow').onclick=()=>synchronize(true);
 }
 async function synchronize(manual=false){
   const u=user;
-  if(!u||u.checking||accountBusy||activePours.length||(!manual && (panel.open||u.conflict||selected!==-1)))return;
+  if(!u||u.deleting||u.checking||accountBusy||activePours.length||(!manual && (panel.open||u.conflict||selected!==-1)))return;
   u.checking=true;
   if(manual){busy(true);$('syncText').textContent='동기화 중…'}
   try{
@@ -1474,6 +1768,11 @@ async function synchronize(manual=false){
     const seq=u.seq;
     const remote=await cloud('open',u);
     if(u!==user||seq!==u.seq||(!manual&&(panel.open||activePours.length||selected!==-1)))return;
+    if(!remote){
+      await releaseAccount(u,u.id);
+      tell('서버에 계정 기록이 없어 비회원으로 전환했어요.');
+      return;
+    }
     if(remote.rev===u.rev&&!u.conflict){showSync('saved');return}
     const data=await unseal(u,remote.data);
     if(u!==user||seq!==u.seq||(!manual&&(panel.open||activePours.length||selected!==-1)))return;
@@ -1506,18 +1805,29 @@ document.addEventListener('visibilitychange',()=>{
   else if(user)synchronize();
 });
 window.addEventListener('storage',e=>{
+  if(user&&e.key===deletionKey(user.id)&&e.newValue==='1'){
+    const u=user;
+    releaseAccount(u,u.id,false).then(()=>tell('다른 탭에서 탈퇴를 시작해 비회원으로 전환했어요.'));
+    return;
+  }
   if(user&&e.key===draftKey(user)&&!e.newValue&&!panel.open)synchronize();
 });
 async function autoLogin(){
-  let shouldLogin=false;
-  try{shouldLogin=localStorage.getItem(remembered)==='1'}catch{}
-  if(!shouldLogin){if(won(board))victory();return}
+  let marker='';
+  try{marker=localStorage.getItem(remembered)||''}catch{}
+  if(!marker.startsWith(consentVersion+':')){
+    if(won(board))victory();
+    else if(marker)tell('계속 저장하려면 로그인에서 이용 안내를 확인해 주세요.');
+    return;
+  }
+  const expected=marker.slice(consentVersion.length+1);
+  try{if(!expected||localStorage.getItem(deletionKey(expected)))return}catch{return}
   if(user||accountBusy||activePours.length||panel.open)return;
   show('이어하기','<p>저장한 물약을 불러오고 있어요…</p>');
   busy(true);
   try{
     const {auth}=await inTime(initializeCloud());
-    if(!auth.currentUser){
+    if(auth.currentUser?.uid!==expected){
       localStorage.removeItem(remembered);panel.close();if(won(board))victory();return;
     }
     await openProfile(auth.currentUser,'',false,true);
@@ -1528,7 +1838,15 @@ async function autoLogin(){
     $('retryLogin').onclick=()=>{panel.close();autoLogin()};
   }finally{busy(false)}
 }
-soundToggle();restore(level);autoLogin();
+soundToggle();restore(level);
+if(levelURL.searchParams.has('privacy')){
+  privacyMenu();
+  policy.addEventListener('close',()=>{
+    levelURL.searchParams.delete('privacy');
+    try{history.replaceState(history.state,'',levelURL.href)}catch{}
+    autoLogin();
+  },{once:true});
+}else autoLogin();
 
 new ResizeObserver(layout).observe(area);
 window.addEventListener('resize',layout);
