@@ -193,6 +193,37 @@ dialog h2{overflow-wrap:anywhere;word-break:break-all}
  #range{font-size:15px}
 }
 @media(max-height:665px){#levelList{max-height:43vh;overflow-y:auto;padding:4px}}
+#account{padding:0 14px;gap:6px;position:relative;color:#ffe9a7;background:linear-gradient(145deg,#ffe39424,#8768b04d);border-color:#ffdf944d}
+#account svg{width:19px}
+#account[data-sync]::after{content:'';height:10px;width:10px;position:absolute;right:0;top:0;border-radius:50%;border:2px solid #212755;background:#76efc1}
+#account[data-sync="wait"]::after{background:#ffdb76}
+#account[data-sync="error"]::after{background:#ff898c}
+#accountText{max-width:7em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+@media(max-width:720px){#levels span{display:none}#levels{padding:0}#account{font-size:14px;padding:0 10px}#accountText{max-width:4em}}
+@media(max-width:430px){#account svg{display:none}#accountText{max-width:3em}.nav{gap:6px}}
+@media(max-width:367px){header{padding:0 3vw}.brand{gap:3px;font-size:16px}.brand svg{width:1.6em}.nav{gap:4px;--diam:36px}#account{padding:0 7px}}
+@media(max-height:540px) and (min-aspect-ratio:6/5){#account{padding:0;font-size:13px}#accountText{display:none}#account svg{display:block}}
+.loginNote,.loginNote strong{font-size:15px;line-height:1.6;overflow-wrap:anywhere}
+#accountForm .field{display:block;margin-top:15px;font-weight:700;font-size:15px;color:#ecf0ff}
+#accountForm input:not([type=checkbox]){border-radius:14px;color:white;background:#101c4e;outline:none;font:inherit;font-weight:500;font-size:16px;width:100%;padding:12px;margin-top:6px;border:1px solid #869ad775;user-select:text;-webkit-user-select:text}
+#accountForm input:focus{border-color:#ffe78a;box-shadow:0 0 0 1px #ffe78a}
+#accountForm input::placeholder{color:#aab6dd}
+#accountForm input[type=checkbox]{margin:0;width:18px;height:18px;accent-color:#ffdf82;flex:none}
+#accountForm .check{display:flex;align-items:center;gap:9px;margin:12px 0;font-size:14px;line-height:1.45;color:#d8e2ff}
+#accountForm .pair{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+#accountForm .pair .check{margin:10px 0 4px}
+#accountForm small{display:block;font-size:14px;line-height:1.55;margin-top:12px;color:#d6dfff}
+#accountForm .twins{margin-top:16px}
+#accountForm button:disabled{opacity:.65}
+#authError,#syncText{font-size:15px;color:#ffe291;margin-top:12px;line-height:1.55}
+#authError:empty{display:none}
+#syncName{display:block;font-size:21px;word-break:break-all;margin:10px 0}
+#syncDetail{color:#c8d4fc;font-size:15px}
+#notice{pointer-events:none;bottom:max(3px,env(safe-area-inset-bottom));font-size:13px}
+#accountForm .pwRow{display:flex;align-items:center;gap:8px}
+#accountForm .pwRow input{min-width:0}
+#viewPW{height:42px;margin-top:6px;color:#e2e9ff;white-space:nowrap;font-size:14px;min-width:42px}
+#accountForm .import{border-radius:14px;padding:12px;background:#6278e12b;align-items:flex-start}
 </style>
 </head>
 <body>
@@ -212,6 +243,7 @@ dialog h2{overflow-wrap:anywhere;word-break:break-all}
       <path d="m44 5 2.5 6.5L53 14l-6.5 2.5L44 23l-2.5-6.5L35 14l6.5-2.5Z" fill="#ffe286"/><circle fill="#ffefaf" cx="7" cy="19" r="2.5"/>
     </svg>별빛 물약실</div>
     <nav class="nav" aria-label="게임 메뉴">
+      <button id="account" aria-label="로그인 및 아이디 만들기" title="로그인 및 아이디 만들기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="2.1" aria-hidden="true"><circle cx="12" cy="7.2" r="4.2"/><path d="M4 21v-1a8 6 0 1 1 16 0v1"/></svg><span id="accountText">로그인</span></button>
       <button id="levels" aria-label="레벨 선택" title="레벨 선택"><svg viewBox="0 0 20 20" fill="currentColor"><rect width="8" height="8" rx="2.5"/><rect x="12" width="8" height="8" rx="2.5"/><rect y="12" width="8" height="8" rx="2.5"/><rect x="12" y="12" width="8" height="8" rx="2.5"/></svg><span>레벨 선택</span></button>
       <button id="sound" aria-label="효과음"></button>
       <button id="help" title="게임 방법과 설정" aria-label="게임 방법과 설정"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="9.5"/><path d="M9.1 9a3 3 0 1 1 4.4 2.7q-1.5.75-1.5 2M12 17h.01"/></svg></button>
@@ -673,15 +705,18 @@ let level=1, board, historyList=[], extra=0, selected=-1, hintTarget=-1, positio
 const activePours=[];
 function locked(i){return activePours.some(p=>p.from===i || p.to===i)}
 const prefs={sound:true,marks:false,endlessMarks:true,motion:!matchMedia('(prefers-reduced-motion: reduce)').matches};
-const records={},saves={};
+const records={},saves={},defaultPrefs={...prefs};
+let user=null,loadingAccount=false;
 // Boards are immutable. Keep a known solution along its path, including after Undo.
 const routes=new WeakMap();
 function rememberStep(b,out,i,j){
   const plan=routes.get(b);
   if(plan?.length && plan[0][0]===i && plan[0][1]===j)routes.set(out,plan.slice(1));
 }
-try{
-  const data=JSON.parse(localStorage.getItem(storeKey));
+function setGame(data,allLevels=false){
+  for(const state of [records,saves])for(const key of Object.keys(state))delete state[key];
+  Object.assign(prefs,defaultPrefs);
+  level=1;
   if(data) {
     level=levelId(data.level)??1;
     for(const key in prefs) if(typeof data.prefs?.[key]==='boolean')prefs[key]=data.prefs[key];
@@ -689,10 +724,14 @@ try{
       if(levelId(id)!==null && Number.isSafeInteger(best) && best>0)records[id]=best;
     }
     for(const [id,replay] of Object.entries(data.saves||{})){
-      if(levelId(id)!==null && id<=levels.length && Array.isArray(replay))saves[id]=replay;
+      if(levelId(id)!==null && (allLevels || id<=levels.length) && Array.isArray(replay))saves[id]=replay;
     }
   }
-}catch{}
+}
+function guestData(){
+  try{return JSON.parse(localStorage.getItem(storeKey))}catch{return null}
+}
+setGame(guestData());
 // A shared level link opens that level without erasing progress on any board.
 const levelURL=new URL(location.href);
 const requestedLevel=levelId(levelURL.searchParams.get('level'));
@@ -700,6 +739,11 @@ const linkedLevel=requestedLevel!==null;
 if(linkedLevel)level=requestedLevel;
 function save(){
   const replay=[extra,historyList.map(s=>s.move)];
+  if(user){
+    saves[level]=replay;
+    if(!loadingAccount)queueSave();
+    return;
+  }
   if(level<=levels.length)saves[level]=replay;
   try{
     // Store generated replays separately. No need to rewrite thousands of old moves.
@@ -719,7 +763,7 @@ function restore(n,reset=false){
   const puzzle=puzzleFor(n);
   board=puzzle.start;
   let replay=saves[n];
-  if(!reset && n>levels.length){
+  if(!reset && !user && n>levels.length){
     try{replay=JSON.parse(localStorage.getItem(storeKey+'.'+n))}catch{}
   }
   if(puzzle.route)routes.set(board,puzzle.route);
@@ -956,7 +1000,7 @@ function show(title,content,cls=''){
   if(!panel.open)panel.showModal();
 }
 panel.addEventListener('click',e=>{
-  if(e.target!==panel)return;
+  if(e.target!==panel||accountBusy)return;
   const b=panel.getBoundingClientRect();
   if(e.clientX<b.left||e.clientX>b.right||e.clientY<b.top||e.clientY>b.bottom)panel.close();
 });
@@ -1012,7 +1056,7 @@ function help(){
   if(activePours.length)return;
   show('게임 방법','<p>한 병에 <strong>같은 색 물약 4칸</strong>을 모으세요. 모든 물약을 색깔별로 나누면 성공이에요.</p><p class="line">먼저 옮길 병을 누르고, <strong>빈 병</strong>이나 <strong>맨 위가 같은 색인 병</strong>을 누르세요. 이어진 같은 색은 빈칸만큼 함께 이동해요. 물약을 붓는 중에도 <strong>다른 두 병</strong>을 눌러 동시에 옮길 수 있어요.</p>'+
   '<p class="line">막히면 힌트를 보거나 빈 병을 두 번까지 추가하세요. <strong>31단계부터</strong> 새 퍼즐이 끝없이 이어져요. 이 구간은 색을 구별하기 쉽도록 기호를 기본으로 표시해요.</p>'+
-  '<div class="line"><button class="opt" role="switch" id="marks">색깔마다 기호 표시<span></span></button><button class="opt" role="switch" id="motion">물 붓기 애니메이션<span></span></button></div><p>진행 기록은 이 브라우저에 저장돼요. 방문 통계에는 게임 코드와 당일 첫 방문 구분만 보내요.</p>');
+  '<div class="line"><button class="opt" role="switch" id="marks">색깔마다 기호 표시<span></span></button><button class="opt" role="switch" id="motion">물 붓기 애니메이션<span></span></button></div><p>로그인하면 다른 기기에서도 마지막 수부터 이어서 할 수 있어요. 비회원 기록은 이 브라우저에만 남아요. 방문 통계에는 게임 코드와 당일 첫 방문 구분만 보내요.</p>');
   for(const id of ['marks','motion']){
     const key=id==='marks'&&level>levels.length?'endlessMarks':id;
     const el=$(id);
@@ -1045,8 +1089,348 @@ document.addEventListener('keydown',e=>{
   else if(e.key.toLowerCase()==='h')suggest();
   else if(/^[0-9]$/.test(e.key)){const k=(Number(e.key)||10)-1;if(k<board.length)choose(k)}
 });
+// Account saves live independently from the guest save and the visitor counter.
+// A random salt and two domain-separated keys keep the decryption key local.
+const vaultURL='https://starlight-potions-sync.endlesshawk64.chatgpt.site/api/vault';
+const utf8=str=>new TextEncoder().encode(str);
+const asHex=arr=>Array.from(new Uint8Array(arr),b=>b.toString(16).padStart(2,'0')).join('');
+const randomBytes=n=>crypto.getRandomValues(new Uint8Array(n));
+const accountID=async name=>asHex(await crypto.subtle.digest('SHA-256',utf8('potions:1:'+name)));
+async function unlock(name,id,password,salt){
+  if(!/^[0-9a-f]{32}$/.test(salt))throw Error('salt');
+  const wc=crypto.subtle;
+  const material=await wc.importKey('raw',utf8(password),'PBKDF2',false,['deriveBits']);
+  const bits=await wc.deriveBits({name:'PBKDF2',salt:utf8(salt),iterations:600000,hash:'SHA-256'},material,256);
+  const root=await wc.importKey('raw',bits,'HKDF',false,['deriveKey']);
+  const derive=(purpose,alg,actions)=>wc.deriveKey({name:'HKDF',salt:utf8(id),info:utf8('potions-v1/'+purpose),hash:'SHA-256'},root,alg,false,actions);
+  const key=await derive('save',{name:'AES-GCM',length:256},['encrypt','decrypt']);
+  const auth=await derive('login',{name:'HMAC',hash:'SHA-256',length:256},['sign']);
+  return {name,id,key,auth};
+}
+async function seal(u,plain){
+  // The payload contains level IDs and moves only. Use compression for long runs.
+  let bytes=utf8(plain),mode=0;
+  if(bytes.length>16000 && typeof CompressionStream==='function' && typeof DecompressionStream==='function'){
+    const stream=new Blob([bytes]).stream().pipeThrough(new CompressionStream('gzip'));
+    bytes=new Uint8Array(await new Response(stream).arrayBuffer());mode=1;
+  }
+  const iv=randomBytes(12),buf=await crypto.subtle.encrypt({name:'AES-GCM',iv,additionalData:utf8(u.id+':'+mode)},u.key,bytes);
+  const packed=new Uint8Array(buf.byteLength+13);
+  packed[0]=mode;packed.set(iv,1);packed.set(new Uint8Array(buf),13);
+  let raw='';
+  for(let i=0;i<packed.length;i+=8192)raw+=String.fromCharCode(...packed.subarray(i,i+8192));
+  return btoa(raw);
+}
+async function unseal(u,data){
+  const buf=Uint8Array.from(atob(data),c=>c.charCodeAt(0));
+  let bytes=await crypto.subtle.decrypt({name:'AES-GCM',iv:buf.slice(1,13),additionalData:utf8(u.id+':'+buf[0])},u.key,buf.slice(13));
+  if(buf[0]===1)bytes=await new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();
+  const value=JSON.parse(new TextDecoder().decode(bytes));
+  if(value.v!==1 || levelId(value.level)===null || !value.saves || !value.records)throw Error('save');
+  return value;
+}
+async function cloud(op,u,params={}){
+  const body={id:u.id,op,...params};
+  if(op!=='salt')body.token=asHex(await crypto.subtle.sign('HMAC',u.auth,utf8('access:'+u.id)));
+  const raw=JSON.stringify(body);
+  if(raw.length>845000)throw Object.assign(Error(),{code:413});
+  const ctrl=new AbortController(),stop=setTimeout(()=>ctrl.abort(),15000);
+  try{
+    const res=await fetch(vaultURL,{method:'POST',body:raw,cache:'no-store',credentials:'omit',
+      referrerPolicy:'no-referrer',redirect:'error',signal:ctrl.signal,keepalive:raw.length<60000});
+    if(!res.ok)throw Object.assign(Error(),{code:res.status});
+    const obj=await res.json();
+    if(op==='salt'?!obj.salt:!Number.isSafeInteger(obj.rev))throw Error('response');
+    return obj;
+  }finally{clearTimeout(stop)}
+}
+function snapshot(includeGuest=false){
+  const all={...saves,[level]:[extra,historyList.map(s=>s.move)]};
+  if(includeGuest){
+    // Only the game's numbered keys can be imported from this shared origin.
+    const prefix=storeKey+'.';
+    for(let i=0;i<localStorage.length;i++){
+      const k=localStorage.key(i);
+      if(!k?.startsWith(prefix))continue;
+      const n=levelId(k.slice(prefix.length));
+      if(n>levels.length && n!==level){
+        try{const replay=JSON.parse(localStorage.getItem(k));if(Array.isArray(replay))all[n]=replay}catch{}
+      }
+    }
+  }
+  return JSON.stringify({v:1,level,prefs,records,saves:all});
+}
+// Opt-in persistence holds non-extractable CryptoKeys, never a password.
+function deviceLogin(mode,entry){
+  return new Promise((resolve,reject)=>{
+    if(typeof indexedDB==='undefined')return mode==='write'?reject(Error('storage')):resolve(null);
+    const request=indexedDB.open('starlight-potions.login.1',1);
+    request.onupgradeneeded=()=>request.result.createObjectStore('profile');
+    request.onerror=request.onblocked=()=>reject(Error('storage'));
+    request.onsuccess=()=>{
+      const db=request.result;
+      try{
+        const tx=db.transaction('profile',mode==='read'?'readonly':'readwrite'),box=tx.objectStore('profile');
+        const req=mode==='read'?box.get('active'):mode==='write'?box.put(entry,'active'):box.delete('active');
+        tx.oncomplete=()=>{db.close();resolve(req.result)};
+        tx.onabort=tx.onerror=()=>{db.close();reject(Error('storage'))};
+      }catch(e){db.close();reject(e)}
+    };
+  });
+}
+function showSync(state,note=''){
+  const u=user;
+  $('accountText').textContent=u?u.name:'로그인';
+  if(u){
+    u.status=state;
+    $('account').setAttribute('data-sync',state==='saved'?'ok':state==='busy'?'wait':'error');
+  }else $('account').removeAttribute('data-sync');
+  const info=note||({saved:'저장 완료',busy:'저장 중…',error:'저장 대기 중 · 네트워크를 확인해 주세요.',conflict:'다른 기기에서 진행한 기록이 있어요.'})[state]||'';
+  if(u)u.info=info;
+  const title=u?u.name+' · '+info:'로그인 및 아이디 만들기';
+  $('account').setAttribute('aria-label',title);$('account').title=title;
+  $('notice').textContent=state==='error'||state==='conflict'?info+' 상단의 아이디를 눌러 주세요.':'';
+  if(panel.open && $('syncText'))$('syncText').textContent=info;
+}
+const draftKey=u=>storeKey+'.pending.'+u.id;
+function draft(u){try{return JSON.parse(localStorage.getItem(draftKey(u)))}catch{return null}}
+function writeDraft(u){
+  if(!u.latest)return;
+  try{localStorage.setItem(draftKey(u),JSON.stringify({rev:u.rev,data:u.latest,previous:u.sending||null}))}catch{}
+}
+function clearDraft(u,data){
+  try{if(draft(u)?.data===data)localStorage.removeItem(draftKey(u))}catch{}
+}
+function queueSave(){
+  const u=user,seq=++u.seq;
+  if(!u.conflict)showSync('busy');
+  clearTimeout(u.timer);
+  // Encrypt a recovery copy immediately. Only the latest move is uploaded.
+  u.preparing=seal(u,snapshot()).then(data=>{
+    if(user!==u || u.seq!==seq)return;
+    u.latest=data;
+    writeDraft(u);
+    if(!u.conflict)u.timer=setTimeout(()=>flush(u),won(board)?0:350);
+  }).catch(()=>{if(user===u&&seq===u.seq)showSync('error','이 기기에서 기록을 암호화하지 못했어요.')});
+}
+async function flush(u){
+  if(!u||u!==user||u.conflict)return;
+  await u.preparing;
+  if(u!==user||u.conflict)return;
+  if(u.upload)return u.upload;
+  if(!u.latest)return;
+  clearTimeout(u.timer);
+  u.upload=(async()=>{
+    while(u===user && u.latest && !u.conflict){
+      const data=u.sending=u.latest;
+      showSync('busy');
+      try{
+        const result=await cloud('save',u,{rev:u.rev,data});
+        if(u!==user)return;
+        u.rev=result.rev;u.updated=result.updated;u.sending=null;
+        if(data===u.latest){u.latest=null;clearDraft(u,data)}
+        else writeDraft(u);
+        await u.preparing;
+        if(!u.latest)showSync('saved');
+      }catch(e){
+        if(u!==user)return;
+        if(e.code===409){u.conflict=true;showSync('conflict');return}
+        showSync('error',e.code===413?'기록이 너무 커서 저장하지 못했어요.':'');
+        if(e.code!==413)u.timer=setTimeout(()=>flush(u),10000);
+        return;
+      }
+    }
+  })().finally(()=>{u.upload=null});
+  return u.upload;
+}
+function displayGame(data,asUser){
+  loadingAccount=true;
+  try{setGame(data,asUser);soundToggle();restore(level)}
+  finally{loadingAccount=false}
+  if(won(board))victory();
+}
+async function enter(keys,row,remember,creating=false){
+  const u={...keys,seq:0,rev:row.rev,updated:row.updated,remember};
+  let data=await unseal(u,row.data),pending=draft(u);
+  if(pending && !creating){
+    if(pending.data===row.data)clearDraft(u,pending.data);
+    else {
+      try{
+        const local=await unseal(u,pending.data);
+        u.conflict=pending.rev!==row.rev && pending.previous!==row.data;
+        u.latest=pending.data;data=local;
+      }catch{ /* An unreadable local cache cannot replace a valid server save. */ }
+    }
+  }
+  if(!remember && typeof indexedDB!=='undefined')await deviceLogin('clear').catch(()=>{});
+  if(remember&&!keys.remembered){
+    try{await deviceLogin('write',{...keys,remembered:true})}
+    catch{u.remember=false}
+  }
+  user=u;panel.close();
+  if($('playerPW'))$('playerPW').value='';
+  displayGame(data,true);
+  if(u.conflict){showSync('conflict');accountMenu()}
+  else if(u.latest)await flush(u);
+  else showSync('saved');
+  if(remember&&!u.remember)$('notice').textContent='이 브라우저에서는 로그인 유지가 안 돼요. 다음에 다시 로그인해 주세요.';
+}
+async function signIn(name,password,create,carry,remember){
+  const id=await accountID(name);
+  const salt=create?asHex(randomBytes(16)):(await cloud('salt',{id})).salt;
+  const keys=await unlock(name,id,password,salt);
+  let row;
+  if(create){
+    const data=await seal(keys,carry?snapshot(true):JSON.stringify({v:1,level:1,records:{},saves:{},prefs:defaultPrefs}));
+    row={...await cloud('create',keys,{salt,data}),data};
+  }else row=await cloud('open',keys);
+  await enter(keys,row,remember,create);
+}
+function friendly(e){
+  return ({401:'아이디나 비밀번호를 확인해 주세요.',404:'아이디나 비밀번호를 확인해 주세요.',
+    409:'이미 사용 중인 아이디예요. 다른 아이디를 골라 주세요.',413:'기록이 너무 커서 저장할 수 없어요.',
+    429:'요청이 많아요. 1분 뒤에 다시 시도해 주세요.'})[e.code]||'저장 서버에 연결하지 못했어요. 잠시 후 다시 시도해 주세요.';
+}
+let accountBusy=false;
+function busy(on){
+  accountBusy=on;
+  for(const el of panel.querySelectorAll('input,button'))el.disabled=on;
+}
+panel.addEventListener('cancel',e=>{if(accountBusy)e.preventDefault()});
+panel.addEventListener('close',()=>{
+  if(!panel.open&&$('playerPW'))$('playerPW').value='';
+});
+function loginMenu(create=false,prior=''){
+  show(create?'아이디 만들기':'로그인',
+    '<p class="loginNote">'+(create?'이메일 없이 게임 전용 아이디를 만들어요.':'다른 기기에서도 마지막으로 옮긴 물약부터 이어서 할 수 있어요.')+'</p>'+
+    '<form id="accountForm" autocomplete="on">'+
+    '<label class="field" for="playerID">아이디</label><input name="username" id="playerID" autocomplete="username" autocapitalize="none" spellcheck="false" maxlength="20" placeholder="한글·영문·숫자·_·-  3~20자" required>'+
+    '<label class="field" for="playerPW">비밀번호</label><div class="pwRow"><input id="playerPW" name="password" type="password" autocomplete="'+(create?'new':'current')+'-password" maxlength="128" placeholder="8자 이상" required>'+
+    '<button type="button" id="viewPW" aria-label="비밀번호 보기">보기</button></div>'+
+    (create?'<label class="check import"><input type="checkbox" id="carry" checked><span>이 기기의 기록 가져오기<br>레벨 '+level+' · 이동 '+historyList.length+'회 · 완성 '+Object.keys(records).length+'개</span></label>':'')+
+    '<label class="check"><input type="checkbox" id="keep">이 기기에서 로그인 유지 (개인 기기용)</label>'+
+    '<small>'+(create?'다른 곳과 다른 비밀번호를 사용해 주세요. 비밀번호를 잊으면 기록을 복구할 수 없어요.':'비회원 기록은 이 기기에 따로 남아요.')+'</small>'+
+    '<p id="authError" role="alert"></p><div class="twins"><button type="button" id="switchAccount" class="secondary">'+(create?'로그인':'아이디 만들기')+'</button>'+
+    '<button type="submit" class="primary" id="submitAccount">'+(create?'가입하고 시작':'로그인')+'</button></div></form>');
+  const id=$('playerID'),pw=$('playerPW'),msg=$('authError');
+  id.value=prior;
+  $('viewPW').onclick=()=>{
+    pw.type=pw.type==='password'?'text':'password';
+    $('viewPW').textContent=pw.type==='password'?'보기':'숨김';
+    $('viewPW').setAttribute('aria-label','비밀번호 '+(pw.type==='password'?'보기':'숨기기'));
+  };
+  $('switchAccount').onclick=()=>loginMenu(!create,id.value);
+  $('accountForm').onsubmit=async e=>{
+    e.preventDefault();if(accountBusy)return;
+    const name=id.value.trim().normalize('NFC').toLowerCase();
+    if(!/^[가-힣a-z0-9_-]{3,20}$/.test(name)){msg.textContent='아이디는 한글, 영문, 숫자, _ 또는 -로 3~20자 입력해 주세요.';id.focus();return}
+    if(pw.value.trim().length<8){msg.textContent='비밀번호를 8자 이상 입력해 주세요.';pw.focus();return}
+    if(!globalThis.crypto?.subtle){msg.textContent='보안 연결이 필요해요. 게임 주소를 HTTPS로 열어 주세요.';return}
+    busy(true);msg.textContent=create?'계정을 만들고 있어요…':'기록을 불러오고 있어요…';
+    try{await signIn(name,pw.value,create,create&&$('carry').checked,$('keep').checked);pw.value=''}
+    catch(e){msg.textContent=friendly(e)}
+    finally{busy(false)}
+  };
+}
+async function signOut(leaveDraft=false){
+  const u=user;
+  if(!u||accountBusy)return;
+  busy(true);
+  try{
+    if(!leaveDraft)await flush(u);
+    if(u.latest||u.conflict||u.status==='error'){
+      const backedUp=u.latest&&draft(u)?.data===u.latest;
+      if(!leaveDraft||!backedUp){
+        show('아직 저장 중이에요','<p id="syncText" class="loginNote"></p><div class="twins"><button class="secondary" id="backSync">돌아가기</button><button class="primary" id="exitLater">로그아웃</button></div>');
+        $('syncText').textContent=backedUp?'서버에 반영되지 않은 기록이 있어요. 지금 로그아웃하면 이 기기에 암호화해 둔 기록을 다음 로그인 때 다시 동기화해요.':'서버 저장이 끝나지 않았어요. 기록을 지키려면 돌아가서 동기화해 주세요.';
+        $('backSync').onclick=accountMenu;
+        $('exitLater').onclick=()=>signOut(true);
+        if(!backedUp)$('exitLater').remove();
+        return;
+      }
+    }
+    if(u.remember)await deviceLogin('clear');
+    clearTimeout(u.timer);user=null;panel.close();showSync('');
+    displayGame(guestData(),false);
+    if(!won(board))tell('로그아웃했어요. 이 기기의 비회원 기록이에요.');
+  }catch{$('syncText').textContent='로그아웃하지 못했어요. 다시 시도해 주세요.'}
+  finally{busy(false)}
+}
+function accountMenu(){
+  if(activePours.length)return;
+  const u=user;
+  if(!u){loginMenu();return}
+  show('내 기록','<strong id="syncName"></strong><p id="syncDetail">레벨 '+level+' · 이동 '+historyList.length+'회 · 완성 '+Object.keys(records).length+'개</p>'+
+    '<p id="syncText" role="status"></p><p class="loginNote line">'+
+    (u.conflict?'두 기기의 진행 내용이 달라요. 유지할 기록을 골라 주세요.':'저장 완료 후 다른 기기에서 로그인하면 이어서 할 수 있어요. '+(u.remember?'이 기기는 로그인을 유지해요.':'다음에 다시 열면 로그인이 필요해요.'))+'</p>'+
+    '<div class="twins"><button class="secondary" id="logout">로그아웃</button><button class="primary" id="syncNow">'+(u.conflict?'기록 선택':'지금 동기화')+'</button></div>');
+  $('syncName').textContent=u.name;$('syncText').textContent=u.info;
+  $('logout').onclick=()=>signOut();
+  $('syncNow').onclick=()=>synchronize(true);
+}
+async function synchronize(manual=false){
+  const u=user;
+  if(!u||u.checking||accountBusy||activePours.length||(!manual && (panel.open||u.conflict||selected!==-1)))return;
+  u.checking=true;
+  if(manual){busy(true);$('syncText').textContent='동기화 중…'}
+  try{
+    await flush(u);
+    if(u!==user||(!u.conflict&&u.latest))return;
+    const seq=u.seq;
+    const remote=await cloud('open',u);
+    if(u!==user||seq!==u.seq||(!manual&&(panel.open||activePours.length||selected!==-1)))return;
+    if(remote.rev===u.rev&&!u.conflict){showSync('saved');return}
+    const data=await unseal(u,remote.data);
+    if(u!==user||seq!==u.seq||(!manual&&(panel.open||activePours.length||selected!==-1)))return;
+    if(u.conflict){
+      if(!manual)return;
+      show('어느 기록을 이어갈까요?','<p class="loginNote">선택한 기록으로 동기화해요. 선택하지 않은 기기의 진행 내용은 사라져요.</p>'+
+        '<p class="line" id="thisInfo"></p><p id="otherInfo"></p><div class="twins"><button class="secondary" id="keepLocal">이 기기 사용</button><button class="primary" id="keepCloud">서버 기록 사용</button></div>');
+      $('thisInfo').textContent='이 기기 · 레벨 '+level+' · 이동 '+historyList.length+'회';
+      $('otherInfo').textContent='서버 · 레벨 '+data.level+' · 이동 '+(data.saves[data.level]?.[1]?.length||0)+'회';
+      $('keepLocal').onclick=()=>{
+        u.rev=remote.rev;u.conflict=false;panel.close();queueSave();flush(u);
+      };
+      $('keepCloud').onclick=()=>{
+        clearDraft(u,u.latest);u.rev=remote.rev;u.latest=null;u.conflict=false;u.seq++;
+        panel.close();displayGame(data,true);showSync('saved');
+      };
+    }else{
+      if(manual)panel.close();
+      u.rev=remote.rev;displayGame(data,true);showSync('saved');
+      if(!won(board))tell('다른 기기에서 저장한 기록을 불러왔어요.');
+    }
+  }catch(e){if(user===u)showSync('error',friendly(e))}
+  finally{if(manual)busy(false);u.checking=false}
+}
+$('account').onclick=()=>{if(!accountBusy)accountMenu()};
+window.addEventListener('online',()=>synchronize());
+window.addEventListener('pagehide',()=>flush(user));
+document.addEventListener('visibilitychange',()=>{
+  if(document.hidden)flush(user);
+  else if(user)synchronize();
+});
+window.addEventListener('storage',e=>{
+  if(user&&e.key===draftKey(user)&&!e.newValue&&!panel.open)synchronize();
+});
+async function autoLogin(){
+  const saved=typeof indexedDB==='undefined'?null:await deviceLogin('read').catch(()=>null);
+  if(user||panel.open||activePours.length||selected!==-1||snapshot()!==onOpen)return;
+  if(!saved){if(won(board))victory();return}
+  show('이어하기','<p>저장한 물약을 불러오고 있어요…</p>');
+  busy(true);
+  try{await enter(saved,await cloud('open',saved),true)}
+  catch(e){
+    show('자동 로그인 실패','<p id="failedSync"></p><div class="twins"><button id="dropLogin" class="secondary">로그인 해제</button><button id="retryLogin" class="primary">다시 시도</button></div>');
+    $('failedSync').textContent=friendly(e)+' 창을 닫으면 비회원으로 플레이해요.';
+    $('dropLogin').onclick=async()=>{await deviceLogin('clear');panel.close()};
+    $('retryLogin').onclick=()=>{panel.close();autoLogin()};
+  }finally{busy(false)}
+}
 soundToggle();restore(level);
-if(won(board))victory();
+const onOpen=snapshot();
+autoLogin();
+
 new ResizeObserver(layout).observe(area);
 window.addEventListener('resize',layout);
 
