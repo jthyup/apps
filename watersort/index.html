@@ -167,6 +167,32 @@ dialog strong{color:#ffde87}
  .badge{min-width:21px;height:21px;line-height:17px;font-size:12px}
 }
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+.countNote{font-size:15px;line-height:1.5}
+.pageNav,#jump{display:flex;align-items:center;gap:10px}
+.pageNav{justify-content:space-between;margin-top:16px}
+.pageNav .secondary{flex:none;border-radius:13px;font-size:14px;padding:10px 12px}
+.pageNav button:disabled{opacity:.45}
+#range{font-variant-numeric:tabular-nums;font-size:17px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#jump{margin-top:14px}
+#jump input{min-width:0;width:65%;border-radius:14px;background:#0b16429e;color:white;letter-spacing:0;border:1px solid #a6c1ff62;padding:12px;font:inherit;font-weight:600;user-select:text;-webkit-user-select:text}
+#jump input::placeholder{color:#bdc8ed}
+#jump .primary{font-size:15px;min-width:90px;padding:12px 5px}
+#levelList{margin:13px 0;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
+#levelList .level{height:clamp(42px,6.1vh,58px);width:100%;aspect-ratio:auto;font-variant-numeric:tabular-nums}
+#levelList.dense{grid-template-columns:repeat(3,minmax(0,1fr));max-height:40vh;overflow:auto;padding:4px}
+#levelList.dense .level{font-size:15px}
+#levelList.wideNumbers{grid-template-columns:minmax(0,1fr)}
+#levelList.wideNumbers .level{height:auto;min-height:42px;padding:7px;overflow-wrap:anywhere;word-break:break-all}
+#levelName.longNumber{max-width:min(54vw,450px);font-size:.68em;overflow:hidden;text-overflow:ellipsis}
+dialog h2{overflow-wrap:anywhere;word-break:break-all}
+@media(max-width:410px){
+ .countNote{font-size:14px}
+ #levelList{gap:6px}
+ #levelList .level{font-size:15px;border-radius:12px}
+ .pageNav .secondary{font-size:14px;padding:9px}
+ #range{font-size:15px}
+}
+@media(max-height:665px){#levelList{max-height:43vh;overflow-y:auto;padding:4px}}
 </style>
 </head>
 <body>
@@ -304,6 +330,105 @@ const levels=[
   "RCYR OSYV PBRP CBOV GOCS VSPB VPGY BYRG OCSG"
 ].map(s=>s.split(" ").concat("",""));
 
+// A level number is also its seed. Keep the original 30 boards and save format.
+// Ordinary level IDs remain numbers. Larger ones use decimal strings, even in JSON.
+function levelId(value){
+  const digits=String(value);
+  if(!/^[1-9][0-9]*$/.test(digits))return null;
+  const n=Number(digits);
+  return Number.isSafeInteger(n)?n:digits;
+}
+function offsetLevel(n,delta){return levelId(BigInt(n)+BigInt(delta))}
+function pageStart(n){return offsetLevel(n,-Number((BigInt(n)-1n)%30n))}
+const palette='POGRBCSVYTKNLDAF';
+function levelRules(n){
+  const step=Math.min(240,Number(n)-31);
+  return {count:Math.min(16,10+Math.floor(step/20)),
+    pairs:step<140?Math.max(0,2-Math.floor((step%20)/5)):0,
+    distinct:step>=200?13:step>=160?12:step>=140?11:step%20>=15?Math.ceil((10+Math.floor(step/20))*.72):0};
+}
+function boardRandom(n){
+  let seed=2747636419;
+  for(const c of String(n))seed=Math.imul(seed^c.charCodeAt(0),16777619)>>>0;
+  return size=>{
+    seed=(seed+0x6d2b79f5)>>>0;
+    let x=Math.imul(seed^(seed>>>15),1|seed);
+    x^=x+Math.imul(x^(x>>>7),61|x);
+    return Math.floor(((x^(x>>>14))>>>0)*size/4294967296);
+  };
+}
+function shuffle(items,random){
+  for(let i=items.length-1;i>0;i--){
+    const j=random(i+1);
+    [items[i],items[j]]=[items[j],items[i]];
+  }
+  return items;
+}
+function candidate(rules,random){
+  const {count,pairs,distinct}=rules;
+  const layers=palette.slice(0,count).repeat(capacity).split('');
+  // One fewer adjacent pair adds a colour boundary that must be broken.
+  for(let i=0;i<160;i++){
+    shuffle(layers,random);
+    let joined=0, tops=0;
+    for(let k=0;k<layers.length;k+=4){
+      const a=layers[k],b=layers[k+1],c=layers[k+2],d=layers[k+3];
+      joined+=(a===b)+(b===c)+(c===d);
+      if(joined>pairs || (a===b&&b===c) || (b===c&&c===d))break;
+      if(distinct)tops|=1<<palette.indexOf(d);
+    }
+    if(joined!==pairs)continue;
+    if(distinct){
+      let exposed=0;
+      while(tops){tops&=tops-1;exposed++}
+      if(exposed<distinct)continue;
+    }
+    const full=layers.join('').match(/..../g);
+    if(full.some(s=>/(.)\1\1/.test(s)))continue;
+    return full.concat('','');
+  }
+}
+// Cap search work, not the number of levels. The reserve seeds are verified
+// with the same move rules. Permute colours AND positions (and their solution).
+const reserves=[
+  [[1,2,3],[1,2,3],[1,3,4]], [[1,2,3],[1,2,3],[1,2,3]],
+  [[3,4,9],[4,7,8],[1,2,3]], [[2,4,6],[1,2,3],[1,2,3]],
+  [[2,3,4],[1,4,5],[1,2,3]], [[4,5,14],[2,3,4],[5,7,14]],
+  [[4,9,11],[4,6,8],[1,9,10]]
+];
+function verifiedRoute(start){
+  const path=solve(start,280);
+  if(!path)return null;
+  let b=start;
+  for(const [from,to] of path){
+    if(complete(b[from]))return null;
+    b=moved(b,from,to);
+    if(!b)return null;
+  }
+  return won(b)?path:null;
+}
+function reserveBoard({count,pairs},random){
+  const seeds=reserves[count-10][pairs];
+  const fixed={count,pairs,distinct:pairs?0:Math.ceil(.8*count)};
+  const raw=candidate(fixed,boardRandom('reserve-'+seeds[random(seeds.length)]));
+  const route=verifiedRoute(raw);
+  const order=shuffle(Array.from({length:count},(_,i)=>i),random).concat(count,count+1);
+  const names=shuffle(palette.slice(0,count).split(''),random);
+  const start=order.map(i=>raw[i].replace(/./g,c=>names[palette.indexOf(c)]));
+  return {start,route:route.map(pair=>pair.map(i=>order.indexOf(i)))};
+}
+function puzzleFor(n){
+  if(n<=levels.length)return {start:levels[n-1].slice(),route:null};
+  const rules=levelRules(n),random=boardRandom(n);
+  for(let i=0;i<9;i++){
+    const start=candidate(rules,random);
+    if(!start)continue;
+    const route=verifiedRoute(start);
+    if(route)return {start,route};
+  }
+  return reserveBoard(rules,random);
+}
+
 const $=id=>document.getElementById(id);
 const area=$('arena'), panel=$('panel'), ctx=$('glass').getContext('2d');
 const TAU=Math.PI*2;
@@ -430,7 +555,14 @@ const colors={
   C:['하늘','#32c8ff','#108cde','#84eaff','■'],
   S:['은색','#dadff0','#a3aec9','#fcfcff','✚'],
   V:['보라','#b16af7','#9143ce','#d197ff','☾'],
-  Y:['노랑','#ffe654','#edb719','#fff99a','★']
+  Y:['노랑','#ffe654','#edb719','#fff99a','★'],
+  T:['청록','#1dd9ba','#0a9f98','#78fae2','⬟'],
+  K:['갈색','#a25d35','#713417','#cf9764','✿'],
+  N:['남회색','#424c6a','#1d2746','#7887a8','◯'],
+  L:['연두','#c6ed35','#8ebe1b','#edff8d','⬢'],
+  D:['진초록','#137f51','#075537','#46b278','▼'],
+  A:['살구','#ffc4a6','#ec927b','#ffe0c5','♣'],
+  F:['자주','#cc32bf','#911897','#ef88ed','✖']
 };
 const inner=new Path2D('M-26 10H26V186A26 26 0 0 1 -26 186Z');
 const outer=new Path2D('M-31 11H31V186A31 31 0 0 1 -31 186Z');
@@ -486,9 +618,9 @@ function liquid(g,s,amount,a,idx){
         const x=-19+38*rand(),y=h+9+(n-k)*22*rand(),r=.68+rand()*1.36;
         oval(g,x,y,r,r,'#ffffff35');oval(g,x-.2*r,y-.4*r,r*.42,r*.34,'#ffffff5a');
       }
-      if(prefs.marks){
-        g.font='bold 20px sans-serif';g.textAlign='center';g.textBaseline='middle';
-        g.fillStyle=s[k]==='B'||s[k]==='V'?'#fff':'#1c1b47bf';g.fillText(c[4],0,h+21);
+      if(level>levels.length ? prefs.endlessMarks : prefs.marks){
+        g.font=level>levels.length?'bold 26px sans-serif':'bold 20px sans-serif';g.textAlign='center';g.textBaseline='middle';
+        g.fillStyle='BVKNDF'.includes(s[k])?'#fff':'#1c1b47bf';g.fillText(c[4],0,h+21);
       }
     }
   }
@@ -540,29 +672,43 @@ let level=1, board, historyList=[], extra=0, selected=-1, hintTarget=-1, positio
 // Commit moves in tap order. Animations hold only their own two tubes.
 const activePours=[];
 function locked(i){return activePours.some(p=>p.from===i || p.to===i)}
-const prefs={sound:true,marks:false,motion:!matchMedia('(prefers-reduced-motion: reduce)').matches};
+const prefs={sound:true,marks:false,endlessMarks:true,motion:!matchMedia('(prefers-reduced-motion: reduce)').matches};
 const records={},saves={};
+// Boards are immutable. Keep a known solution along its path, including after Undo.
+const routes=new WeakMap();
+function rememberStep(b,out,i,j){
+  const plan=routes.get(b);
+  if(plan?.length && plan[0][0]===i && plan[0][1]===j)routes.set(out,plan.slice(1));
+}
 try{
   const data=JSON.parse(localStorage.getItem(storeKey));
   if(data) {
-    if(Number.isInteger(data.level)&&levels[data.level-1])level=data.level;
+    level=levelId(data.level)??1;
     for(const key in prefs) if(typeof data.prefs?.[key]==='boolean')prefs[key]=data.prefs[key];
-    levels.forEach((_,i)=>{
-      const n=i+1;
-      if(Number.isInteger(data.records?.[n]) && data.records[n]>0)records[n]=data.records[n];
-      if(Array.isArray(data.saves?.[n]))saves[n]=data.saves[n];
-    });
+    for(const [id,best] of Object.entries(data.records||{})){
+      if(levelId(id)!==null && Number.isSafeInteger(best) && best>0)records[id]=best;
+    }
+    for(const [id,replay] of Object.entries(data.saves||{})){
+      if(levelId(id)!==null && id<=levels.length && Array.isArray(replay))saves[id]=replay;
+    }
   }
 }catch{}
 // A shared level link opens that level without erasing progress on any board.
 const levelURL=new URL(location.href);
-const requestedLevel=Number(levelURL.searchParams.get('level'));
-const linkedLevel=Number.isInteger(requestedLevel)&&requestedLevel>=1&&requestedLevel<=levels.length;
+const requestedLevel=levelId(levelURL.searchParams.get('level'));
+const linkedLevel=requestedLevel!==null;
 if(linkedLevel)level=requestedLevel;
 function save(){
-  saves[level]=[extra,historyList.map(s=>s.move)];
-  try{localStorage.setItem(storeKey,JSON.stringify({level,prefs,saves,records}));$('notice').textContent=''}
-  catch{$('notice').textContent='브라우저 저장이 꺼져 있어요. 이번 화면에서만 이어 할 수 있어요.'}
+  const replay=[extra,historyList.map(s=>s.move)];
+  if(level<=levels.length)saves[level]=replay;
+  try{
+    // Store generated replays separately. No need to rewrite thousands of old moves.
+    if(level>levels.length && (extra || historyList.length || localStorage.getItem(storeKey+'.'+level))){
+      localStorage.setItem(storeKey+'.'+level,JSON.stringify(replay));
+    }
+    localStorage.setItem(storeKey,JSON.stringify({level,prefs,saves,records}));
+    $('notice').textContent='';
+  }catch{$('notice').textContent='저장 공간을 확인해 주세요. 진행 기록을 저장하지 못했어요.'}
 }
 function restore(n,reset=false){
   level=n;selected=hintTarget=-1;historyList=[];extra=0;
@@ -570,16 +716,22 @@ function restore(n,reset=false){
     levelURL.searchParams.set('level',String(level));
     try{history.replaceState(history.state,'',levelURL.href)}catch{}
   }
-  board=levels[level-1].slice();
-  if(!reset && saves[n]){
-    const [more,moves]=saves[n];
+  const puzzle=puzzleFor(n);
+  board=puzzle.start;
+  let replay=saves[n];
+  if(!reset && n>levels.length){
+    try{replay=JSON.parse(localStorage.getItem(storeKey+'.'+n))}catch{}
+  }
+  if(puzzle.route)routes.set(board,puzzle.route);
+  if(!reset && Array.isArray(replay)){
+    const [more,moves]=replay;
     if([0,1,2].includes(more) && Array.isArray(moves)){
       extra=more;board.push(...Array(more).fill(''));
       for(const move of moves) {
         if(!Array.isArray(move) || move.length!==2 || move.some(v=>!Number.isInteger(v)||v<0||v>=board.length))break;
         const out=moved(board,...move);
         if(!out)break;
-        historyList.push({move,board});board=out;
+        rememberStep(board,out,...move);historyList.push({move,board});board=out;
       }
     }
   }
@@ -615,12 +767,14 @@ function layout(){
   const bounds=area.getBoundingClientRect();
   const count=board.length,wide=H<=540&&W/H>=1.2;
   const oneRow=((count<=4 && H/W<1.36) || (wide&&W/count>=46)) && W/count>44;
-  const first=oneRow?count:Math.ceil(count/2), rows=oneRow?[first]:[first,count-first];
-  const margin=W<600?.944:.91;
-  const scale=Math.min(1.5,bounds.height/(oneRow?242:497),margin*W/(first*(W<600?102:108)));
+  const rowCount=oneRow?1:(count>=12 && H>W*1.29 ? 3:2);
+  const rows=Array.from({length:rowCount},(_,i)=>Math.floor(count/rowCount)+(i<count%rowCount?1:0));
+  const first=rows[0], margin=W<600?.944:.91;
+  const scale=Math.min(1.5,bounds.height/(oneRow?242:rowCount===2?497:756),margin*W/(first*(W<600?102:108)));
   const pitch=Math.min(W*margin/first,scale*(wide?142:149),Math.max(105,W*(first===2?.355:first===3?.27:.19)));
-  const gap=oneRow?0:Math.min(scale*107,Math.max(36*scale,(bounds.height-450*scale)*.76));
-  const y0=bounds.top-rect.top+(bounds.height-rows.length*224*scale-gap)/2;
+  const free=bounds.height-rowCount*224*scale;
+  const gap=oneRow?0:Math.min(scale*107,Math.max(36*scale,free*.76/(rowCount-1)));
+  const y0=bounds.top-rect.top+(free-(rowCount-1)*gap)/2;
   positions=[];
   for(let r=0;r<rows.length;r++){
     for(let j=0;j<rows[r];j++){
@@ -662,7 +816,8 @@ function tell(text,warning=false) {
 }
 function render(text){
   $('levelName').textContent='레벨 '+level;
-  $('moves').textContent=historyList.length;$('total').textContent=levels[level-1].length-2;
+  $('levelName').className=String(level).length>=7?'longNumber':'';
+  $('moves').textContent=historyList.length;$('total').textContent=board.length-2-extra;
   $('finished').textContent=board.filter((s,i)=>!locked(i)&&complete(s)).length;
   $('undo').disabled=!historyList.length;
   $('extra').disabled=extra===2 || won(board);$('remain').textContent=2-extra;
@@ -710,12 +865,12 @@ function undo(){
 }
 function suggest(){
   if(activePours.length || won(board))return;
-  const path=solve(board);
+  const path=routes.get(board)||solve(board);
   if(!path?.length){
     selected=hintTarget=-1;render();
     tell(path===null?'여기선 풀 수 없어요. 이전 수를 되돌려 보세요.':'풀이를 찾기 어려워요. 한 수 되돌려 보세요.',true);return;
   }
-  [selected,hintTarget]=path[0];bubble();
+  routes.set(board,path);[selected,hintTarget]=path[0];bubble();
   render((selected+1)+'번 병에서 '+(hintTarget+1)+'번 병으로 '+colors[topOf(board[selected])][0]+' 물약을 부어요.');
 }
 
@@ -726,7 +881,7 @@ function pour(from,to){
   const source=prev[from],before=prev[to].length,n=next[to].length-before;
   selected=hintTarget=-1;
   historyList.push({move:[from,to],board:prev});
-  board=next;
+  rememberStep(prev,next,from,to);board=next;
   if(won(board))records[level]=Math.min(historyList.length,records[level]||Infinity);
   save();
   if(!prefs.motion){bubble('pour');finishPour(to);return}
@@ -805,31 +960,62 @@ panel.addEventListener('click',e=>{
   const b=panel.getBoundingClientRect();
   if(e.clientX<b.left||e.clientX>b.right||e.clientY<b.top||e.clientY>b.bottom)panel.close();
 });
+function openLevel(n){
+  panel.close();
+  restore(n);
+  if(won(board))victory();
+}
 function levelMenu(){
   if(activePours.length)return;
-  const list=levels.map((_,i)=>{
-    const n=i+1;
-    return '<button class="level'+(n===level?' current':'')+(records[n]?' solved':'')+'" aria-label="레벨 '+n+(records[n]?', 완료, 최고 기록 '+records[n]+'회':'')+(level===n?', 현재 레벨':'')+'">'+n+'</button>';
-  }).join('');
-  show('레벨 선택','<p>전체 '+levels.length+'개 중 <strong>'+Object.keys(records).length+'개</strong>를 완성했어요.</p><div class="levels">'+list+'</div><p>처음이라면 <strong>레벨 1</strong>부터 시작해 보세요.</p>');
-  [...panel.querySelectorAll('.level')].forEach((el,i)=>{
-    el.onclick=()=>{panel.close();restore(i+1);if(won(board))victory()};
-  });
+  let start=pageStart(level);
+  show('레벨 선택','<p class="countNote">지금까지 <strong>'+Object.keys(records).length+'개</strong> 완성 · 31단계부터 무한 도전</p>'+
+    '<div class="pageNav"><button class="secondary" id="prevPage">이전 30개</button><strong id="range" aria-live="polite"></strong><button class="secondary" id="nextPage">다음 30개</button></div>'+
+    '<div id="levelList" class="levels"></div>'+
+    '<form id="jump"><input id="goNumber" type="text" inputmode="numeric" autocomplete="off" placeholder="레벨 번호 입력" aria-label="이동할 레벨 번호" required><button class="primary" type="submit">바로 가기</button></form>');
+  function refresh(){
+    const end=offsetLevel(start,29),digits=String(end).length;
+    $('range').textContent=start+'–'+end;
+    $('prevPage').disabled=start===1;
+    const list=$('levelList');
+    list.className='levels'+(digits>=5?' dense':'')+(digits>=7?' wideNumbers':'');
+    list.replaceChildren();
+    for(let i=0;i<30;i++){
+      const n=offsetLevel(start,i),btn=document.createElement('button');
+      btn.className='level'+(n===level?' current':'')+(records[n]?' solved':'');
+      btn.textContent=n;
+      btn.setAttribute('aria-label','레벨 '+n+(records[n]?', 완료, 최고 기록 '+records[n]+'회':'')+(level===n?', 현재 레벨':''));
+      if(n===level)btn.setAttribute('aria-current','true');
+      btn.onclick=()=>openLevel(n);
+      list.appendChild(btn);
+    }
+  }
+  $('prevPage').onclick=()=>{if(start!==1){start=offsetLevel(start,-30);refresh()}};
+  $('nextPage').onclick=()=>{start=offsetLevel(start,30);refresh()};
+  const input=$('goNumber');
+  input.oninput=()=>input.setCustomValidity('');
+  $('jump').onsubmit=e=>{
+    e.preventDefault();
+    const n=levelId(input.value.trim().replace(/^0+/,''));
+    if(n===null){input.setCustomValidity('1 이상의 레벨 번호를 입력하세요.');input.reportValidity();return}
+    openLevel(n);
+  };
+  refresh();
 }
 function victory(){
   show('완성','<svg class="cup" viewBox="0 0 80 76" fill="none"><path d="M17 13H4Q4 39 25 38M63 13H76Q76 39 55 38" stroke="#ffd884" stroke-width="6"/><path d="M37 45h6v18H37Z" fill="#fcad44"/><path d="M15 6H65Q64 50 40 50Q16 50 15 6Z" fill="#ffd262"/><path d="M14 6h52M24 69h32" stroke="#ffe995" stroke-width="8" stroke-linecap="round"/><path d="M40 12l4 10 11 1-9 7 3 10-9-6-9 6 3-10-9-7 11-1Z" fill="#fff9cb"/></svg>'+
   '<h2 id="panelTitle">레벨 '+level+' 완성!</h2><p>이동 <strong>'+historyList.length+'회</strong> · 최고 기록 <strong>'+records[level]+'회</strong></p>'+
-  '<div class="twins"><button id="replay" class="secondary">다시 도전</button><button id="next" class="primary">'+(level===levels.length?'레벨 선택':'다음 레벨')+'</button></div>','win');
-  $('next').onclick=()=>{panel.close();if(level===levels.length)levelMenu();else {restore(level+1);if(won(board))victory()}};
+  '<div class="twins"><button id="replay" class="secondary">다시 도전</button><button id="next" class="primary">다음 레벨</button></div>','win');
+  $('next').onclick=()=>openLevel(offsetLevel(level,1));
   $('replay').onclick=()=>{panel.close();restore(level,true)};
 }
 function help(){
   if(activePours.length)return;
   show('게임 방법','<p>한 병에 <strong>같은 색 물약 4칸</strong>을 모으세요. 모든 물약을 색깔별로 나누면 성공이에요.</p><p class="line">먼저 옮길 병을 누르고, <strong>빈 병</strong>이나 <strong>맨 위가 같은 색인 병</strong>을 누르세요. 이어진 같은 색은 빈칸만큼 함께 이동해요. 물약을 붓는 중에도 <strong>다른 두 병</strong>을 눌러 동시에 옮길 수 있어요.</p>'+
-  '<p class="line">막히면 힌트로 다음 수를 확인하세요. 빈 병은 한 판에 두 번까지 추가할 수 있어요.</p>'+
+  '<p class="line">막히면 힌트를 보거나 빈 병을 두 번까지 추가하세요. <strong>31단계부터</strong> 새 퍼즐이 끝없이 이어져요. 이 구간은 색을 구별하기 쉽도록 기호를 기본으로 표시해요.</p>'+
   '<div class="line"><button class="opt" role="switch" id="marks">색깔마다 기호 표시<span></span></button><button class="opt" role="switch" id="motion">물 붓기 애니메이션<span></span></button></div><p>진행 기록은 이 브라우저에 저장돼요. 방문 통계에는 게임 코드와 당일 첫 방문 구분만 보내요.</p>');
-  for(const key of ['marks','motion']){
-    const el=$(key);
+  for(const id of ['marks','motion']){
+    const key=id==='marks'&&level>levels.length?'endlessMarks':id;
+    const el=$(id);
     el.setAttribute('aria-checked',prefs[key]);
     el.onclick=()=>{prefs[key]=!prefs[key];el.setAttribute('aria-checked',prefs[key]);paint();save()};
   }
@@ -845,7 +1031,9 @@ $('reset').onclick=()=>{
 $('undo').onclick=undo;
 $('extra').onclick=()=>{
   if(activePours.length||extra>=2||won(board))return;
+  const plan=routes.get(board);
   board=board.concat('');extra++;selected=hintTarget=-1;
+  if(plan)routes.set(board,plan);
   bubble();render('빈 병을 하나 더 놓았어요.');save();
 };
 $('sound').onclick=()=>{prefs.sound=!prefs.sound;soundToggle();save();bubble()};
