@@ -244,12 +244,12 @@
       "name": "학교 진급 및 분반 편성 종합 시스템",
       "emoji": "🏫",
       "category": "학급편성",
-      "url": "https://classassign.netlify.app/",
-      "manageUrl": "https://app.netlify.com/sites/classassign/deploys",
+      "url": "https://class-assign-b4b0b.web.app/",
+      "manageUrl": "https://github.com/jthyup/classassign",
       "updated": "",
       "status": "active",
       "pinned": true,
-      "memo": "Netlify에서 운영 중인 사용 버전. 아래 '다른 버전'은 Claude에서 만든 작업본.",
+      "memo": "Firebase Hosting에서 운영 중입니다. ‘다른 버전’은 Claude에서 만든 작업본입니다.",
       "versions": [
         { "label": "Claude 작업본 (최신)", "url": "https://claude.ai/artifact/47VJfpvckPkqqj8ziSE5ub", "date": "2026-11-20" },
         { "label": "학교 서식 출력", "url": "https://claude.ai/artifact/A8uB3839BLQhb6oCJHvRiN", "date": "2026-11-09" },
@@ -660,6 +660,26 @@ function countVisit(app) {
     return true;
   }
 
+  // Replace only the old stock values of the moved card. Each edited field stays as is.
+  function updateJinkup(list) {
+    var app = list.apps.find(function (a) { return a.id === "jinkup"; });
+    if (!app) return false;
+    var changed = false;
+    if (/^https:\/\/classassign\.netlify\.app\/?$/.test(app.url)) {
+      app.url = "https://class-assign-b4b0b.web.app/";
+      changed = true;
+    }
+    if (/^https:\/\/app\.netlify\.com\/sites\/classassign\/deploys\/?$/.test(app.manageUrl)) {
+      app.manageUrl = "https://github.com/jthyup/classassign";
+      changed = true;
+    }
+    if (app.memo === "Netlify에서 운영 중인 사용 버전. 아래 '다른 버전'은 Claude에서 만든 작업본.") {
+      app.memo = "Firebase Hosting에서 운영 중입니다. ‘다른 버전’은 Claude에서 만든 작업본입니다.";
+      changed = true;
+    }
+    return changed;
+  }
+
   // Add the planner once to existing lists. Keep personal edits and later removals.
   function addNewStudent(list) {
     if (list.newstudentAdded) return false;
@@ -683,6 +703,7 @@ function countVisit(app) {
     if (local && Array.isArray(local.apps) && !same(local, EMBED)) {
       data = local;
       var updated = updateSisu(data);
+      if (updateJinkup(data)) updated = true;
       if (addNewStudent(data)) updated = true;
       if (syncPublished(data)) updated = true;
       // Add the new game once while preserving locally edited cards and order.
@@ -971,7 +992,7 @@ function countVisit(app) {
     file.text().then(function (txt) {
       var d = JSON.parse(txt);
       if (!d || !Array.isArray(d.apps)) throw new Error("bad");
-      if (confirm("백업 파일의 앱 " + d.apps.length + "개로 지금 목록을 바꿀까요?")) { updateSisu(d); addNewStudent(d); syncPublished(d); data = d; save(); toast("불러왔어요"); }
+      if (confirm("백업 파일의 앱 " + d.apps.length + "개로 지금 목록을 바꿀까요?")) { updateSisu(d); updateJinkup(d); addNewStudent(d); syncPublished(d); data = d; save(); toast("불러왔어요"); }
     }).catch(function () { alert("백업 파일을 읽지 못했어요."); }).finally(function () { e.target.value = ""; });
   });
   $("q").addEventListener("input", function (e) { query = e.target.value.trim(); render(); });
