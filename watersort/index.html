@@ -536,7 +536,10 @@ function drawTube(pos,s,i,options={}) {
 }
 
 const storeKey='starlight-potions.save.1';
-let level=1, board, historyList=[], extra=0, selected=-1, hintTarget=-1, busy=false, positions=[], soundCtx;
+let level=1, board, historyList=[], extra=0, selected=-1, hintTarget=-1, positions=[], soundCtx;
+// Commit moves in tap order. Animations hold only their own two tubes.
+const activePours=[];
+function locked(i){return activePours.some(p=>p.from===i || p.to===i)}
 const prefs={sound:true,marks:false,motion:!matchMedia('(prefers-reduced-motion: reduce)').matches};
 const records={},saves={};
 try{
@@ -629,10 +632,10 @@ function layout(){
   }
   paint();
 }
-function paint(skip1=-1,skip2=-1) {
+function paint(now=performance.now()) {
   ctx.clearRect(0,0,W,H);
   board.forEach((s,i)=>{
-    if(skip1===i || skip2===i)return;
+    if(locked(i))return;
     const chosen=selected===i, target=hintTarget===i || (hintTarget<0 && selected>=0 && quantity(board,selected,i)>0);
     drawTube(positions[i],s,i,{highlight:chosen,lift:chosen?-17:0,target});
     if(hintTarget>=0 && (chosen||target)) {
@@ -645,8 +648,11 @@ function paint(skip1=-1,skip2=-1) {
       ctx.restore();
     }
   });
+  // Clear just once per frame, then composite every moving pair on the same board.
+  for(const p of activePours)drawPour(p,now);
 }
 function firstTip(){
+  if(activePours.length && won(board))return '마지막 물약을 붓고 있어요.';
   return won(board)?'모든 색을 모았어요! 결과를 보려면 병을 눌러요.':'옮길 물약이 든 병을 선택하세요.';
 }
 function tell(text,warning=false) {
@@ -657,7 +663,7 @@ function tell(text,warning=false) {
 function render(text){
   $('levelName').textContent='레벨 '+level;
   $('moves').textContent=historyList.length;$('total').textContent=levels[level-1].length-2;
-  $('finished').textContent=board.filter(complete).length;
+  $('finished').textContent=board.filter((s,i)=>!locked(i)&&complete(s)).length;
   $('undo').disabled=!historyList.length;
   $('extra').disabled=extra===2 || won(board);$('remain').textContent=2-extra;
   $('hint').disabled=won(board);
@@ -671,12 +677,13 @@ function render(text){
   board.forEach((s,i)=>{
     const el=area.children[i], detail=!s?'비어 있음':(complete(s)?'완성, ':'위에서부터 ')+s.split('').reverse().map(c=>colors[c][0]).join(', ');
     el.setAttribute('aria-label',(i+1)+'번 병, '+detail);
+    el.disabled=locked(i);
     el.setAttribute('aria-pressed',i===selected);
   });
   layout();tell(text||firstTip());
 }
 function choose(i) {
-  if(busy || panel.open)return;
+  if(panel.open || locked(i) || (activePours.length && won(board)))return;
   if(won(board)){victory();return}
   if(i===selected){selected=hintTarget=-1;render();return}
   if(selected>=0 && quantity(board,selected,i)){pour(selected,i);return}
@@ -684,20 +691,25 @@ function choose(i) {
   if(complete(board[i])){tell('이미 한 가지 색으로 완성한 병이에요.',true);return}
   const different=selected>=0;
   selected=i;hintTarget=-1;bubble();
-  const color=colors[topOf(board[i])][0];
-  if(!board.some((_,j)=>quantity(board,i,j))){
-    render(color+' 물약을 옮길 곳이 없어요. 다른 병을 골라요.');return;
+  render(selectionTip(different));
+}
+function selectionTip(different=false){
+  const color=colors[topOf(board[selected])][0];
+  if(!board.some((_,j)=>!locked(j)&&quantity(board,selected,j))){
+    return board.some((_,j)=>quantity(board,selected,j))
+      ? '받을 병에 물약을 붓고 있어요. 잠시만 기다려요.'
+      : color+' 물약을 옮길 곳이 없어요. 다른 병을 골라요.';
   }
-  render(different?(i+1)+'번 병을 선택했어요. 빛나는 병에 부어 보세요.':color+' 물약을 받을 병을 선택하세요.');
+  return different?(selected+1)+'번 병을 선택했어요. 빛나는 병에 부어 보세요.':color+' 물약을 받을 병을 선택하세요.';
 }
 function undo(){
-  if(busy|| !historyList.length)return;
+  if(activePours.length || !historyList.length)return;
   const prev=historyList.pop().board;
   board=prev.concat(Array(board.length-prev.length).fill(''));
   selected=hintTarget=-1;render();save();bubble();
 }
 function suggest(){
-  if(busy||won(board))return;
+  if(activePours.length || won(board))return;
   const path=solve(board);
   if(!path?.length){
     selected=hintTarget=-1;render();
@@ -708,53 +720,77 @@ function suggest(){
 }
 
 function pour(from,to){
-  const prev=board, next=moved(board,from,to);
-  if(!next||busy)return;
-  const n=quantity(board,from,to), c=colors[topOf(prev[from])];
+  if(locked(from)||locked(to))return;
+  const prev=board, next=moved(prev,from,to);
+  if(!next)return;
+  const source=prev[from],before=prev[to].length,n=next[to].length-before;
   selected=hintTarget=-1;
   historyList.push({move:[from,to],board:prev});
   board=next;
   if(won(board))records[level]=Math.min(historyList.length,records[level]||Infinity);
   save();
-  function finish(){
-    busy=false;
-    render();
-    if(won(board)){bubble('win');victory()}
-    else if(complete(board[to])){bubble();tell(c[0]+' 물약을 다 모았어요!')}
-    else if(!board.some((s,i)=>s&&!complete(s)&&board.some((t,j)=>(t||runLength(s)!==s.length)&&quantity(board,i,j))))tell('옮길 곳이 없어요. 되돌리거나 빈 병을 추가해요.',true);
+  if(!prefs.motion){bubble('pour');finishPour(to);return}
+
+  // Stagger nearby spouts vertically so both streams stay visible.
+  const B=positions[to];
+  const nearby=activePours.filter(p=>{
+    const other=positions[p.to];
+    return other.y===B.y && Math.abs(other.x-B.x)<340*B.scale;
+  });
+  let lane=0;
+  while(nearby.some(p=>p.lane===lane))lane++;
+  activePours.push({from,to,source,before,n,lane,start:performance.now(),duration:218+58*n,sounded:false});
+  render();
+  if(activePours.length===1)requestAnimationFrame(animatePours);
+}
+function finishPour(to){
+  // A different source may already be selected when this pair lands.
+  if(selected>=0){
+    render(selectionTip());
+    return;
   }
-  if(!prefs.motion){bubble('pour');finish();return}
-  busy=true;
-  let sounded=false;
-  const start=performance.now(),duration=218+58*n;
+  render();
+  if(activePours.length)return;
+  if(won(board)){bubble('win');victory()}
+  else if(complete(board[to])){bubble();tell(colors[topOf(board[to])][0]+' 물약을 다 모았어요!')}
+  else if(!board.some((s,i)=>s&&!complete(s)&&board.some((t,j)=>(t||runLength(s)!==s.length)&&quantity(board,i,j))))tell('옮길 곳이 없어요. 되돌리거나 빈 병을 추가해요.',true);
+}
+function animatePours(now){
+  let landed=-1;
+  for(let i=activePours.length-1;i>=0;i--){
+    const p=activePours[i];
+    if(now-p.start<p.duration+347)continue;
+    landed=p.to;
+    activePours.splice(i,1);
+  }
+  if(landed<0)paint(now);
+  else finishPour(landed);
+  if(activePours.length)requestAnimationFrame(animatePours);
+}
+function drawPour(p,now){
+  const {from,to,source,before,n,start,duration,lane}=p;
+  const t=Math.max(0,now-start),c=colors[topOf(source)];
   const ease=t=>t*t*(3-2*t), clip=t=>Math.max(0,Math.min(1,t));
-  const direction=positions[to].x>W*.5?1:-1;
-  function frame(now){
-    const t=now-start;
-    if(t>=duration+347){finish();return}
-    const q=ease(clip((t-164)/duration));
-    const lift=ease(clip(t/164))*ease(clip((duration+347-t)/183));
-    const A=positions[from],B=positions[to],k=B.scale;
-    const amount=prev[from].length-n*q;
-    const a=direction*spillAngle(amount)*lift;
-    const lipX=B.x,lipY=B.y-39*k;
-    const x=A.x+(lipX-k*(direction*26*Math.cos(a)-10*Math.sin(a))-A.x)*lift;
-    const y=A.y+(lipY-k*(direction*26*Math.sin(a)+10*Math.cos(a))-A.y)*lift-((t<164?17*(1-lift):0)+Math.sin(lift*Math.PI)*24)*k;
-    paint(from,to);
-    drawTube(B,next[to],to,{amount:prev[to].length+q*n,done:false});
-    if(q>0&&q<1){
-      if(!sounded){sounded=true;bubble('pour')}
-      const w=Math.min(1,q*18,(1-q)*18)*8*k;
-      const end=B.y+k*(base-(prev[to].length+q*n)*river);
-      ctx.beginPath();ctx.moveTo(lipX,lipY);ctx.lineTo(lipX,end);
-      ctx.strokeStyle=c[1];ctx.lineWidth=w;ctx.stroke();
-      ctx.strokeStyle=c[3];ctx.lineWidth=.32*w;ctx.stroke();
-      oval(ctx,lipX,end,w*1.3,2*k,c[3]);
-    }
-    drawTube({x,y,scale:k},prev[from],from,{amount,a,flying:true,done:false});
-    requestAnimationFrame(frame);
+  const q=ease(clip((t-164)/duration));
+  const lift=ease(clip(t/164))*ease(clip((duration+347-t)/183));
+  const A=positions[from],B=positions[to],k=B.scale;
+  const direction=B.x>W*.5?1:-1;
+  const amount=source.length-n*q;
+  const a=direction*spillAngle(amount)*lift;
+  const lipX=B.x,lipY=B.y-39*k-Math.min(lane*78*k,Math.max(0,B.y-108*k));
+  const x=A.x+(lipX-k*(direction*26*Math.cos(a)-10*Math.sin(a))-A.x)*lift;
+  const y=A.y+(lipY-k*(direction*26*Math.sin(a)+10*Math.cos(a))-A.y)*lift-((t<164?17*(1-lift):0)+Math.sin(lift*Math.PI)*24)*k;
+  drawTube(B,board[to],to,{amount:before+q*n,done:false});
+  if(q>0&&q<1){
+    if(!p.sounded){p.sounded=true;bubble('pour')}
+    const w=Math.min(1,q*18,(1-q)*18)*8*k;
+    const end=B.y+k*(base-(before+q*n)*river);
+    ctx.beginPath();ctx.moveTo(lipX,lipY);ctx.lineTo(lipX,end);
+    ctx.strokeStyle=c[1];ctx.lineWidth=w;ctx.stroke();
+    ctx.strokeStyle=c[3];ctx.lineWidth=.32*w;ctx.stroke();
+    oval(ctx,lipX,end,w*1.3,2*k,c[3]);
   }
-  requestAnimationFrame(frame);
+  drawTube({x,y,scale:k},source,from,{amount,a,flying:true,done:false});
 }
 
 function show(title,content,cls=''){
@@ -770,7 +806,7 @@ panel.addEventListener('click',e=>{
   if(e.clientX<b.left||e.clientX>b.right||e.clientY<b.top||e.clientY>b.bottom)panel.close();
 });
 function levelMenu(){
-  if(busy)return;
+  if(activePours.length)return;
   const list=levels.map((_,i)=>{
     const n=i+1;
     return '<button class="level'+(n===level?' current':'')+(records[n]?' solved':'')+'" aria-label="레벨 '+n+(records[n]?', 완료, 최고 기록 '+records[n]+'회':'')+(level===n?', 현재 레벨':'')+'">'+n+'</button>';
@@ -788,8 +824,8 @@ function victory(){
   $('replay').onclick=()=>{panel.close();restore(level,true)};
 }
 function help(){
-  if(busy)return;
-  show('게임 방법','<p>한 병에 <strong>같은 색 물약 4칸</strong>을 모으세요. 모든 물약을 색깔별로 나누면 성공이에요.</p><p class="line">먼저 옮길 병을 누르고, <strong>빈 병</strong>이나 <strong>맨 위가 같은 색인 병</strong>을 누르세요. 이어진 같은 색은 빈칸만큼 함께 이동해요.</p>'+
+  if(activePours.length)return;
+  show('게임 방법','<p>한 병에 <strong>같은 색 물약 4칸</strong>을 모으세요. 모든 물약을 색깔별로 나누면 성공이에요.</p><p class="line">먼저 옮길 병을 누르고, <strong>빈 병</strong>이나 <strong>맨 위가 같은 색인 병</strong>을 누르세요. 이어진 같은 색은 빈칸만큼 함께 이동해요. 물약을 붓는 중에도 <strong>다른 두 병</strong>을 눌러 동시에 옮길 수 있어요.</p>'+
   '<p class="line">막히면 힌트로 다음 수를 확인하세요. 빈 병은 한 판에 두 번까지 추가할 수 있어요.</p>'+
   '<div class="line"><button class="opt" role="switch" id="marks">색깔마다 기호 표시<span></span></button><button class="opt" role="switch" id="motion">물 붓기 애니메이션<span></span></button></div><p>진행 기록은 이 브라우저에 저장돼요. 방문 통계에는 게임 코드와 당일 첫 방문 구분만 보내요.</p>');
   for(const key of ['marks','motion']){
@@ -801,21 +837,21 @@ function help(){
 $('help').onclick=help;
 $('levels').onclick=levelMenu;
 $('reset').onclick=()=>{
-  if(busy)return;
+  if(activePours.length)return;
   if(!historyList.length&&!extra){restore(level,true);tell('처음 배치예요. 옮길 병을 선택하세요.');return}
   show('레벨 '+level+' 다시 시작','<p>지금까지 옮긴 물약과 추가한 병을 처음 상태로 되돌릴까요?</p><div class="twins"><button class="secondary" id="cancel">계속하기</button><button class="primary" id="confirm">다시 시작</button></div>');
   $('cancel').onclick=()=>panel.close();$('confirm').onclick=()=>{panel.close();restore(level,true)};
 };
 $('undo').onclick=undo;
 $('extra').onclick=()=>{
-  if(busy||extra>=2||won(board))return;
+  if(activePours.length||extra>=2||won(board))return;
   board=board.concat('');extra++;selected=hintTarget=-1;
   bubble();render('빈 병을 하나 더 놓았어요.');save();
 };
 $('sound').onclick=()=>{prefs.sound=!prefs.sound;soundToggle();save();bubble()};
 $('hint').onclick=suggest;
 document.addEventListener('keydown',e=>{
-  if(busy||panel.open||e.altKey||e.metaKey||e.ctrlKey||e.repeat)return;
+  if(panel.open||e.altKey||e.metaKey||e.ctrlKey||e.repeat)return;
   if(e.key==='Escape'){selected=hintTarget=-1;render()}
   else if(e.key.toLowerCase()==='z')undo();
   else if(e.key.toLowerCase()==='h')suggest();
