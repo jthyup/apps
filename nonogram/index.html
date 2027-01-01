@@ -53,10 +53,12 @@
 
 <link rel="icon" href="star.svg">
 <link rel="preload" as="font" href="jua.woff2" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="game.css?v=2">
+<link rel="stylesheet" href="game.css?v=3">
 <script src="logic.js?v=2" defer></script>
 <script src="puzzles.js?v=2" defer></script>
-<script src="game.js?v=2" defer></script>
+<script src="../arcade/identity.js?v=1" defer></script>
+<script src="sync.js?v=1" defer></script>
+<script src="game.js?v=3" defer></script>
 </head>
 <body>
 <a class="skip" href="#board">퍼즐로 이동</a>
@@ -81,6 +83,7 @@
   <symbol id="next" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7" stroke-width="3"/></symbol>
   <symbol id="flask" viewBox="0 0 24 24"><path d="M8 3h8m-6 0v6a7 7 0 1 0 4 0V3M5 15q4 1 7 0t7 0"/></symbol>
 </defs></svg>
+<p id="connecting" hidden role="status">별빛오락실에서 기록을 불러오고 있어요…</p>
 <div class="game">
   <picture>
     <source media="(max-aspect-ratio: 2/3)" srcset="phone.webp">
@@ -89,6 +92,7 @@
   <header>
     <h1><button id="switcher" aria-label="별빛 네모로직 · 게임 모음 열기" aria-haspopup="dialog"><img src="star.svg" alt="" width="46" height="46"><span><b>별빛</b> 네모로직</span><svg class="ico"><use href="#down"/></svg></button></h1>
     <nav aria-label="게임 메뉴">
+      <button class="glass" id="login" aria-label="별빛오락실 로그인" title="별빛오락실 로그인"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="7" r="4"/><path d="M4 21v-1c0-8 16-8 16 0v1"/></svg><span>로그인</span></button>
       <button class="glass" id="levels" aria-label="단계 선택 및 그림 도감" aria-haspopup="dialog"><svg class="ico"><use href="#menu"/></svg><span>단계 선택</span></button>
       <button class="glass" id="sound" aria-label="효과음" aria-pressed="true"><svg class="ico"><use href="#speaker"/></svg></button>
       <button class="glass" id="help" aria-label="게임 방법" aria-haspopup="dialog" title="게임 방법"><svg class="ico"><use href="#question"/></svg></button>

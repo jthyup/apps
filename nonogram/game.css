@@ -255,3 +255,27 @@ body:has(dialog.paused[open]) #board{visibility:hidden}
   header{top:3px}
   .glass{height:40px}
 }
+#connecting{position:fixed;inset:0;display:grid;place-items:center;z-index:3;background:#0f1d45;font-size:18px}
+#connecting[hidden]{display:none}
+#login{width:auto;min-width:46px;position:relative;font-size:17px;padding:0 14px;gap:6px}
+#login span{max-width:6em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#login[data-cloud]:after{content:"";position:absolute;right:0;bottom:0;width:10px;height:10px;border-radius:50%;background:#75efcf;border:2px solid #162147}
+#login[data-cloud=busy]:after{background:#ffe58c}
+#login[data-cloud=error]:after{background:#fd736b}
+#bring,#hall,#logout,#local,#drop{margin-top:10px}
+#player{overflow-wrap:anywhere}
+@media(max-width:1100px),(max-height:560px){
+  #login{padding:0;width:44px;min-width:0}
+  #login span{display:none}
+}
+@media(max-width:400px){
+  #switcher{gap:3px;font-size:19px}
+  #switcher .ico{display:none}
+  #login,.glass,#levels{width:40px;height:40px}
+  nav{gap:4px}
+}
+@media(max-width:350px){#switcher img{display:none}}
+@media(max-height:560px) and (min-aspect-ratio:5/4){
+  #levels{grid-column:auto;width:44px}
+  #levels span{display:none}
+}

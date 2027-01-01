@@ -1,4 +1,4 @@
-(() => {
+(async () => {
 'use strict';
 const $=id=>document.getElementById(id);
 const board=$('board'), squares=$('squares'), panel=$('panel'), content=$('content');
@@ -10,12 +10,26 @@ const format=ms=>{
   const t=Math.floor(ms/1000);
   return (t>=3600?Math.floor(t/3600)+':':'')+pad(Math.floor(t/60)%60)+':'+pad(t%60);
 };
+let cloud=null,offline=false;
+Arcade.watch(()=>cloud?.account.uid);
+if(Arcade.session().uid){
+  const shell=document.querySelector('.game');
+  shell.inert=true;
+  $('connecting').hidden=false;
+  try{cloud=await PuzzleSave.open()}catch{offline=true}
+  $('connecting').hidden=true;
+  shell.inert=false;
+}
 function read(k) {
+  if(cloud)return cloud.values[k]??null;
+  if(offline)return memory[k]??null;
   if(Object.hasOwn(memory,k))return memory[k];
   try {return JSON.parse(localStorage.getItem(prefix+k));} catch {return null;}
 }
 let storageWarning=false;
 function write(k,value) {
+  if(cloud)return cloud.put(k,value);
+  if(offline){memory[k]=value;return}
   try {localStorage.setItem(prefix+k,JSON.stringify(value));delete memory[k];}
   catch {memory[k]=value;storageWarning=true;}
 }
@@ -64,9 +78,9 @@ function save() {
 setInterval(showTime,250);
 setInterval(()=>{if(ticking&&!drag)save();},5000);
 document.addEventListener('visibilitychange',()=>{
-  if(document.hidden){endDrag();freeze();save();}else resume();
+  if(document.hidden){endDrag();freeze();save();cloud?.flush();}else resume();
 });
-window.addEventListener('pagehide',()=>{endDrag();freeze();save();});
+window.addEventListener('pagehide',()=>{endDrag();freeze();save();cloud?.flush();});
 window.addEventListener('pageshow',resume);
 
 function cat(){
@@ -115,7 +129,7 @@ function openGame(size,number,fresh=false){
   if(key){endDrag();freeze();save();}
   clearTimeout(winTimer);
   n=size;index=number;key=n+'-'+index;game=Logic.puzzle(albums[n][index].slice(1));
-  let data=read(key);
+  let data=cloud?structuredClone(read(key)):read(key);
   record=Number.isFinite(data?.record)?data.record:null;
   if(fresh||!Array.isArray(data?.marks)||data.marks.length!==n*n||data.marks.some(v=>![-1,0,1].includes(v))) data=null;
   marks=data?.marks||startingMarks();
@@ -442,7 +456,7 @@ panel.addEventListener('pointerdown',e=>{
 });
 const btn=(id,text,primary=true)=>'<button id="'+id+'" class="'+(primary?'mainbtn':'subbtn')+'">'+text+'</button>';
 $('switcher').onclick=()=>{
-  modal('switch','게임 모음','<div class="links"><a href="../watersort/">'+icon('flask')+'별빛 물약실'+icon('next')+'</a><a href="../">'+icon('menu')+'내 웹앱 모음'+icon('next')+'</a></div>');
+  modal('switch','별빛오락실','<div class="links"><a href="../arcade/">'+icon('grid')+'별빛오락실 홈'+icon('next')+'</a><a href="../watersort/"> '+icon('flask')+'별빛 물약실'+icon('next')+'</a><a href="../">'+icon('menu')+'내 웹앱 모음'+icon('next')+'</a></div>');
 };
 $('help').onclick=()=>{
   modal('help','게임 방법',
@@ -453,7 +467,7 @@ $('help').onclick=()=>{
     '<p>여러 칸은 한 번에 쓸어서 칠해요. 같은 도구로 다시 누르면 지워져요. 오른쪽 클릭은 X예요.</p>'+
     (n>=20?'<p><b>확대</b>하면 칸이 커져요. 왼쪽 위 미니맵을 누르거나 숫자를 끌면 다른 곳으로 이동해요. <b>전체</b>를 누르면 한눈에 볼 수 있어요.</p>':'')+
     (n===10&&index===0?'<p>첫 퍼즐은 몇 칸을 미리 표시해 뒀어요. 10이 적힌 가로줄을 모두 칠해 보세요.</p>':'')+
-    '<details><summary>키보드 조작과 기록 저장</summary><p>'+$('keys').textContent+'</p><p>시간은 첫 조작부터 흘러요. 단계별 진행 상황과 최고 기록은 이 브라우저에 저장돼요.</p></details>'+
+    '<details><summary>키보드 조작과 기록 저장</summary><p>'+$('keys').textContent+'</p><p>시간은 첫 조작부터 흘러요. 로그인하면 두 게임을 같은 계정으로 이어 할 수 있어요. 비회원 기록은 이 브라우저에만 남아요.</p></details>'+
     btn('gotit','퍼즐 풀기'));
   $('gotit').onclick=()=>panel.close();
 };
@@ -505,8 +519,76 @@ function showWin(celebrate){
   $('replay').onclick=()=>openGame(n,index,true);
   $('view').onclick=()=>panel.close();
 }
+function importGuest(){
+  let total=0;
+  for(const size of sizes)for(let j=0;j<albums[size].length;j++){
+    const k=size+'-'+j,prior=read(k);
+    if(prior?.started||prior?.record!=null)continue;
+    let d;
+    try{d=JSON.parse(localStorage.getItem(prefix+k))}catch{}
+    if(!d||!(d.started||d.record!=null)||!Array.isArray(d.marks)||d.marks.length!==size*size||d.marks.some(v=>![-1,0,1].includes(v)))continue;
+    const view={zoomed:!!d.view?.zoomed,x:Number(d.view?.x)||0,y:Number(d.view?.y)||0};
+    cloud.values[k]={marks:d.marks,elapsed:Number(d.elapsed)||0,record:Number.isFinite(d.record)?d.record:null,started:true,won:!!d.won,history:[],view};
+    total++;
+  }
+  if(total){
+    cloud.queue();
+    key=null;openGame(n,index);
+  }else panel.close();
+  notice(total?total+'개 단계의 기록을 가져왔어요.':'가져올 새 기록이 없어요.');
+}
+function profileMenu(){
+  if(offline){
+    modal('center','계정 연결 확인','<p>기록을 불러오지 못했어요. 연결을 확인하고 다시 시도해 주세요. 이 상태에서 플레이한 내용은 저장되지 않아요.</p>'+btn('retry','다시 시도')+btn('drop','로그아웃하고 비회원으로 하기',false));
+    $('retry').onclick=()=>location.reload();
+    $('drop').onclick=signOut;
+    return;
+  }
+  if(!cloud){location.href='../watersort/?account=nonogram';return}
+  if(cloud.conflict){
+    modal('center','이어갈 기록 선택','<p>다른 기기에서도 네모로직을 플레이했어요. 선택한 쪽의 전체 네모로직 기록이 남고 다른 쪽은 사라져요.</p>'+btn('remote','서버 기록 사용')+btn('local','이 기기 기록 사용',false));
+    $('remote').onclick=()=>cloud.useRemote();
+    $('local').onclick=async()=>{if(await cloud.useLocal())panel.close();else profileMenu()};
+    return;
+  }
+  modal('center','별빛오락실 계정','<h3 id="player"></h3><p id="syncStatus" role="status"></p>'+
+    btn('sync','지금 저장')+btn('bring','비회원 기록 가져오기',false)+btn('hall','별빛오락실 홈',false)+btn('logout','로그아웃',false));
+  $('player').textContent=cloud.account.name;
+  $('syncStatus').textContent=cloud.status;
+  $('sync').onclick=async()=>{save();cloud.queue();await cloud.flush();if(cloud.conflict)profileMenu()};
+  $('bring').onclick=()=>{
+    modal('center','네모로직 기록 가져오기','<p>내 계정에서 아직 시작하지 않은 단계만 이 브라우저의 비회원 기록으로 채워요. 공용 기기라면 본인 기록인지 확인해 주세요.</p>'+btn('accept','가져오기')+btn('cancel','취소',false));
+    $('accept').onclick=importGuest;
+    $('cancel').onclick=profileMenu;
+  };
+  $('hall').onclick=()=>leave('../arcade/');
+  $('logout').onclick=signOut;
+}
+async function signOut(){
+  if(cloud){save();if(!await cloud.flush()){profileMenu();return}}
+  try{await Arcade.logout();if(cloud)cloud.closed=true;location.reload()}
+  catch{modal('center','로그아웃 실패','<p>연결을 확인하고 다시 시도해 주세요.</p>')}
+}
+async function leave(href){
+  save();
+  if(await cloud.flush())location.href=href;
+  else profileMenu();
+}
+$('login').onclick=profileMenu;
+if(cloud){
+  $('login').querySelector('span').textContent=cloud.account.name;
+  cloud.state(cloud.conflict?'저장 기록 확인 필요':cloud.status,!!cloud.conflict);
+  content.addEventListener('click',e=>{
+    const link=e.target.closest('.links a');
+    if(!link||e.ctrlKey||e.metaKey)return;
+    e.preventDefault();
+    leave(link.href);
+  });
+}
+
 const query=new URLSearchParams(location.search),last=read('last');
 let size=sizes.includes(Number(query.get('size')))?Number(query.get('size')):sizes.includes(last?.[0])?last[0]:10;
 let level=query.has('level')?Number(query.get('level'))-1:size===last?.[0]?last[1]:0;
 openGame(size,Number.isInteger(level)&&albums[size][level]?level:0);
+if(offline||cloud?.conflict)profileMenu();
 })();

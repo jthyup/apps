@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 166" fill="none">
+<defs>
+ <linearGradient id="glass"><stop stop-color="#aef9ff" stop-opacity=".7"/><stop offset=".45" stop-color="#9fe9ff" stop-opacity=".13"/><stop offset="1" stop-color="#93b4ff" stop-opacity=".58"/></linearGradient>
+ <path id="bottle" d="M-17 0v95a17 17 0 0 0 34 0V0Z" fill="url(#glass)" stroke="#e0fbff" stroke-width="3"/>
+ <g id="shine"><rect x="-22" y="-4" width="44" height="9" rx="4.5" fill="#7faaca" stroke="#ecfdff" stroke-width="3"/><path d="M-11 13v16m0 6v54q0 10 5 12" stroke="#fff" opacity=".67" stroke-linecap="round" stroke-width="4"/><circle cx="6" cy="54" r="3.5" fill="#fff" opacity=".6"/><circle cx="2" cy="61" r="2" fill="#fff" opacity=".5"/></g>
+</defs>
+<g fill="#ffe892"><path id="star" d="M29 49q2 12 11 13-9 2-11 13-2-11-11-13 9-1 11-13"/><use href="#star" transform="translate(186 -32) scale(.8)"/><use href="#star" transform="translate(198 77) scale(.7)"/><circle cx="62" cy="22" r="3"/><circle cx="211" cy="96" r="3"/><circle cx="38" cy="115" r="2"/></g>
+<g transform="translate(65 37) rotate(-14)">
+<use href="#bottle"/><path d="M-14 79h28v15a14 14 0 0 1-28 0Z" fill="#af82ff"/><path d="M-14 52h28v29h-28Z" fill="#ff88a9"/><path d="M-14 27q8-5 15-1t13 0v28h-28Z" fill="#ffd374"/>
+<path d="M-14 27q8-5 15-1t13 0" stroke="white" stroke-opacity=".6" stroke-width="3"/><use href="#shine"/>
+</g>
+<g transform="translate(128 24) rotate(0)">
+<use href="#bottle"/><path d="M-14 79h28v15a14 14 0 0 1-28 0Z" fill="#ff79ab"/><path d="M-14 52h28v29h-28Z" fill="#8c74fc"/><path d="M-14 27q8-5 15-1t13 0v28h-28Z" fill="#44ebda"/>
+<path d="M-14 27q8-5 15-1t13 0" stroke="white" stroke-opacity=".6" stroke-width="3"/><use href="#shine"/>
+</g>
+<g transform="translate(191 37) rotate(14)">
+<use href="#bottle"/><path d="M-14 79h28v15a14 14 0 0 1-28 0Z" fill="#44ebda"/><path d="M-14 52h28v29h-28Z" fill="#ffd374"/><path d="M-14 27q8-5 15-1t13 0v28h-28Z" fill="#ab87ff"/>
+<path d="M-14 27q8-5 15-1t13 0" stroke="white" stroke-opacity=".6" stroke-width="3"/><use href="#shine"/>
+</g>
+<use href="#star" fill="#fff7ce" transform="translate(67 51) scale(1.3)"/>
+</svg>

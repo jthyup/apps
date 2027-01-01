@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b173e">
+<title>별빛오락실 · 물약실과 네모로직</title>
+<script data-visit="daily">
+;(function countVisit(app) {
+  if (location.origin !== "https://jthyup.github.io" || window.top !== window.self) return;
+  const pref = 'webapps.ownerBrowser.v1';
+  const hub = 'https://jthyup.github.io/';
+  const action = /^#visits-(on|off|open)$/.exec(location.hash || '');
+  // Only a first-party navigation from the hub can copy the counting preference.
+  // It conveys no permissions. Bookmarks, messages and copied links cannot activate it.
+  if (action && location.origin + '/' !== hub && document.referrer === hub) {
+    let ok = false;
+    try {
+      if (action[1] === 'off') localStorage.removeItem(pref);
+      else localStorage.setItem(pref, '1');
+      ok = (localStorage.getItem(pref) === '1') === (action[1] !== 'off');
+    } catch (_) {}
+    if (action[1] !== 'open') {
+      location.replace(hub + 'apps/browser/#' + (ok ? 'saved-' : 'failed-') + app);
+      return;
+    }
+    try { history.replaceState(history.state, '', location.pathname + location.search); } catch (_) {}
+  }
+  const day = new Date(Date.now() + 32400000).toISOString().slice(0, 10);
+  let flag = 'x';
+  try {
+    const own = localStorage.getItem(pref) === '1';
+    const marker = (own ? 'webapps.ownerDay.' : 'webapps.visitDay.') + app;
+    const first = localStorage.getItem(marker) !== day;
+    flag = own ? (first ? 'a' : 'b') : (first ? '1' : '0');
+    if (first) localStorage.setItem(marker, day);
+  } catch (_) {}
+  try {
+    fetch('https://script.google.com/macros/s/AKfycbwq8pvlROUkCB3asi0UHsEmHmn8yJ4CjTAwVN1h3V0uhTgCYheWX498G4smT03p6HdX/exec', {
+      method: 'POST', mode: 'no-cors', credentials: 'omit', referrerPolicy: 'no-referrer',
+      keepalive: true, body: app + ':' + flag
+    }).catch(function () {});
+  } catch (_) {}
+})("v4");
+</script>
+
+<meta name="description" content="별빛 물약실과 별빛 네모로직을 한 계정으로 이어서 즐기세요. 로그인 없이도 모든 퍼즐을 풀 수 있어요.">
+<link rel="icon" href="../nonogram/star.svg">
+<link rel="preload" href="../nonogram/jua.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="hall.css?v=1">
+<script src="identity.js?v=1" defer></script>
+<script src="hall.js?v=1" defer></script>
+</head>
+<body>
+<picture><source media="(max-aspect-ratio:2/3)" srcset="../nonogram/phone.webp"><img id="night" src="../nonogram/night.webp" alt=""></picture>
+<header>
+<a class="back" href="../"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg>내 웹앱 모음</a>
+<button id="account"><svg viewBox="0 0 24 24"><circle cx="12" cy="7" r="4"/><path d="M4 21v-1c0-8 16-8 16 0v1"/></svg><span id="who">로그인</span></button>
+</header>
+<main>
+<h1><span>별빛</span>오락실</h1>
+<p id="intro" aria-live="polite">한 번 로그인하면 두 게임 모두 이어서 할 수 있어요.</p>
+<div class="games">
+<a class="game" id="water" href="../watersort/">
+  <img src="water.svg" width="256" height="166" alt="">
+  <div><h2>별빛 물약실</h2><p id="waterText">같은 색 물약을 한 병에 모아 보세요.</p></div>
+  <span class="play"><span>게임 시작</span><svg viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></svg></span>
+</a>
+<a class="game" id="puzzle" href="../nonogram/">
+  <img src="pixel.svg" width="256" height="166" alt="">
+  <div><h2>별빛 네모로직</h2><p id="puzzleText">숫자에 맞춰 숨은 그림을 찾으세요.</p></div>
+  <span class="play"><span>게임 시작</span><svg viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></svg></span>
+</a>
+</div>
+</main>
+<footer><span id="scope">비회원 기록은 이 브라우저에 저장돼요.</span><a href="../watersort/?account=privacy">개인정보 처리방침</a></footer>
+<dialog aria-labelledby="title">
+  <button id="close" aria-label="닫기">×</button>
+  <h2 id="title">내 계정</h2>
+  <p id="details"></p>
+  <a id="manage" href="../watersort/?account=manage">계정 관리</a>
+  <button id="out">로그아웃</button>
+</dialog>
+</body>
+</html>
