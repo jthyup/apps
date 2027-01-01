@@ -394,6 +394,30 @@ dialog h2{overflow-wrap:anywhere;word-break:break-all}
 #panel.race .rankRow span:last-child{min-width:58px}
 #panel.race .rankRow.self{color:#91ffe7}
 @media(max-width:370px){#panel .idBand strong{font-size:17px}.race .idBand{padding:11px 10px}#copyNumber{font-size:13px;padding:7px}.clubTabs button{font-size:14px}#panel .rankRow{font-size:13px}#panel.race .rankRow{gap:4px}}
+#panel.race .idBand>div:first-child{min-width:0}
+#panel.race .idBand #myAlias{color:#fff;font-weight:750;font-size:16px;overflow-wrap:anywhere}
+#panel.race .idBand strong{letter-spacing:.13em;font-size:21px}
+.profileTools{display:flex;flex-direction:column;gap:4px}
+#panel.race .profileTools button,#nickSave{color:#dce8ff;font-size:13px;padding:7px 10px;font-weight:700;border-radius:10px;min-height:33px;white-space:nowrap}
+#panel.race #copyNumber,#nickSave{background:#45589d}
+#nickForm{text-align:left;margin:12px 0 6px}
+#nickForm div{display:flex;align-items:center;gap:8px}
+#nickForm label{font-size:14px;font-weight:700;display:block;margin-bottom:6px}
+#nickForm input{border:1px solid #93ace691;border-radius:13px;background:#101c4e;color:white;font:inherit;font-size:16px;line-height:1.4;padding:10px 12px;min-width:0;width:100%;user-select:text;-webkit-user-select:text}
+#nickForm small{display:block;margin-top:7px;color:#cfdbff;font-size:13px;line-height:1.6}
+#panel #nickError{font-size:14px;color:#ffb9c0;margin:6px 0}
+#nickError:empty{display:none}
+#numberForm #numberInput{width:100%;font-weight:700;letter-spacing:.35em;font-variant-numeric:tabular-nums;font-size:20px;padding-left:calc(8px + .35em)}
+#numberInput::placeholder{color:#8797ce}
+#panel #profileHint{margin:7px 0 0;font-size:13px;color:#d1deff}
+#numberForm #profileCard{background:linear-gradient(115deg,#234d66,#233567);border:1px solid #75d3c5a6;padding:12px 10px;margin:10px auto 0;border-radius:14px;gap:10px}
+#profileIcon{background:linear-gradient(145deg,#a5f6db,#80d1ff);color:#14324f;width:38px;height:38px;line-height:38px;text-align:center;flex:none;border-radius:50%;font-size:18px;font-weight:850}
+#profileCard span:nth-child(2),.roster span{min-width:0;overflow-wrap:anywhere;text-align:left;flex:1}
+#profileName{font-size:16px;color:white}
+#profileNumber,.roster small{color:#bbd8f5;display:block;font-size:12px;font-weight:500;line-height:1.6}
+#panel.race #sendInvite{font-size:14px;padding:8px 12px;white-space:nowrap;min-height:37px;margin:0;width:auto}
+#panel .approveFriend{color:#123848;background:#94ebd4}
+@media(max-width:365px){#numberForm #profileCard{gap:6px;padding:10px 7px}#profileIcon{width:30px;height:30px;line-height:30px;font-size:16px}#panel.race #sendInvite{padding:7px 8px}#profileName{font-size:14px}#profileNumber{font-size:11px}}
 </style>
 </head>
 <body>
@@ -446,9 +470,9 @@ dialog h2{overflow-wrap:anywhere;word-break:break-all}
     <p>기기 기록은 브라우저의 사이트 데이터를 삭제할 때까지 남습니다. 사이트 데이터 전체 삭제 시 같은 주소의 다른 웹앱 기록도 사라질 수 있습니다. 비회원 기록은 회원 탈퇴와 별개입니다.</p>
     <h3>점수와 친구 순위</h3>
     <p>단계와 병 개수별 최고 풀이를 진행 기록과 함께 저장합니다. 최소 이동은 기기에서 계산합니다. 이전 방식의 결과 링크로는 친구가 연결되지 않으며 과거에 받은 기록은 해당 브라우저에만 남습니다.</p>
-    <p><strong>선택 기능</strong> 친구 순위에 참여하는 회원은 별도 동의 후 고유 친구 번호와 회원 식별자(UID), 연결 목록, 단계와 병 개수별 최고 이동 횟수를 Google LLC의 싱가포르 Firebase Realtime Database에 암호화된 통신으로 전송합니다. 연결과 실시간 순위 비교를 위해 번호를 만들거나 변경할 때와 친구 등록·기록 갱신 시 처리합니다. 친구 기능을 끄거나 회원 탈퇴 시 삭제합니다. 거부해도 개인 저장을 이용할 수 있습니다.</p>
-    <p><strong>공유 범위</strong> 참여 회원이 정확한 번호를 입력하면 상대 계정의 내부 식별자를 확인할 수 있습니다. 번호를 등록하는 즉시 두 회원이 서로 연결되며, 별도 수락 없이 게임용 별명, 내부 식별자, 단계와 병 개수별 최고 이동 횟수를 순위 비교에 이용합니다. 아이디, 이메일, 풀이 순서, 다른 친구 목록은 공유하지 않습니다. 신뢰하는 사람에게만 번호를 알려 주세요.</p>
-    <p>친구 추가 · 관리에서 연결을 끊으면 양쪽의 연결 정보가 삭제되고 서로의 순위를 볼 수 없습니다. 이전 번호를 통한 재등록을 막으려면 내 번호를 바꾸세요. 친구 기능을 꺼도 개인 저장 기록은 유지됩니다.</p>
+    <p><strong>선택 기능</strong> 친구 순위에 별도 동의하면 계정 식별자(UID), 무작위 게임 전용 식별자, 6자리 번호, 닉네임, 친구 요청 및 연결 목록, 단계와 병 개수별 최고 이동 횟수를 Google LLC의 싱가포르 Firebase Realtime Database에 암호화된 통신으로 전송합니다. 참여·검색·프로필 변경·친구 관리·기록 갱신 시 처리합니다. 반복 조회 제한을 위해 마지막으로 검색한 번호와 시각 한 건을 저장하고 다음 검색으로 덮어씁니다. 친구 기능을 끄거나 회원 탈퇴 시 위 정보를 삭제합니다. 거부해도 개인 저장을 이용할 수 있습니다.</p>
+    <p><strong>공유 범위</strong> 참여 회원이 6자리 번호를 입력하면 닉네임과 게임 전용 식별자를 조회할 수 있습니다. 친구 요청을 주고받는 두 사람도 서로의 닉네임과 게임 전용 식별자를 확인할 수 있습니다. 수락 후에는 단계별·병 개수별 최고 이동 횟수를 서로의 순위에 반영합니다. 로그인 아이디, 이메일, 계정 UID, 풀이 순서, 다른 친구 목록은 공개하지 않습니다. 닉네임에는 개인정보를 넣지 마세요.</p>
+    <p>친구 추가 · 관리에서 요청을 취소·거절하거나 친구를 끊으면 양쪽의 해당 요청·연결이 삭제됩니다. 연결을 끊으면 서로의 순위를 볼 수 없습니다. 번호를 바꿔도 기존 요청과 친구는 유지됩니다. 친구 기능을 꺼도 개인 저장 기록은 유지됩니다.</p>
     <h3>계정을 이용할 때</h3>
     <p><strong>목적과 근거</strong> 이용자가 동의한 범위에서 본인 확인, 계정 관리와 기기 간 이어하기에 사용합니다. 동의를 거절하거나 철회하면 계정 저장을 이용할 수 없지만 비회원 플레이는 가능합니다.</p>
     <p><strong>아이디 방식</strong> 게임 아이디, 아이디로 만든 가상 이메일, 비밀번호를 인증에 사용합니다. 비밀번호 원문은 게임 저장소에 저장하지 않습니다. 실제 이름 대신 별명을 써 주세요.</p>
@@ -1624,14 +1648,14 @@ function removeLocalRanks(badge){
 // Friend numbers and scores live outside the encrypted game slot.
 // Only the player's account subscribes to their number. Friend-specific
 // listeners are attached for one level at a time while the dialog is visible.
-const validNumber=n=>typeof n==='string'&&/^[0-9]{12}$/.test(n);
+const validNumber=n=>typeof n==='string'&&/^[0-9]{6}$/.test(n);
 const validRace=k=>/^[1-9][0-9]{0,511}-[pm][012]$/.test(k);
 function makeNumber(){
   let digits='';
-  while(digits.length<12)for(const b of randomBytes(16))if(b<250)digits+=b%10;
-  return digits.slice(0,12);
+  while(digits.length<6)for(const b of randomBytes(16))if(b<250)digits+=b%10;
+  return digits.slice(0,6);
 }
-function showNumber(code){return code.match(/.{4}/g).join(' ')}
+
 function friendName(uid){
   // A game-only label, independent of the user's email, name and shareable number.
   let seed=73;
@@ -1663,7 +1687,9 @@ function watchClub(u){
   }));
   s.stops.push(fb.D.onValue(friendRef('friendNo/'+u.id),snap=>{
     if(!activeClub(s))return;
-    s.no=validNumber(snap.val())?snap.val():null;s.error=false;
+    const profile=snap.val();
+    s.no=validNumber(profile?.code)&&validTag(profile?.tag)?profile.code:null;
+    s.tag=s.no?profile.tag:null;s.error=false;
     if(s.changing)return;
     if(scene?.s===s)rankView(scene.r,scene.tab,scene.n,scene.more);
     if(s.no&&s.online)syncScores(s);
@@ -1673,43 +1699,85 @@ function watchClub(u){
     if(scene?.s===s)rankView(scene.r);
   }));
 }
-async function changeNumber(s){
+async function changeNumber(s,nick){
   requireOnline(s);
-  const id=s.u.id,old=s.no;
-  for(let attempt=0;attempt<4;attempt++){
+  const uid=s.u.id,old=s.no,tag=s.tag||'t'+asHex(randomBytes(16));
+  if(!old&&!validNick(nick))throw Error('nick');
+  for(let attempt=0;attempt<8;attempt++){
     const code=makeNumber();
     if(code===old)continue;
-    const updates={['friendNo/'+id]:code,['friendIds/'+code]:id};
+    const updates={['friendNo/'+uid]:{code,tag},['friendIds/'+code]:tag};
     if(old)updates['friendIds/'+old]=null;
+    else{updates['friendNick/'+tag]=nick;updates['friendTags/'+tag]=uid}
     try{
       await inTime(fb.D.update(friendRef(),updates));
-      if(activeClub(s))s.no=code;
+      if(activeClub(s)){s.no=code;s.tag=tag}
       return;
     }catch(e){
       if(!activeClub(s)||!String(e.code).toLowerCase().includes('permission'))throw e;
-      const current=await inTime(fb.D.get(friendRef('friendNo/'+id)));
-      if(current.val()!==old)throw Error('changed');
+      const current=await inTime(fb.D.get(friendRef('friendNo/'+uid)));
+      if((current.val()?.code||null)!==old)throw Error('changed');
     }
   }
   throw Error('number');
 }
-async function connectNumber(s,code){
+const validNick=name=>typeof name==='string'&&/^[가-힣a-zA-Z0-9_-]{2,12}$/.test(name)&&/[가-힣a-zA-Z]/.test(name);
+const validTag=id=>typeof id==='string'&&/^t[a-f0-9]{32}$/.test(id);
+const delayLookup=ms=>new Promise(resolve=>setTimeout(resolve,ms));
+async function lookupFriend(s,code,current=()=>true){
   requireOnline(s);
   if(!validNumber(code))throw Error('format');
   if(s.no===code)throw Error('self');
-  const id=s.u.id,peer=(await inTime(fb.D.get(friendRef('friendIds/'+code)))).val();
-  if(!peer)throw Error('unknown');
-  if(peer===id)throw Error('self');
-  requireOnline(s);
-  const exists=(await inTime(fb.D.get(friendRef('friendLinks/'+id+'/'+peer)))).exists();
-  if(exists)throw Error('duplicate');
-  requireOnline(s);
-  await inTime(fb.D.update(friendRef(),linkPatch(id,peer,code)));
-  return peer;
+  // The server permits the last exact lookup only. Serialize quick edits locally.
+  const {D}=fb;
+  const prior=s.searching;
+  const search=(async()=>{
+    if(prior)await prior.catch(()=>{});
+    const gap=(s.nextSearch||0)-Date.now();
+    if(gap>0)await delayLookup(gap);
+    if(!current())return;
+    requireOnline(s);
+    for(let attempt=0;attempt<2;attempt++){
+      try{
+        await inTime(D.set(friendRef('friendLookup/'+s.u.id),{code,at:D.serverTimestamp()}));
+        s.nextSearch=Date.now()+1030;
+        break;
+      }catch(e){
+        if(attempt||!String(e.code).toLowerCase().includes('permission'))throw e;
+        await delayLookup(1100);
+        if(!current())return;
+        requireOnline(s);
+      }
+    }
+    if(!current())return;
+    const id=(await inTime(D.get(friendRef('friendIds/'+code)))).val();
+    if(!validTag(id))throw Error('unknown');
+    if(id===s.tag)throw Error('self');
+    if(!current())return;
+    const nick=(await inTime(D.get(friendRef('friendNick/'+id)))).val();
+    if(!validNick(nick))throw Error('unknown');
+    return {id,nick,code,at:Date.now()};
+  })();
+  s.searching=search;
+  try{return await search}finally{if(s.searching===search)s.searching=null}
 }
-async function detach(s,peer){
+async function requestFriend(s,profile,current=()=>true){
   requireOnline(s);
-  await inTime(fb.D.update(friendRef(),linkPatch(s.u.id,peer,null)));
+  const {id,code,nick}=profile;
+  if(!validTag(id)||!validNumber(code)||id===s.tag)throw Error('self');
+  if(Date.now()-profile.at>100000){
+    const updated=await lookupFriend(s,code,current);
+    if(!updated||updated.id!==id||updated.nick!==nick)throw Error('changed');
+  }
+  const [alias,index,edge]=await Promise.all(['friendNick/'+id,'friendIds/'+code,'friendLinks/'+s.tag+'/'+id].map(path=>inTime(fb.D.get(friendRef(path)))));
+  if(edge.exists())throw Error('duplicate');
+  if(!current()||index.val()!==id||alias.val()!==nick)throw Error('changed');
+  requireOnline(s);
+  await inTime(fb.D.update(friendRef(),linkPatch(s.tag,id,id)));
+}
+async function answerFriend(s,id,accept){
+  requireOnline(s);
+  await inTime(fb.D.update(friendRef(),linkPatch(s.tag,id,accept?'ok':null)));
 }
 // Security rules require both directions to disappear together. Re-read on
 // concurrent changes; a failed update cannot partially delete an account.
@@ -1717,12 +1785,13 @@ async function eraseClub(uid,removeGame=false){
   const {D,auth}=fb;
   for(let attempt=0;attempt<3;attempt++){
     if(auth.currentUser?.uid!==uid)throw Error('user changed');
-    const no=(await inTime(D.get(friendRef('friendNo/'+uid)))).val();
+    const {code:no,tag}=(await inTime(D.get(friendRef('friendNo/'+uid)))).val()||{};
     const updates={};
     if(no){
-      const links=(await inTime(D.get(friendRef('friendLinks/'+uid)))).val()||{};
-      for(const peer of Object.keys(links))Object.assign(updates,linkPatch(uid,peer,null));
-      updates['friendNo/'+uid]=updates['friendIds/'+no]=updates['friendBest/'+uid]=null;
+      const links=(await inTime(D.get(friendRef('friendLinks/'+tag)))).val()||{};
+      for(const peer of Object.keys(links))Object.assign(updates,linkPatch(tag,peer,null));
+      updates['friendNo/'+uid]=updates['friendIds/'+no]=updates['friendBest/'+tag]=null;
+      updates['friendLookup/'+uid]=updates['friendNick/'+tag]=updates['friendTags/'+tag]=null;
     }
     if(removeGame)updates['games/'+uid]=null;
     if(!Object.keys(updates).length)return;
@@ -1760,11 +1829,11 @@ async function syncScores(s,onlyKey=''){
   if(!activeClub(s)||!s.no||!s.online||s.u.conflict)return;
   if(s.syncing||s.changing){s.dirty=true;return}
   s.syncing=true;
-  const code=s.no,uid=s.u.id;
-  const current=()=>activeClub(s)&&s.no===code&&!s.changing&&s.online&&!s.u.conflict;
+  const code=s.no,tag=s.tag;
+  const current=()=>activeClub(s)&&s.no===code&&s.tag===tag&&!s.changing&&s.online&&!s.u.conflict;
   clearTimeout(s.retry);
   try{
-    const known=onlyKey?{}:(await inTime(fb.D.get(friendRef('friendBest/'+uid)))).val()||{};
+    const known=onlyKey?{}:(await inTime(fb.D.get(friendRef('friendBest/'+tag)))).val()||{};
     if(!current())return;
     if(!onlyKey)await includeOldWins(current);
     const keys=onlyKey?[onlyKey]:Object.keys(personal);
@@ -1772,7 +1841,7 @@ async function syncScores(s,onlyKey=''){
       if(!current())return;
       const value=scoreCandidate(k,personal[k]);
       if(!value||known[k]<=value)continue;
-      await inTime(fb.D.runTransaction(friendRef('friendBest/'+uid+'/'+k),old=>{
+      await inTime(fb.D.runTransaction(friendRef('friendBest/'+tag+'/'+k),old=>{
         if(!current()||old!=null&&old<=value)return;
         return value;
       },{applyLocally:false}));
@@ -1795,7 +1864,9 @@ let scene=null;
 function leaveScores(){
   const v=scene;scene=null;
   if(!v)return;
-  v.stop?.();
+  v.stop?.();clearTimeout(v.lookupTimer);
+  for(const item of v.names.values())item.stop?.();
+  v.names.clear();
   for(const f of v.scores.values())f.off?.();
   v.scores.clear();
 }
@@ -1806,10 +1877,11 @@ function refreshNetwork(s){
   el.textContent=!s.online?'오프라인 · 연결되면 갱신해요':s.syncError?'순위 저장 재시도 중':s.syncing?'최고 기록 동기화 중':'실시간';
   el.className=s.online&&!s.syncError?'liveNow':'';
   if($('friendStart'))$('friendStart').disabled=!s.online||s.changing;
+  if($('profileCard'))renderProfile(scene);
 }
 function raceMessage(msg){if($('rankMsg'))$('rankMsg').textContent=msg}
 function raceError(e){
-  return ({offline:'네트워크에 연결한 뒤 다시 시도해 주세요.',format:'친구 번호 12자리를 입력해 주세요.',unknown:'등록된 번호가 아니에요. 친구가 번호를 바꿨는지 확인해 주세요.',duplicate:'이미 등록한 친구예요.',self:'내 번호는 등록할 수 없어요.',changed:'다른 기기에서 번호가 바뀌었어요. 다시 열어 주세요.',timeout:'응답을 기다리고 있어요. 잠시 뒤 다시 확인해 주세요.'})[e.message]||'변경을 확인하지 못했어요. 연결과 친구 번호를 확인한 뒤 다시 시도해 주세요.';
+  return ({nick:'닉네임 형식을 확인해 주세요.',offline:'네트워크에 연결한 뒤 다시 시도해 주세요.',format:'친구 번호 6자리를 입력해 주세요.',unknown:'등록된 번호가 아니에요. 친구가 번호를 바꿨는지 확인해 주세요.',duplicate:'이미 등록한 친구예요.',self:'내 번호는 등록할 수 없어요.',changed:'프로필이 바뀌었어요. 번호와 닉네임을 다시 확인해 주세요.',timeout:'응답을 기다리고 있어요. 잠시 뒤 다시 확인해 주세요.'})[e.message]||'변경을 확인하지 못했어요. 연결과 친구 번호를 확인한 뒤 다시 시도해 주세요.';
 }
 async function clubAction(v,work,tab='rank'){
   const s=v.s;
@@ -1823,7 +1895,8 @@ async function clubAction(v,work,tab='rank'){
     if(activeClub(s)){
       if(v===scene){
         if(done||old!==s.no)rankView(v.r,tab,v.n,v.more);
-        raceMessage(msg);
+        else renderRoster(v);
+        refreshNetwork(s);raceMessage(msg);
       }
       if(s.no&&(old!==s.no||s.dirty))syncScores(s);
     }
@@ -1848,24 +1921,25 @@ function rankView(r=null,tab='rank',n=r?.n??level,more=r?.more??extra){
   }else if(!s||s.no===undefined){
     body='<p class="loginNote">'+(s?.error?'친구 정보를 불러오지 못했어요.':'친구 정보를 확인하고 있어요…')+'</p><button id="friendRetry" class="textLink">다시 연결</button>';
   }else if(!s.no){
-    body='<p class="loginNote">내 번호를 알려 주거나 친구 번호를 입력하면<br>두 사람의 순위가 함께 갱신돼요.</p>'+
-      '<div class="joinInfo"><strong>친구 순위 참여 동의</strong><p>참여하면 계정 식별자, 친구 번호, 연결 목록, 단계와 추가 병 개수별 최고 이동 횟수를 Firebase에 저장해요. 기존에 조건이 확인된 최고 기록도 포함해요.</p>'+
-      '<p>내 번호를 등록한 회원과 내가 추가한 회원에게 게임용 별명, 내부 회원 식별자와 최고 기록이 공유돼요. 상대의 별도 수락 없이 연결되니 아는 사람에게만 번호를 알려 주세요.</p>'+
-      '<p>연결을 끊으면 서로의 기록을 볼 수 없어요. 친구 기능을 끄거나 탈퇴할 때까지 보관해요. 동의하지 않아도 혼자 플레이하고 저장할 수 있어요.</p></div>'+
-      '<button type="button" class="primary fullWidth" id="friendStart">동의하고 내 번호 만들기</button>';
+    body='<p class="loginNote">게임에서 쓸 닉네임을 정하고 내 번호를 받아요.</p>'+nicknameForm()+
+      '<div class="joinInfo"><strong>친구 순위 참여 동의</strong><p>참여하면 계정 식별자, 게임 전용 식별자, 닉네임, 6자리 번호, 최근 검색 1건의 번호와 시각, 친구 요청·연결, 단계와 추가 병 개수별 최고 이동 횟수를 싱가포르 Firebase에 저장해요. 조건이 확인된 기존 기록도 포함해요.</p>'+
+      '<p>참여 회원이 6자리 번호를 입력하면 닉네임과 게임 전용 식별자를 조회할 수 있어요. 요청 상대에게도 이 정보가 전달돼요. 수락한 친구끼리만 단계별 최고 기록을 공유해요.</p>'+
+      '<p>친구 기능을 끄거나 탈퇴하면 삭제해요. 동의하지 않아도 혼자 플레이하고 저장할 수 있어요.</p></div>'+
+      '<button type="submit" form="nickForm" class="primary fullWidth" id="friendStart">동의하고 내 번호 만들기</button>';
   }else{
-    body='<div class="idBand"><div><span id="myAlias"></span><strong id="myDigits"></strong></div><button id="copyNumber">번호 복사</button></div>'+
+    body='<div class="idBand"><div><span id="myAlias">내 프로필</span><strong id="myDigits"></strong></div><div class="profileTools"><button id="editNick" disabled>닉네임 수정</button><button id="copyNumber">번호 복사</button></div></div>'+nicknameForm()+
       '<div class="clubTabs"><button id="raceTab">단계별 순위</button><button id="manageTab">친구 추가 · 관리</button></div>'+
       '<div id="rankingPane"><form id="raceJump"><button type="button" id="rankPrev" aria-label="이전 단계">‹</button><label>레벨 <input id="rankN" inputmode="numeric" maxlength="512" required aria-label="순위를 볼 레벨"></label><button id="jumpRank">조회</button><button type="button" id="rankNext" aria-label="다음 단계">›</button></form>'+
       '<div class="tubeFilter"><button>기본 병</button><button>추가 1개</button><button>추가 2개</button></div>'+
       '<p id="rankSub" class="modeNote"></p><h3 id="rankTitle" aria-live="polite"></h3><div id="rankList" class="rankList"></div><p id="rankHint" class="modeNote"></p></div>'+
-      '<div id="managePane"><form id="numberForm"><label for="numberInput">친구 번호</label><div><input id="numberInput" type="text" inputmode="numeric" autocomplete="off" placeholder="0000 0000 0000" maxlength="18" required><button class="primary">추가</button></div></form>'+
-      '<p class="modeNote">번호를 등록하면 두 사람 모두 친구가 돼요.</p><div class="roster" id="roster"></div>'+
+      '<div id="managePane"><form id="numberForm"><label for="numberInput">친구 번호</label><input id="numberInput" type="text" inputmode="numeric" autocomplete="off" placeholder="000000" maxlength="12" required>'+
+      '<p id="profileHint" class="modeNote" role="status"></p><div id="profileCard" hidden aria-live="polite"><span id="profileIcon" aria-hidden="true"></span><span><b id="profileName"></b><small id="profileNumber"></small></span><button type="button" id="sendInvite" class="primary" disabled>친구 요청</button></div></form>'+
+      '<div class="roster" id="roster"></div>'+
       '<div class="rankFoot"><button id="rotateNumber">내 번호 바꾸기</button><button id="leaveClub">친구 기능 끄기</button></div></div>'+
       '<div id="clubConfirm" hidden></div>';
   }
   show('친구 순위',title+body+'<p id="rankMsg" role="status"></p><div class="rankFoot"><button id="toWin">'+back+'</button><span id="networkNote"></span></div>','race');
-  const v=scene={r,s,tab,n,more,scores:new Map(),peers:[],loaded:false};
+  const v=scene={r,s,tab,n,more,scores:new Map(),peers:[],loaded:false,links:{},names:new Map(),lookupSeq:0};
   $('toWin').onclick=()=>r?winView(r):panel.close();
   if(!u){$('friendLogin').onclick=ageMenu;return}
   refreshNetwork(s);
@@ -1873,50 +1947,171 @@ function rankView(r=null,tab='rank',n=r?.n??level,more=r?.more??extra){
     $('friendRetry').onclick=()=>{watchClub(u);rankView(r)};
     return;
   }
-  if(!s.no){
-    $('friendStart').onclick=()=>clubAction(v,async()=>{await changeNumber(s);return '친구 번호가 생겼어요.'},'manage');
-    return;
-  }
-  $('myAlias').textContent='내 번호 · '+friendName(u.id);
-  $('myDigits').textContent=showNumber(s.no);
+  prepareNickname(v,!s.no);
+  if(!s.no)return;
+  $('nickForm').hidden=true;
+  $('editNick').onclick=()=>{
+    const form=$('nickForm');
+    form.hidden=!form.hidden;
+    $('editNick').textContent=form.hidden?'닉네임 수정':'수정 취소';
+    if(!form.hidden){$('nickInput').value=v.names.get(s.tag)?.name||'';$('nickInput').focus();$('nickInput').select()}
+  };
+  $('myDigits').textContent=s.no;
+  attachNames(v);
   $('copyNumber').onclick=async()=>{
-    try{await navigator.clipboard.writeText(s.no);if(scene===v)raceMessage('내 번호 12자리를 복사했어요.')}
+    try{await navigator.clipboard.writeText(s.no);if(scene===v)raceMessage('내 번호 6자리를 복사했어요.')}
     catch{if(scene===v)raceMessage('위 번호를 길게 눌러 복사해 주세요.')}
   };
   $('manageTab').onclick=()=>switchPane(v,'manage');
   $('raceTab').onclick=()=>switchPane(v,'rank');
-  $('numberForm').onsubmit=e=>{
-    e.preventDefault();
-    const code=$('numberInput').value.replace(/[\s-]/g,'');
-    clubAction(v,async()=>friendName(await connectNumber(s,code))+' 님과 친구가 됐어요.');
-  };
-  $('rotateNumber').onclick=()=>confirmClub(v,'기존 친구는 유지돼요. 바꾸기 전 번호로는 새 친구를 추가할 수 없어요.','번호 변경',()=>clubAction(v,async()=>{await changeNumber(s);return '새 번호를 만들었어요.'},'manage'));
-  $('leaveClub').onclick=()=>confirmClub(v,'내 번호, 모든 친구 연결, 공유한 최고 기록을 삭제해요. 개인 저장 기록은 유지돼요.','기능 끄기',()=>clubAction(v,async()=>{await eraseClub(u.id);s.no=null;return '친구 기능을 껐어요.'}));
+  setupFriendSearch(v);
+  $('rotateNumber').onclick=()=>confirmClub(v,'친구와 대기 중인 요청은 유지돼요. 이전 번호로는 나를 찾을 수 없어요.','번호 변경',()=>clubAction(v,async()=>{await changeNumber(s);return '새 번호를 만들었어요.'},'manage'));
+  $('leaveClub').onclick=()=>confirmClub(v,'내 번호, 닉네임, 최근 검색, 친구 요청과 연결, 공유한 최고 기록을 삭제해요. 개인 저장 기록은 유지돼요.','기능 끄기',()=>clubAction(v,async()=>{await eraseClub(u.id);s.no=null;return '친구 기능을 껐어요.'}));
   $('rankPrev').onclick=()=>selectRank(v,offsetLevel(v.n,-1),v.more);
   $('rankNext').onclick=()=>selectRank(v,offsetLevel(v.n,1),v.more);
   $('raceJump').onsubmit=e=>{e.preventDefault();selectRank(v,levelId($('rankN').value.trim()),v.more)};
   panel.querySelectorAll('.tubeFilter button').forEach((button,i)=>button.onclick=()=>selectRank(v,v.n,i));
   switchPane(v,tab);
-  v.stop=fb.D.onValue(friendRef('friendLinks/'+u.id),snap=>{
+  v.stop=fb.D.onValue(friendRef('friendLinks/'+s.tag),snap=>{
     if(scene!==v||!activeClub(s))return;
-    v.loaded=true;v.peers=Object.keys(snap.val()||{}).filter(id=>id!==u.id);
+    v.loaded=true;v.links=snap.val()||{};
+    v.peers=Object.keys(v.links).filter(id=>id!==s.tag&&v.links[id]==='ok');
+    attachNames(v);renderProfile(v);
     renderRoster(v);subscribeScores(v);
-  },()=>{if(scene===v){v.peers=[];v.loaded=false;subscribeScores(v);raceMessage('친구 목록을 불러오지 못했어요.')}});
+  },()=>{if(scene===v){v.peers=[];v.links={};v.loaded=false;attachNames(v);renderRoster(v);renderProfile(v);subscribeScores(v);raceMessage('친구 목록을 불러오지 못했어요.')}});
+}
+function nicknameForm(){
+  return '<form id="nickForm"><label for="nickInput">내 닉네임</label><div><input id="nickInput" type="text" autocomplete="off" spellcheck="false" maxlength="12" required placeholder="닉네임을 입력하세요"><button id="nickSave" hidden>저장</button></div><small>한글이나 영문을 넣어 2~12자로 정해 주세요.<br>숫자, 밑줄(_), 하이픈(-)도 쓸 수 있어요.<br>실명이나 연락처는 쓰지 마세요.</small><p id="nickError" role="alert"></p></form>';
+}
+function prepareNickname(v,join){
+  const s=v.s,input=$('nickInput');
+  $('nickSave').hidden=join;
+  input.value=join?friendName(s.u.id).replace(' ',''):v.names.get(s.tag)?.name||'';
+  input.oninput=()=>{$('nickError').textContent=''};
+  if(join)input.onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing){e.preventDefault();$('friendStart').focus()}};
+  $('nickForm').onsubmit=e=>{
+    e.preventDefault();
+    if(join&&e.submitter!==$('friendStart'))return;
+    const nick=input.value.trim();
+    if(!validNick(nick)){
+      $('nickError').textContent='한글이나 영문을 한 글자 이상 넣어 2~12자로 정해 주세요.';
+      input.focus();return;
+    }
+    clubAction(v,async()=>{
+      if(join){await changeNumber(s,nick);return '내 친구 번호가 생겼어요.'}
+      await inTime(fb.D.set(friendRef('friendNick/'+s.tag),nick));
+      return '닉네임을 저장했어요.';
+    },join?'manage':v.tab);
+  };
+}
+function renderProfile(v){
+  if(scene!==v||!$('profileCard'))return;
+  const p=v.profile;
+  $('profileCard').hidden=!p;
+  if(!p)return;
+  const status=v.links[p.id];
+  $('profileIcon').textContent=p.nick[0];
+  $('profileName').textContent=p.nick;
+  $('profileNumber').textContent='친구 번호 '+p.code;
+  $('sendInvite').textContent=status==='ok'?'이미 친구':status===v.s.tag?'받은 요청':status?'요청 보냄':'친구 요청';
+  $('sendInvite').disabled=!!status||!v.loaded||v.s.changing||!v.s.online;
+}
+function setupFriendSearch(v){
+  const input=$('numberInput'),s=v.s,note=$('profileHint'),hint='6자리를 입력하면 친구의 프로필이 보여요.';
+  note.textContent=hint;
+  input.oninput=()=>{
+    clearTimeout(v.lookupTimer);v.lookupSeq++;
+    const token=v.lookupSeq;
+    const code=input.value=input.value.replace(/[\s-]/g,'');
+    const current=()=>scene===v&&v.lookupSeq===token&&input.value===code&&activeClub(s);
+    v.profile=null;renderProfile(v);raceMessage('');
+    if(!validNumber(code)){note.textContent=/^[0-9]{0,5}$/.test(code)?hint:'숫자 6자리만 입력해 주세요.';return}
+    if(s.no===code){note.textContent=raceError(Error('self'));return}
+    note.textContent='프로필 확인 중…';
+    v.lookupTimer=setTimeout(async()=>{
+      try{
+        const profile=await lookupFriend(s,code,current);
+        if(!current())return;
+        v.profile=profile;
+        note.textContent='상대가 수락하면 서로의 순위를 볼 수 있어요.';
+        renderProfile(v);
+      }catch(e){if(current())note.textContent=raceError(e)}
+    },180);
+  };
+  $('numberForm').onsubmit=e=>{e.preventDefault();if(!v.profile)input.oninput()};
+  $('sendInvite').onclick=()=>{
+    if(!v.profile)return;
+    if($('sendInvite').disabled)return;
+    const profile=v.profile;
+    input.disabled=true;$('sendInvite').disabled=true;
+    clubAction(v,async()=>{
+      await requestFriend(s,profile,()=>scene===v&&v.profile===profile);
+      return profile.nick+' 님에게 친구 요청을 보냈어요.';
+    },'manage').finally(()=>{
+      if(scene===v){const message=$('rankMsg').textContent;input.disabled=false;input.oninput();raceMessage(message)}
+    });
+  };
+}
+function attachNames(v){
+  const ids=new Set([v.s.tag,...Object.keys(v.links)]);
+  for(const [id,item] of v.names)if(!ids.has(id)){item.stop?.();v.names.delete(id)}
+  for(const id of ids){
+    if(v.names.has(id))continue;
+    const item={name:''};v.names.set(id,item);
+    item.stop=fb.D.onValue(friendRef('friendNick/'+id),snap=>{
+      if(scene!==v||!activeClub(v.s)||v.names.get(id)!==item)return;
+      const name=snap.val();
+      if(!validNick(name))return;
+      item.name=name;
+      if(id===v.s.tag){
+        $('myAlias').textContent=name;
+        $('editNick').disabled=false;
+        if($('nickForm').hidden)$('nickInput').value=name;
+      }
+      if(v.profile?.id===id)v.profile.nick=name;
+      renderProfile(v);renderRoster(v);renderRanks();
+    },()=>{if(scene===v&&v.names.has(id))raceMessage('닉네임을 확인할 수 없어요. 다시 연결해 주세요.')});
+  }
 }
 function renderRoster(v){
   if(scene!==v||!$('roster'))return;
-  $('roster').replaceChildren();
-  if(!v.peers.length)$('roster').textContent=v.loaded?'아직 등록한 친구가 없어요.':'친구 목록을 불러오고 있어요.';
-  for(const id of v.peers){
-    const row=document.createElement('div'),button=document.createElement('button'),name=friendName(id);
-    button.textContent='친구 끊기';button.setAttribute('aria-label',name+' 친구 끊기');
-    button.onclick=()=>confirmClub(v,name+' 님과 서로 순위를 볼 수 없게 돼요. 재등록을 막으려면 내 번호도 바꿔 주세요.','연결 끊기',()=>clubAction(v,async()=>{await detach(v.s,id);return '친구 연결을 끊었어요.'},'manage'));
-    row.append(name,button);$('roster').append(row);
+  const roster=$('roster');roster.replaceChildren();
+  const entries=Object.entries(v.links);
+  const incoming=entries.filter(([,value])=>value===v.s.tag).length;
+  $('manageTab').textContent='친구 추가 · 관리'+(incoming?' ('+incoming+')':'');
+  if(!entries.length)roster.textContent=v.loaded?'아직 등록한 친구가 없어요.':'친구 목록을 불러오고 있어요.';
+  const group=value=>value===v.s.tag?0:value==='ok'?2:1;
+  for(const [id,value] of entries.sort((a,b)=>group(a[1])-group(b[1]))){
+    const row=document.createElement('div'),label=document.createElement('span'),kind=document.createElement('small');
+    const nick=v.names.get(id)?.name;
+    kind.textContent=['받은 요청','수락 대기 중','친구'][group(value)];
+    label.append(kind,nick||'확인 중…');row.append(label);
+    const button=(text,click,positive=false)=>{
+      const b=document.createElement('button');
+      b.textContent=text;b.disabled=!nick||v.s.changing;
+      b.setAttribute('aria-label',(nick||'')+' '+text);b.onclick=click;
+      if(positive)b.className='approveFriend';
+      row.append(b);
+    };
+    if(value===v.s.tag)button('수락',()=>clubAction(v,async()=>{
+      await answerFriend(v.s,id,true);return nick+' 님과 친구가 됐어요.';
+    }),true);
+    const remove=()=>clubAction(v,async()=>{
+      await answerFriend(v.s,id,false);
+      return value==='ok'?'친구 연결을 끊었어요.':value===id?'요청을 취소했어요.':'요청을 거절했어요.';
+    },'manage');
+    if(value==='ok')button('친구 끊기',()=>confirmClub(v,nick+' 님과 서로 순위를 볼 수 없게 돼요.','연결 끊기',remove));
+    else button(value===id?'요청 취소':'거절',remove);
+    roster.append(row);
   }
 }
 function switchPane(v,tab){
   if(scene!==v)return;
   v.tab=tab;
+  if(tab==='rank'){
+    clearTimeout(v.lookupTimer);v.lookupSeq++;v.profile=null;
+    $('numberInput').value='';$('numberInput').oninput();
+  }
   $('clubConfirm').hidden=true;raceMessage('');
   $('raceTab').setAttribute('aria-pressed',tab==='rank');$('manageTab').setAttribute('aria-pressed',tab==='manage');
   $('rankingPane').hidden=tab!=='rank';$('managePane').hidden=tab!=='manage';
@@ -1924,7 +2119,7 @@ function switchPane(v,tab){
   selectRank(v,v.n,v.more);
 }
 function selectRank(v,n,more){
-  if(!n||String(n).length>512){raceMessage('레벨 번호는 1부터 512자리까지 입력해 주세요.');return}
+  if(!n||String(n).length>512){raceMessage('레벨 번호는 1부터 56자리까지 입력해 주세요.');return}
   raceMessage('');v.n=n;v.more=more;v.key=scoreKey(n,mistLevel(n),more);
   $('rankN').value=n;$('rankPrev').disabled=n===1;
   panel.querySelectorAll('.tubeFilter button').forEach((b,i)=>b.setAttribute('aria-pressed',i===more));
@@ -1932,11 +2127,11 @@ function selectRank(v,n,more){
 }
 function subscribeScores(v){
   if(v!==scene||!activeClub(v.s))return;
-  const ids=new Set(v.tab==='rank'?[v.s.u.id,...v.peers]:[]);
+  const ids=new Set(v.tab==='rank'?[v.s.tag,...v.peers]:[]);
   for(const [id,f] of v.scores)if(f.key!==v.key||!ids.has(id)){f.off?.();v.scores.delete(id)}
   for(const id of ids){
     if(v.scores.has(id))continue;
-    const row={key:v.key,id,me:id===v.s.u.id,name:friendName(id)};
+    const row={key:v.key,id,me:id===v.s.tag,name:''};
     v.scores.set(id,row);
     const setValue=count=>{
       if(v!==scene||!activeClub(v.s)||v.scores.get(id)!==row)return;
@@ -1966,6 +2161,7 @@ function renderRanks(){
   const {key,n,more,r}=v;
   const min=certified[more]?.[Number(n)-1]||minCache.get(key)||(key===r?.key?r.min:0);
   $('rankSub').textContent='레벨 '+n+' · '+modeName(mistLevel(n),more)+(min?' · 최소 '+min+'회':'');
+  for(const row of v.scores.values())row.name=v.names.get(row.id)?.name||'확인 중';
   const {passed,waiting}=sortedResults(v.scores.values(),min);
   const mine=passed.find(a=>a.me);
   const shared=mine&&passed.some(a=>!a.me&&a.place===mine.place);
@@ -1979,11 +2175,11 @@ function renderRanks(){
     place.textContent=a.place?a.place+'위':'–';
     if(a.place<=3){place.className='medal';place.style.background=['#ffe090','#d8e2ff','#ffb78a'][a.place-1]}
     row.append(place);
-    const line=[a.me?'나':a.name,a.place?a.count+'회':'',!a.place?a.count===undefined?'확인 중':a.count===null?'미완성':'확인 불가':min?fmtPoints(scoreOf(min,a.count).points):'—'];
+    const line=[a.me?a.name+' (나)':a.name,a.place?a.count+'회':'',!a.place?a.count===undefined?'확인 중':a.count===null?'미완성':'확인 불가':min?fmtPoints(scoreOf(min,a.count).points):'—'];
     for(const text of line){const el=document.createElement('span');el.textContent=text;row.append(el)}
     list.append(row);
   }
-  $('rankHint').textContent=!v.peers.length?'친구 추가 · 관리에서 번호를 등록하세요.':min?'같은 레벨과 병 개수에서 최고 기록을 비교해요.':'최소 이동을 확정하기 전에는 횟수로 비교해요.';
+  $('rankHint').textContent=!v.peers.length?'친구 추가 · 관리에서 6자리 번호로 친구를 찾아보세요.':min?'같은 레벨과 병 개수에서 최고 기록을 비교해요.':'최소 이동을 확정하기 전에는 횟수로 비교해요.';
 }
 $('friendHub').onclick=()=>rankView();
 function reflectMarks(){
@@ -2002,7 +2198,7 @@ function help(){
   '<p class="line">막히면 힌트를 보거나 빈 병을 두 번까지 추가하세요. <strong>31단계부터</strong> 새 퍼즐이 끝없이 이어져요. 화면 위 <strong>마크</strong> 스위치로 모든 단계의 물약 그림을 켜고 끌 수 있어요.</p>'+
   '<p class="line"><strong>✧ 별안개</strong>는 31단계부터 다섯 단계마다 나타나요. 처음엔 맨 위 한 칸만 보여요. 보이는 물약을 모두 옮기면 바로 아래 한 칸이 드러나요. 숨은 색이 같아도 따로 옮겨야 해요.</p>'+
     '<p class="line"><strong>등급과 점수</strong>는 같은 레벨과 추가 병 개수를 기준으로 매겨요. 최소 이동 ÷ 이번 이동 × 1,000을 반올림해요. 최소 이동으로 완성하면 S, 900점부터 A, 800점부터 B, 700점부터 C, 그 아래는 D예요. 되돌린 수는 빼고, 한 번에 여러 칸을 부어도 1회예요. 계산이 끝나지 않으면 이동 횟수만 비교해요.</p>'+
-    '<p class="line"><strong>친구 순위</strong>는 로그인 후 상단의 두 사람 버튼 또는 클리어 화면에서 열어요. 친구와 내 번호를 만든 뒤 한쪽만 상대의 12자리 번호를 입력하면 서로 연결돼요. 단계와 추가 병 개수가 같은 기록을 실시간으로 비교하며 동점은 공동 순위예요.</p>'+
+    '<p class="line"><strong>친구 순위</strong>는 로그인 후 상단의 두 사람 버튼 또는 클리어 화면에서 열어요. 각자 닉네임을 정하고 번호를 받으세요. 친구 추가 · 관리에서 친구 번호 6자리를 입력하면 프로필이 나와요. 닉네임을 확인하고 요청을 보내면 친구가 같은 메뉴에서 수락할 수 있어요. 단계와 추가 병 개수가 같은 기록을 실시간으로 비교하며 동점은 공동 순위예요.</p>'+
     '<div class="line"><button class="opt" role="switch" id="marks">물약 마크 표시<span></span></button><button class="opt" role="switch" id="motion">물 붓기 애니메이션<span></span></button></div><p>로그인하면 다른 기기에서도 마지막 수부터 이어서 할 수 있어요. 비회원 기록은 이 브라우저에만 남아요. 방문 통계에는 게임 코드와 당일 첫 방문 구분만 보내요.</p>');
   reflectMarks();
   $('marks').onclick=toggleMarks;
@@ -2415,7 +2611,7 @@ function deleteMenu(u=user,person=fb.auth.currentUser){
   const pw=person.providerData.find(p=>p.providerId==='password');
   const google=hasGoogle(person);
   show('회원 탈퇴',
-    '<p>별빛 물약실의 <strong id="removeName"></strong> 계정과 모든 단계의 저장 기록, 친구 번호·연결·순위도 지웁니다. <strong>복구할 수 없어요.</strong></p>'+
+    '<p>별빛 물약실의 <strong id="removeName"></strong> 계정과 모든 단계의 저장 기록, 닉네임·친구 번호·요청·연결·순위도 지웁니다. <strong>복구할 수 없어요.</strong></p>'+
     '<p class="fine line">Google 계정 자체와 별도로 플레이한 비회원 기록은 유지돼요. 다른 기기에 남은 임시 데이터는 해당 기기에서 직접 지워 주세요.</p>'+
     '<label class="privacyCheck"><input type="checkbox" id="deleteAgree">계정과 게임 기록을 영구 삭제할게요.</label>'+
     (pw?'<form id="removeForm"><label for="deletePassword" class="fine">게임 비밀번호로 본인 확인</label><input type="password" id="deletePassword" required autocomplete="current-password" maxlength="128"><button type="submit" id="deleteByPW" class="primary danger fullWidth">비밀번호 확인 후 탈퇴</button></form>':'')+
