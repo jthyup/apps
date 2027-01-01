@@ -276,6 +276,83 @@ dialog h2{overflow-wrap:anywhere;word-break:break-all}
  .nav{pointer-events:auto}
  .metrics{margin-top:8px;gap:11px}
 }
+#panel.win,#panel.race{padding:22px 20px 24px;max-height:94dvh;overflow-x:hidden;scrollbar-width:none;overscroll-behavior:contain}
+#panel.win .dhead,#panel.race .dhead{position:absolute;right:12px;top:12px;z-index:2}
+.win .clearTitle,.race .clearTitle{margin:4px auto 14px;display:flex;justify-content:center;align-items:center;gap:9px;padding:0 28px;font-size:24px;line-height:1.35;color:#fff2c8;overflow-wrap:anywhere;text-align:center}
+#panel .clearTitle .cup{margin:0;width:37px;flex:none}
+.clearStats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));padding:15px 0;border-radius:17px;background:#10194196;border:1px solid #a3b8ff33;text-align:center}
+.clearStats div{display:flex;flex-direction:column;align-items:center;color:#c7d6ff;font-size:15px;gap:4px;line-height:1.35}
+.clearStats div+div{border-left:1px solid #aabfff42}
+.clearStats b{font-size:24px;color:white;font-weight:850}
+.clearStats div:last-child,.clearStats div:last-child b,.race .self{color:#88f7dc}
+.clearStats b.pending{font-size:16px;line-height:32px}
+#gradeArea{min-height:170px;position:relative;display:grid;align-content:center;justify-items:center;margin:8px 0 12px}
+#gradeArea .grade{position:relative;width:190px;line-height:86px;font:1000 76px/86px system-ui;letter-spacing:-.055em;padding-right:4px;color:#ffe3a0;text-shadow:0 4px #b67d41,0 4px 26px #ffbf5566}
+.grade svg{position:absolute;width:100%;height:100%;left:0;pointer-events:none;top:0}
+.win .points{font:850 31px/1.3 system-ui,"Apple SD Gothic Neo",sans-serif;color:#ffe195;letter-spacing:-.025em}
+.win .track{margin:10px 0 11px;width:74%;height:7px;background:#0c1637;border-radius:12px}
+.track span{display:block;height:100%;background:linear-gradient(90deg,#ffbc56,#fff0a8);border-radius:12px;position:relative}
+.track span::after{content:"";position:absolute;right:-3px;top:-2px;width:11px;height:11px;background:#fff0b1;box-shadow:0 0 10px #ffdf80;border-radius:50%}
+#panel .verdict{color:#f3f5ff;font-size:16px;font-weight:700;line-height:1.45}
+#panel .perfect .grade{color:#fff0a4;text-shadow:0 4px #e49631,0 0 20px #ffcb42c9;animation:riseMedal .65s cubic-bezier(.18,.86,.18,1.25) both}
+#panel .perfect .verdict{color:#ffe392}
+#panel .perfect{background:radial-gradient(ellipse closest-side at 50% 35%,#feb35429,transparent)}
+.confetti{position:absolute;inset:0;pointer-events:none;overflow:hidden;border-radius:20px}
+.confetti svg{position:absolute;width:17px;left:var(--x);top:var(--y);animation:gleam 1.5s var(--delay) ease-in-out 2 both;opacity:0}
+@keyframes riseMedal{0%{transform:scale(.25);opacity:0}80%{transform:scale(1.12)}100%{transform:scale(1);opacity:1}}
+@keyframes gleam{0%{opacity:0;transform:scale(.25) translateY(15px)}35%{opacity:1}100%{opacity:0;transform:scale(1.25) translateY(-20px) rotate(85deg)}}
+#panel .noAnim,#panel .noAnim *{animation:none!important}
+@media(prefers-reduced-motion:reduce){#panel .perfect *{animation:none!important}}
+#panel .modeNote{font-size:13px;color:#c7d7ff;line-height:1.55;text-align:center;margin:5px 0;overflow-wrap:anywhere}
+.win #friends{width:100%;padding:11px;gap:9px;background:#3b498a8f;border:1px solid #9ebcff69;border-radius:15px;font-size:16px;font-weight:750;color:#e1eaff;min-height:44px}
+#friends svg{width:21px}
+.win .twins,.race .twins{margin-top:13px}
+.win .secondary,.win .primary,.race .secondary,.race .primary{min-height:44px;padding:12px 5px}
+.win #retryMin{font-size:14px;padding:10px;margin:8px auto}
+.race{color:#eef2ff;text-align:center}
+.race .clearTitle{font-size:22px}
+.race h3{font-size:19px;color:#ffe39b;margin:14px auto 10px}
+.race .rankList{max-height:min(290px,35dvh);overflow:auto;scrollbar-width:thin;padding:0 2px}
+.rankRow{display:grid;grid-template-columns:42px 1fr minmax(48px,auto) minmax(70px,auto);align-items:center;border-bottom:1px solid #a3b6ff36;padding:9px 7px;gap:5px;font-weight:700;font-size:15px;line-height:1.45}
+.rankRow.self{background:#44559191;border:1px solid #88f7dca6;border-radius:11px}
+.rankRow b{font-size:14px}
+.rankRow .medal{color:#1c2549;border-radius:13px;justify-self:center;min-width:28px;line-height:26px;padding:0 3px}
+.rankRow span:nth-child(2){text-align:left;overflow-wrap:anywhere}
+.rankRow span:nth-last-child(-n+2){text-align:right}
+@media(max-width:370px){
+ #panel.win,#panel.race{padding:14px 12px 18px}
+ #panel .clearTitle{font-size:20px;gap:6px}
+ #panel .clearTitle .cup{width:29px}
+ .clearStats div{font-size:14px}.clearStats b{font-size:21px}
+ .rankRow{grid-template-columns:31px 1fr auto auto;font-size:13px;padding:9px 4px;gap:6px}
+}
+@media(max-height:635px){
+ #gradeArea{min-height:139px;margin:4px auto 8px}
+ #gradeArea .grade{font-size:57px;line-height:66px;width:150px}
+ .win .points{font-size:25px}
+ .win .track{margin:6px auto 8px}
+ .clearStats{padding:9px 0}
+}
+@media(max-height:455px) and (min-width:540px){
+ #panel.win{width:min(615px,96vw);padding:12px 17px 14px}
+ #panel .winBody{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:auto auto auto;align-items:center;gap:3px 16px}
+ .win .clearTitle{grid-column:1/-1;font-size:20px;margin:0 auto 6px}
+ #panel.win .clearTitle .cup{width:28px}
+ #gradeArea{grid-column:2;grid-row:2/4;margin:0;width:100%}
+ .win .twins{grid-column:1/-1;margin-top:6px}
+ .clearStats b{font-size:19px}.clearStats div{font-size:13px}
+}
+#panel .raceHint,#panel #rankMsg{font-size:14px;line-height:1.55;color:#ffe396;margin-top:8px}
+#panel #rankMsg:empty{display:none}
+#panel .rankFoot{display:flex;align-items:center;justify-content:space-evenly;gap:10px;margin:9px 0 -8px}
+#panel .rankFoot button{font-size:14px;color:#d9e2ff;font-weight:700;min-height:42px}
+#panel #clearFriends{font-size:13px;font-weight:500;color:#bdc7ef}
+#panel [hidden]{display:none!important}
+#panel #rankAlias{font-size:14px;color:#a3f4df;margin:13px 0 5px}
+#friendForm{margin-top:12px;font-size:14px;color:#dce8ff}
+#friendForm input,#copyFallback{display:block;width:100%;padding:10px 11px;margin:8px 0;border-radius:12px;border:1px solid #99aaf0a1;background:#10183f;color:#fff;font:inherit;font-size:16px;user-select:text;-webkit-user-select:text}
+#friendForm button{width:100%;font-size:14px;padding:8px}
+#copyRace:disabled{opacity:.5}
 </style>
 </head>
 <body>
@@ -325,6 +402,9 @@ dialog h2{overflow-wrap:anywhere;word-break:break-all}
     <h3>로그인하지 않을 때</h3>
     <p>게임 진행과 설정은 이 브라우저에 저장합니다. 생년월일을 묻거나 나이 선택을 서버에 보내지 않습니다. 만 14세 미만은 법정대리인 동의를 확인하는 절차가 없어 회원 가입 및 계정 로그인을 제공하지 않습니다. 아동의 기존 계정이나 잘못 수집된 정보는 보호자와 함께 아래 연락처로 알려 주세요. 확인 후 이용 중지와 삭제를 처리합니다.</p>
     <p>기기 기록은 브라우저의 사이트 데이터를 삭제할 때까지 남습니다. 사이트 데이터 전체 삭제 시 같은 주소의 다른 웹앱 기록도 사라질 수 있습니다. 비회원 기록은 회원 탈퇴와 별개입니다.</p>
+    <h3>점수와 친구 순위</h3>
+    <p>단계와 병 개수별 최고 풀이, 무작위로 만든 게임용 별명 번호를 진행 기록과 함께 저장합니다. 회원은 본인의 이 정보도 계정에 동기화합니다. 최소 이동은 기기에서 계산합니다. 전체 순위에 자동 등록하지 않습니다.</p>
+    <p>직접 내 링크를 복사해 보내면 받는 사람은 별명 번호, 단계, 병 개수와 풀이 순서를 알 수 있으며 링크를 다시 보낼 수 있습니다. 아이디, 이메일은 링크에 넣지 않습니다. 신뢰하는 친구에게만 공유하세요. 받은 친구의 기록은 순위에 추가할 때 이 브라우저에만 저장하며 친구 순위 화면에서 지울 수 있습니다. 다른 사람에게 보낸 링크나 상대가 저장한 사본은 탈퇴해도 회수되지 않습니다.</p>
     <h3>계정을 이용할 때</h3>
     <p><strong>목적과 근거</strong> 이용자가 동의한 범위에서 본인 확인, 계정 관리와 기기 간 이어하기에 사용합니다. 동의를 거절하거나 철회하면 계정 저장을 이용할 수 없지만 비회원 플레이는 가능합니다.</p>
     <p><strong>아이디 방식</strong> 게임 아이디, 아이디로 만든 가상 이메일, 비밀번호를 인증에 사용합니다. 비밀번호 원문은 게임 저장소에 저장하지 않습니다. 실제 이름 대신 별명을 써 주세요.</p>
@@ -870,7 +950,10 @@ let level=1, board, historyList=[], extra=0, selected=-1, hintTarget=-1, positio
 const activePours=[];
 function locked(i){return activePours.some(p=>p.from===i || p.to===i)}
 const prefs={sound:true,marks:true,motion:!matchMedia('(prefers-reduced-motion: reduce)').matches};
-const records={},saves={},defaultPrefs={...prefs};
+const records={},saves={},personal=Object.create(null),defaultPrefs={...prefs};
+let playerBadge='';
+const badgeFormat=/^[0-9a-f]{12}$/;
+function newBadge(){return Array.from(crypto.getRandomValues(new Uint8Array(6)),x=>x.toString(16).padStart(2,'0')).join('')}
 let user=null,loadingAccount=false;
 // Boards are immutable. Keep a known solution along its path, including after Undo.
 const routes=new WeakMap();
@@ -879,10 +962,14 @@ function rememberStep(b,out,i,j){
   if(plan?.length && plan[0][0]===i && plan[0][1]===j)routes.set(out,plan.slice(1));
 }
 function setGame(data,allLevels=false){
-  for(const state of [records,saves])for(const key of Object.keys(state))delete state[key];
+  for(const state of [records,saves,personal])for(const key of Object.keys(state))delete state[key];
   Object.assign(prefs,defaultPrefs);
+  playerBadge=typeof data?.playerBadge==='string'&&badgeFormat.test(data.playerBadge)?data.playerBadge:newBadge();
   level=1;
   if(data) {
+    for(const [k,path] of Object.entries(data.personal||{})){
+      if(/^[1-9][0-9]*-[pm][012]$/.test(k)&&typeof path==='string'&&path.length%2===0&&/^[A-T]+$/.test(path))personal[k]=path;
+    }
     level=levelId(data.level)??1;
     for(const key in prefs) if(typeof data.prefs?.[key]==='boolean')prefs[key]=data.prefs[key];
     // Import the former endless-mode preference once, then use one setting for every level.
@@ -932,11 +1019,12 @@ function save(){
     if(level>levels.length && (extra || historyList.length || localStorage.getItem(storeKey+'.'+level))){
       localStorage.setItem(storeKey+'.'+level,JSON.stringify(replay));
     }
-    localStorage.setItem(storeKey,JSON.stringify({level,prefs,saves,records}));
+    localStorage.setItem(storeKey,JSON.stringify({level,prefs,saves,records,personal,playerBadge}));
     $('notice').textContent='';
   }catch{$('notice').textContent='저장 공간을 확인해 주세요. 진행 기록을 저장하지 못했어요.'}
 }
 function restore(n,reset=false){
+  stopSearch();currentResult=null;
   level=n;selected=hintTarget=-1;historyList=[];extra=0;
   if(linkedLevel && levelURL.searchParams.get('level')!==String(level)){
     levelURL.searchParams.set('level',String(level));
@@ -969,7 +1057,7 @@ function restore(n,reset=false){
   }
   const notice=explainChange?'새로 바뀐 15단계를 처음부터 시작해요.':
     legacy && !won(board)?'기존 판을 이어가요. 다시 시작하면 별안개가 나타나요.':'';
-  render(notice);save();
+  captureBest();render(notice);save();
 }
 function bubble(kind='select') {
   if(!prefs.sound)return;
@@ -1123,7 +1211,7 @@ function pour(from,to){
   selected=hintTarget=-1;
   historyList.push({move:[from,to],board:prev});
   rememberStep(prev,next,from,to);board=next;
-  if(won(board))records[level]=Math.min(historyList.length,records[level]||Infinity);
+  if(won(board)){records[level]=Math.min(historyList.length,records[level]||Infinity);captureBest()}
   save();
   if(!prefs.motion){bubble('pour');finishPour(to);return}
 
@@ -1245,13 +1333,396 @@ function levelMenu(){
   };
   refresh();
 }
-function victory(){
-  show('완성','<svg class="cup" viewBox="0 0 80 76" fill="none"><path d="M17 13H4Q4 39 25 38M63 13H76Q76 39 55 38" stroke="#ffd884" stroke-width="6"/><path d="M37 45h6v18H37Z" fill="#fcad44"/><path d="M15 6H65Q64 50 40 50Q16 50 15 6Z" fill="#ffd262"/><path d="M14 6h52M24 69h32" stroke="#ffe995" stroke-width="8" stroke-linecap="round"/><path d="M40 12l4 10 11 1-9 7 3 10-9-6-9 6 3-10-9-7 11-1Z" fill="#fff9cb"/></svg>'+
-  '<h2 id="panelTitle">레벨 '+level+' 완성!</h2><p>이동 <strong>'+historyList.length+'회</strong> · 최고 기록 <strong>'+records[level]+'회</strong></p>'+
-  '<div class="twins"><button id="replay" class="secondary">다시 도전</button><button id="next" class="primary">다음 레벨</button></div>','win');
+// Iterative deepening with a lower bound on the remaining pours.
+// Count each sealed layer as a separate run. Credit at most one bottom
+// run per colour. A pour can remove one run OR start a new bottom colour,
+// never both. This bound also holds with more empties and starlight mist.
+function shortest(start,upper,budget=320000,progress=()=>{}){
+  const ids=new Map(),tube=[],width=start.length;
+  function intern(s){
+    if(ids.has(s))return ids.get(s);
+    let blocks=0;
+    for(let i=0;i<s.length;i++)if(i===0||isHidden(s[i])||s[i]!==s[i-1])blocks++;
+    const id=tube.length;
+    ids.set(s,id);
+    tube.push({s,len:s.length,blocks,base:s?1<<(s.toUpperCase().charCodeAt(0)-65):0,top:topOf(s),run:runLength(s),actions:[]});
+    return id;
+  }
+  function action(a,b,j){
+    if(a.actions[j])return a.actions[j];
+    const n=Math.min(a.run,4-b.len);
+    let s=a.s.slice(0,-n);
+    if(isHidden(topOf(s)))s=s.slice(0,-1)+topOf(s).toUpperCase();
+    const left=intern(s),right=intern(b.s+a.s.slice(-n));
+    return a.actions[j]={left,right,drop:a.blocks+b.blocks-tube[left].blocks-tube[right].blocks};
+  }
+  intern("");
+  const root=start.map(intern).sort((a,b)=>a-b);
+  function lower(board){
+    let credit=0,blocks=0;
+    for(const id of board){
+      const t=tube[id];blocks+=t.blocks;credit|=t.base;
+    }
+    while(credit){credit&=credit-1;blocks--}
+    return blocks;
+  }
+  let nodes=0,stopped=false;
+  const seen=new Map(),low=lower(root);
+  function visit(board,h,spare){
+    if(!h)return true;
+    const key=String.fromCharCode(...board);
+    if((seen.get(key)??-1)>=spare)return false;
+    if(++nodes>budget){stopped=true;return false}
+    seen.set(key,spare);
+    let bases=0,dup=0;
+    for(const id of board){const c=tube[id].base;dup|=bases&c;bases|=c}
+    const list=[];
+    for(let i=0;i<width;i++){
+      const a=tube[board[i]];
+      if(!a.len||a.run===4||board[i-1]===board[i])continue;
+      for(let j=0;j<width;j++){
+        const id=board[j],b=tube[id];
+        if(i===j||b.len===4|| (j&&board[j-1]===id&&j-1!==i))continue;
+        if(b.len?b.top!==a.top:a.run===a.len)continue;
+        const t=action(a,b,id);
+        const gain=t.drop+Number(!b.len&&!(bases&tube[t.right].base))-Number(!t.left&&!(dup&a.base));
+        const penalty=1-gain;
+        if(penalty>spare)continue;
+        // With no slack, a unique monochrome bottom cannot leave its tube.
+        // Collect an exposed run there now. It fits (four units per colour),
+        // frees the source sooner, and every such run needs its own pour anyway.
+        if(!spare&&b.len&&b.run===b.len&&!(dup&b.base)){
+          const out=board.slice();out[i]=t.left;out[j]=t.right;
+          return visit(out.sort((a,b)=>a-b),h-1,0);
+        }
+        list.push({i,j,t,penalty,order:penalty*16+(!b.len?7:!t.left?0:tube[t.right].run===4?1:3)});
+      }
+    }
+    list.sort((a,b)=>a.order-b.order);
+    for(const {i,j,t,penalty} of list){
+      const out=board.slice();
+      out[i]=t.left;out[j]=t.right;
+      out.sort((a,b)=>a-b);
+      if(visit(out,h-1+penalty,spare-penalty))return true;
+      if(stopped)return false;
+    }
+    return false;
+  }
+  // upper is a length obtained by playing through a legal solution.
+  for(let bound=low;bound<=upper;bound++){
+    if(bound===upper||visit(root,low,bound-low))return {min:bound,nodes,low};
+    if(stopped)return {bound,nodes,low};
+    progress(bound+1);
+  }
+  return {bound:low,nodes,low};
+}
+// A race is scoped to an exact puzzle edition AND the number of added tubes.
+// Old aggregate PBs stay in records. Only verified replays enter comparisons.
+const scoreKey=(n,fog,more)=>String(n)+'-'+(fog?'m':'p')+more;
+function category(){return scoreKey(level,mistActive,extra)}
+function modeName(fog,more){
+  return (fog?'별안개 · ':'')+(more?'추가 병 '+more+'개':'기본 병');
+}
+function packMoves(){return historyList.map(({move:[i,j]})=>String.fromCharCode(65+i,65+j)).join('')}
+function raceStart(n,fog,more){
+  const p=puzzleFor(n),b=fog?withMist(p):p;
+  return b.start.concat(Array(more).fill(''));
+}
+function legalProof(start,path){
+  if(typeof path!=='string'||!path.length||path.length%2||!/^[A-T]+$/.test(path))return false;
+  let b=start;
+  for(let k=0;k<path.length;k+=2){
+    const i=path.charCodeAt(k)-65,j=path.charCodeAt(k+1)-65;
+    if(!b[i]||complete(b[i])||!(b=moved(b,i,j)))return false;
+  }
+  return won(b);
+}
+function captureBest(){
+  if(!won(board)||!historyList.length)return;
+  const k=category(),moves=packMoves(),previous=personal[k];
+  if(previous && previous.length<=moves.length && legalProof(raceStart(level,mistActive,extra),previous))return;
+  personal[k]=moves;
+}
+function scoreOf(min,moves){
+  const points=Math.round(min*1000/moves);
+  return {points,grade:moves===min?'S':points>=900?'A':points>=800?'B':points>=700?'C':'D'};
+}
+const fmtPoints=n=>n.toLocaleString('en-US')+'점';
+// Proven optima for the published boards. Empty entries use the worker below.
+// Index with the original level AND the number of extra tubes.
+const certified=[
+[3,4,10,12,11,14,13,14,14,17,16,19,17,21,23,19,19,21,20,22,24,24,24,27,25,26,27,28,27,29,35,31,32,32,30,34,33,34,32,32,34,34,33,33,34,34,34,34,33,32,37,35,36,34,36,38,36,36,37,37,36,35,38,37,36,37,38,36,38,36,41,37,38,39,38,42,38,38,39,39,40,40,38,39,41,39,41,40,40,39,44,41,43,42,41,43,43,43,43,42,42,41,42,43,43,44,43,44,45,46,45,46,44,46,45,49,47,47,45,45,46,48,47,47,47,47,46,46,48,48,48,48,48,48,49,51,49,49,50,51,51,50,52,51,51,50,49,48,50,53,53,52,50,52,51,53,52,53,53,53,54,56,54,53,54,53,55,54,51,54,54,53,53,54,54,52,56,54,54,54,52,52,54,53,54,52,55,56,53,52,54,53,54,56,54,53,56,52,52,52,53,52,52,53,53,52,53,53,55,53,55,54,53,53,52,53,52,52,53,53,55,52,55,54,53,55,52,53,52,56,51,52,55,54,53,54,53,54,53,52,53,52,52,53,53,53,52,54,53,54,53,53,53,53,53,53,51,53,53,52,54,53,53,54,53,52,54,52,52,53,52,55,52,52,55,53,53,53,54,55,54,53,53,53,53,54,52,52,51,52,54,55,53,52,53,54,55,54,52,53,54,52,54,55,54,53,53,52,52,55,52,53,54,53,53,54,53,52,53,54,52,53,53,53,54,55,54,52,55,53,54,56,55,51,55,53,53,54,53,54,54,53,53,55,53,54,52,53,54,53,54,54,51,54,53,55,56,54,53,53,54,52,53,53,55,52,54,55,53,54,52,56,54,52,52,52,53,52,53,54,55,52,53,53,53,53,53,53,54,54,57,53,52,54,52,54,53,54,53,54,52,55,52,54,54,52,52,54,53,52,55,54,53,57,53,54,52,54,53,54,53,51,53,54,54,53,55,52,53,54,56,54,56,53,53,52,54,53,55,54,54,53,52,55,54,54,54,54,53,53,52,55,52,55,53,54,54,54,53,55,54,53,54,55,52,54,53,54,53,53,55,54,54,53,53,52,54,55,54,54,54,55,53,53,52,53,54,54,54,53,54,52,55,52,53,55,53,52,54,53,53,52,53,52,53,52,53,52,52,54,52,54,53,53,52,54,53,53,52,55,53,54,52,52,54,53,53,52,52,55,53,53,54,54,52,51,54,53,53,51,54,56,54,55,52,53,52,54,54,54,53,52,53,55,55,55,52,54,53,53,55,54,54,53,54,54,54,53,54,53,52,54,51,54,51,53,53,52,52,55,55,54,54,53,54,52,53,55,54,53,53,54,53,52,52,57,53,52,55,52,53,52,55,53,53,53,55,54,54,54,53,53,53,54,54,52,53,54,53,53,52,53,55,53,54,53,53,55,55,53,53,53,54,54,53,51,52,54,53,54,52,51,53,54,53,52,53,53,51,53,53,55,52,55,55,55,52,55,54,53,53,53,53,53,54,52,53,53,52,54,54,53,53,54,56,55,54,54,53,54,53,55,52,53,53,53,53,53,56,53,53,52,54,52,53,53,53,52,53,53,54,55,52,56,54,54,54,52,53,53,52,53,54,53,53,52,53,54,53,54,51,52,56,54,55,52,53,53,53,53,54,56,54,52,53,53,55,53,53,55,54,51,54,54,54,53,51,52,51,54,52,53,54,54,55,53,55,53,52,56,52,51,51,53,53,55,55,53,54,54,53,57,53,52,53,54,55,53,53,53,56,53,54,53,53,54,53,51,56,54,54,50,53,54,52,52,56,52,55,56,55,52,52,52,53,52,54,53,54,55,53,54,53,54,52,54,52,55,55,53,53,53,52,53,52,53,54,52,53,54,55,54,55,53,53,56,54,54,52,55,53,52,53,55,56,53,52,54,53,56,54,54,53,54,54,54,53,52,53,54,53,53,55,54,53,53,55,53,55,54,53,53,53,54,54,53,51,52,54,54,55,54,54,54,53,54,54,53,53,54,52,54,54,54,54,53,53,52,55,54,54,53,54,53,54,52,54,53,55,53,54,52,55,52,53,53,52,53,53,54,54,51,52,53,53,53,53,56,53,53,54,51,53,53,54,52,54,52,53,55,51,52,51,54,54,53,52,53,53,52,54,52,54,53,52,55,53,52,52,55,53,52,53,53,52,53,53,53,53,53,54,52,53,53,53,54,53,55,53,53,52,51,55,52,52,54,54,53,51,52,53,54,53,54,52,54,52,54,53,55,57,54,52,53,51,54,54,53,53,51,55,52,54,54,54,54,53,52,52,53,53,54,54,54,54,54,52,55,54,53,53,53,53,53,51,53,53,53,54,56,53,55,52,52,53,52,53,54,52,54,53,53,54,54,53,54,52,53,54,54,55,55,55,53,53,54,53,54,54,52,53,54,52,55,53,55,54,53,54,53,52,55,54,53,53,53,55,53,54,53,54,54,54,51,51,53,51,52,55,54,52,54,53,52,54,55,53,54,52,52,54,54,53,53,54,53,53,55,53,55,52,53,51,55,53,53,54,52,55,52,53,53,54,55,53,53,51,53,54,54,52,54,54,52,54,52,54,54,52,52,51,54,54,53,54,53,50,53,54,53,54,52,53,54,53,52,53,52,55,55,52,54,55,55,52,53,53,54,53,53,52,51,54,54,53,54,53,54,54,53,53,53,54,53,54,55,54,54,55,52],
+[3,4,10,12,11,14,13,14,14,17,16,19,17,21,23,19,19,21,20,22,24,24,24,27,25,26,27,27,27,29,35,31,31,32,30,33,33,33,32,32,34,33,33,33,33,34,33,34,33,32,37,35,35,34,36,37,36,36,36,37,36,35,38,37,36,37,38,36,38,36,41,37,38,39,37,42,38,38,39,39,40,39,38,39,39,39,40,40,40,39,44,41,43,41,41,43,43,43,43,41,42,41,42,43,43,44,43,43,45,45,45,46,43,46,45,48,45,46,45,45,46,48,47,46,47,47,45,46,48,47,48,48,48,48,49,51,48,47,49,50,51,49,51,51,51,50,48,48,49,53,53,51,50,51,50,52,52,53,53,52,53,54,54,53,53,53,53,53,51,53,52,52,53,54,54,52,56,53,54,52,52,52,54,52,54,52,54,54,53,51,53,53,53,56,53,53,54,52,52,51,52,51,51,52,53,51,53,53,55,52,53,52,53,53,52,52,51,52,52,53,55,52,55,54,53,55,52,52,52,56,51,52,54,52,53,53,52,52,53,52,53,52,51,53,52,53,52,54,53,53,53,52,53,53,52,52,51,52,52,52,54,52,53,54,53,52,53,52,52,53,52,53,51,52,54,53,53,53,53,53,52,52,53,53,53,54,51,52,51,51,53,54,53,52,53,53,54,54,52,53,54,52,53,54,53,52,52,52,52,53,51,53,54,52,53,54,53,52,53,54,51,53,53,53,54,54,53,52,54,53,54,54,53,51,55,53,53,54,52,53,53,53,53,54,53,53,52,52,54,53,53,54,51,53,52,53,55,53,53,53],
+[3,4,10,12,11,14,13,14,14,17,16,19,17,21,23,19,19,21,20,22,24,24,24,27,25,26,27,27,27,29,35,31,31,32,30,33,33,33,32,32,34,33,33,33,33,34,33,34,33,32,37,35,35,34,36,37,36,36,36,37,36,35,38,37,36,37,38,36,38,36,41,37,38,39,37,42,38,38,39,39,40,39,38,39,39,39,40,40,40,39,44,41,43,41,41,43,43,43,43,41,42,41,42,43,43,44,43,43,45,45,45,46,43,46,45,48,45,46,45,45,46,48,47,46,47,47,45,46,48,46,48,48,48,48,49,51,48,47,49,50,51,49,51,51,51,50,48,48,49,53,53,51,50,51,50,52,52,53,53,52,53,53,54,53,53,53,53,53,51,53,52,52,53,54,53,52,56,53,54,52,52,52,54,52,54,52,54,54,53,51,53,53,53,56,53,53,54,52,52,51,52,51,51,52,53,51,53,53,55,52,53,52,53,53,52,52,51,52,52,53,55,52,55,54,53,55,52,52,52,56,51,52,54,52,53,53,52,52,53,52,53,52,51,52,52,53,52,54,53,53,53,52,53,53,52,52,51,52,52,52,54,52,53,54,53,52,53,52,52,53,52,53,51,52,54,53,53,53,52,53,52,52,53,53,52,54,51,52,51,51,53,54,53,52,53,53,54,54,52,53,54,52,53,54,53,52,52,52,52,53,51,53,54,52,53,54,53,52,53,54,51,53,53,53,54,54,53,52,53,53,54,53,53,51,55,52,53,54,52,53,52,53,53,54,53,53,52,52,54,53,53,54,51,53,52,52,55,53,53,53]
+];
+const minCache=new Map();
+let pendingMin=null;
+function stopSearch(){
+  if(!pendingMin)return;
+  pendingMin.worker.terminate();clearTimeout(pendingMin.timer);
+  URL.revokeObjectURL(pendingMin.url);pendingMin=null;
+}
+function minLookup(result,update,extended=false){
+  stopSearch();
+  const {n,fog,more,key,best}=result;
+  const known=(fog===mistLevel(n)&&certified[more][Number(n)-1])||minCache.get(key);
+  if(known&&known<=best){result.min=known;update();return}
+  result.busy=true;update();
+  const start=raceStart(n,fog,more);
+  const end=answer=>{
+    stopSearch();result.busy=false;
+    result.bound=answer?.bound||result.bound;
+    const m=answer?.min||(result.bound===best?best:0);
+    if(m>0&&m<=best){
+      result.min=m;minCache.set(key,m);
+      if(minCache.size>120)minCache.delete(minCache.keys().next().value);
+    }
+    update();
+  };
+  try{
+    const source='const topOf='+topOf.toString()+',isHidden='+isHidden.toString()+';\n'+runLength.toString()+'\n'+shortest.toString()+
+      '\nonmessage=({data:d})=>{const result=shortest(d.start,d.upper,d.limit,bound=>postMessage({bound,more:true}));postMessage(result)}';
+    const url=URL.createObjectURL(new Blob([source],{type:'text/javascript'}));
+    let worker;
+    try{worker=new Worker(url)}catch(err){URL.revokeObjectURL(url);throw err}
+    const job=pendingMin={worker,url};
+    job.timer=setTimeout(()=>{if(job===pendingMin)end()},extended?32000:8500);
+    worker.onmessage=({data})=>{
+      if(job!==pendingMin)return;
+      if(data.more){result.bound=data.bound;return}
+      end(data);
+    };
+    worker.onerror=()=>{if(job===pendingMin)end()};
+    worker.postMessage({start,upper:best,limit:extended?950000:245000});
+  }catch{
+    // Small fallback only when a browser disallows workers.
+    end(shortest(start,best,900));
+  }
+}
+function wreath(){
+  let side='<path d="M17 37Q62 20 50 -25" fill="none" stroke="#f9c55b" stroke-width="2.5"/>';
+  for(const [x,y,a] of [[51,-15,-24],[52,-5,23],[50,6,-25],[46,15,48],[40,22,-8],[33,29,68],[25,34,16],[16,37,81]]){
+    side+='<path transform="translate('+x+' '+y+') rotate('+a+')" d="M0 1Q-9 -7 0 -18Q9 -10 0 1" fill="url(#leafGold)"/>';
+  }
+  side+='<path fill="#ffecae" d="M73 -23Q74 -15 80 -14Q74 -13 73 -5Q72 -13 66 -14Q72 -15 73 -23M64 10Q65 15 69 16Q65 17 64 22Q63 17 59 16Q63 15 64 10"/>';
+  return '<svg aria-hidden="true" viewBox="-85 -41 170 82"><defs><linearGradient id="leafGold" x2="0" y2="1"><stop stop-color="#fff4ac"/><stop offset="1" stop-color="#f0aa41"/></linearGradient></defs>'+side+'<g transform="scale(-1 1)">'+side+'</g></svg>';
+}
+function sparkle(){
+  return '<div class="confetti" aria-hidden="true">'+Array.from({length:18},(_,i)=>
+    '<svg viewBox="0 0 20 20" style="--x:'+(i%2?74+(i*17)%21:4+(i*17)%20)+'%;--y:'+(15+(i*31)%77)+'%;--delay:'+(i*.053)+'s"><path fill="'+['#ffe88e','#a9ffea','#f9c1fc'][i%3]+'" d="M10 0Q11 9 19 10Q11 11 10 20Q9 11 1 10Q9 9 10 0"/></svg>').join('')+'</div>';
+}
+function gradePanel(r){
+  const label=$('least'),box=$('gradeArea');
+  if(!label||!box)return;
+  if(!r.min){
+    label.textContent=r.busy?'계산 중':'미확정';label.className='pending';
+    box.innerHTML=r.busy?'<p class="verdict">최단 풀이를 확인하고 있어요…</p><p class="modeNote">기다리지 않고 다음 레벨로 가도 돼요.</p>':
+      '<p class="verdict">최소 이동을 아직 확정하지 못했어요.</p><p class="modeNote">이동 기록으로 친구 순위를 볼 수 있어요.</p><button id="retryMin" class="secondary">조금 더 계산하기</button>';
+    if($('retryMin'))$('retryMin').onclick=()=>minLookup(r,()=>refreshResult(r),true);
+    return;
+  }
+  label.className='';label.textContent=r.min+'회';
+  const {grade,points}=scoreOf(r.min,r.moves),s=grade==='S';
+  box.className=(s?'perfect ':'')+(prefs.motion?'':'noAnim');
+  box.innerHTML='<div class="grade" aria-label="'+grade+'등급">'+wreath()+grade+'</div>'+
+    '<div class="points">'+fmtPoints(points)+'</div>'+
+    '<div class="track" aria-hidden="true"><span style="width:'+points/10+'%"></span></div>'+
+    '<div class="verdict">'+(s?'완벽해요! 최소 이동으로 성공!':(r.moves-r.min)+'회만 더 줄이면 S등급!')+'</div>'+
+    (s&&prefs.motion&&!r.celebrated?sparkle():'');
+  r.celebrated=true;
+}
+let currentResult=null;
+function refreshResult(r){
+  if(r!==currentResult||!panel.open)return;
+  if($('gradeArea'))gradePanel(r);
+  if($('rankList'))renderRanks(r);
+}
+function winView(r){
+  const previous=records[r.n];
+  show('완성','<div class="winBody"><h2 id="panelTitle" class="clearTitle"><svg aria-hidden="true" class="cup" viewBox="0 0 80 76" fill="none"><path d="M17 13H4Q4 39 25 38M63 13H76Q76 39 55 38" stroke="#ffd884" stroke-width="6"/><path d="M37 45h6v18H37Z" fill="#fcad44"/><path d="M15 6H65Q64 50 40 50Q16 50 15 6Z" fill="#ffd262"/><path d="M14 6h52M24 69h32" stroke="#ffe995" stroke-width="8" stroke-linecap="round"/><path d="M40 12l4 10 11 1-9 7 3 10-9-6-9 6 3-10-9-7 11-1Z" fill="#fff9cb"/></svg><span>레벨 '+r.n+' 완성!</span></h2>'+
+    '<section><div class="clearStats"><div>이번 이동<b>'+r.moves+'회</b></div><div>내 최고<b>'+r.best+'회</b></div><div>최소 이동<b id="least" class="pending">계산 중</b></div></div>'+
+    '<p class="modeNote">'+modeName(r.fog,r.more)+' 기준'+(previous&&previous<r.best?' · 이전 판 포함 전체 최고 '+previous+'회':'')+'</p></section>'+
+    '<div id="gradeArea" aria-live="polite"></div>'+
+    '<button id="friends"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.9" stroke="currentColor"><path d="M2 20v-9h6v9M8 20V5h8v15m0-6h6v6M2 20h20"/></svg>친구 순위 보기</button>'+
+    '<div class="twins"><button id="replay" class="secondary">다시 도전</button><button id="next" class="primary">다음 레벨</button></div></div>','win');
+  $('friends').onclick=()=>rankView(r);
   $('next').onclick=()=>openLevel(offsetLevel(level,1));
   $('replay').onclick=()=>{panel.close();restore(level,true)};
+  gradePanel(r);
 }
+function victory(){
+  captureBest();
+  const key=category(),moves=historyList.length;
+  const r=currentResult={n:level,more:extra,fog:mistActive,key,moves,best:personal[key]?.length/2||moves,busy:true};
+  winView(r);minLookup(r,()=>refreshResult(r));
+}
+panel.addEventListener('close',()=>{if(!panel.open){currentResult=null;stopSearch()}});
+// A result link carries one replay, never a password, account name or Firebase UID.
+// The URL fragment is handled locally and is never requested from the hosting server.
+
+const friendPrefix=storeKey+'.friends.v1.';
+
+function nickname(id){
+  const word=['달빛','노을','구름','새벽','하늘','별빛','바람','햇살','서리','봄날','은빛','바다','여름','파도','초록','가을'];
+  const pet=['여우','토끼','사슴','고래','수달','나비','오리','참새','판다','다람쥐','펭귄','해달','고양이','호랑이','곰','물개'];
+  return word[parseInt(id[0],16)]+pet[parseInt(id[1],16)]+' '+String(parseInt(id.slice(2,6),16)%100).padStart(2,'0');
+}
+function friendBase(){return friendPrefix+(user?'u.'+playerBadge:'guest')+'.'}
+function getFriends(key){
+  try{
+    const v=JSON.parse(localStorage.getItem(friendBase()+key));
+    if(Array.isArray(v))return v.filter(a=>Array.isArray(a)&&badgeFormat.test(a[0])&&typeof a[1]==='string'&&a[1].length<=2048).slice(0,60);
+  }catch{}
+  return [];
+}
+function removeLocalRanks(badge){
+  if(!badgeFormat.test(badge))return;
+  try{
+    const prefix=friendPrefix+'u.'+badge+'.';
+    for(let i=localStorage.length-1;i>=0;i--){
+      const k=localStorage.key(i);
+      if(k?.startsWith(prefix))localStorage.removeItem(k);
+    }
+  }catch{}
+}
+function resultLink(r){
+  return location.origin+location.pathname+'?v=race1#ws1/'+r.n+'/'+(r.fog?'m':'p')+r.more+'/'+playerBadge+'/'+personal[r.key];
+}
+function parseRace(raw){
+  if(typeof raw!=='string'||raw.length>3200)return null;
+  let url;
+  try{url=new URL(raw.trim())}catch{return null}
+  if(url.origin!==location.origin||url.pathname!==location.pathname)return null;
+  const a=/^#ws1\/([1-9][0-9]{0,511})\/([pm])([012])\/([a-f0-9]{12})\/([A-T]{2,2048})$/.exec(url.hash);
+  if(!a)return null;
+  const n=levelId(a[1]),fog=a[2]==='m',more=+a[3],id=a[4],path=a[5];
+  if(mistLevel(n)!==fog||!legalProof(raceStart(n,fog,more),path))return null;
+  return {n,fog,more,id,path,key:scoreKey(n,fog,more)};
+}
+function addResult(data){
+  if(data.id===playerBadge)return '내 기록 링크예요.';
+  const list=getFriends(data.key);
+  const prior=list.find(x=>x[0]===data.id);
+  if(prior&&prior[1].length<=data.path.length)return '이미 같은 기록이나 더 좋은 기록이 있어요.';
+  if(!prior&&list.length>=60)return '친구 60명까지 저장할 수 있어요.';
+  if(prior)prior[1]=data.path;
+  else list.push([data.id,data.path]);
+  try{localStorage.setItem(friendBase()+data.key,JSON.stringify(list))}catch{return '브라우저에 저장할 공간이 없어요.'}
+  return nickname(data.id)+' 기록을 추가했어요.';
+}
+function renderRanks(r){
+  const list=$('rankList');
+  if(!list)return;
+  const start=raceStart(r.n,r.fog,r.more),rows=[{me:true,name:'나',moves:r.best}];
+  const seen=new Set([playerBadge]);
+  for(const [id,path] of getFriends(r.key)){
+    if(seen.has(id)||!legalProof(start,path))continue;
+    seen.add(id);rows.push({name:nickname(id),moves:path.length/2});
+  }
+  rows.sort((a,b)=>a.moves-b.moves);
+  let rank=0,mine=0;
+  list.replaceChildren();
+  rows.forEach((a,i)=>{
+    if(!i||a.moves!==rows[i-1].moves)rank=i+1;
+    if(a.me)mine=rank;
+    const row=document.createElement('div');
+    row.className='rankRow'+(a.me?' self':'');
+    const place=document.createElement('b');
+    place.textContent=rank+'위';
+    if(rank<=3){place.className='medal';place.style.background=['#ffe090','#d8e2ff','#ffb78a'][rank-1]}
+    row.append(place);
+    for(const value of [a.name,a.moves+'회',r.min?fmtPoints(scoreOf(r.min,a.moves).points):'—']){
+      const el=document.createElement('span');el.textContent=value;row.append(el);
+    }
+    list.append(row);
+  });
+  const same=rows.filter(a=>a.moves===r.best).length;
+  $('rankTitle').textContent=rows.length===1?'첫 친구에게 도전장을 보내 보세요':rows.length+'명 중 '+(same>1?'공동 ':'')+mine+'위';
+  $('rankSub').textContent='레벨 '+r.n+' · '+modeName(r.fog,r.more)+(r.min?' · 최소 '+r.min+'회':r.busy?' · 계산 중':' · 최소 미확정');
+  $('clearFriends').hidden=rows.length===1;
+}
+function rankView(r){
+  show('친구 순위','<h2 class="clearTitle" id="panelTitle">친구 순위</h2><p id="rankSub" class="modeNote"></p>'+
+    '<h3 id="rankTitle" aria-live="polite"></h3><div id="rankList" class="rankList"></div>'+
+    '<p class="modeNote" id="rankAlias"></p>'+
+    '<p class="modeNote">링크에는 별명과 이 판의 풀이만 담겨요.<br>친구 기록은 이 브라우저에서만 비교해요.</p>'+
+    '<div class="twins"><button class="secondary" id="addFriend">친구 링크 입력</button><button class="primary" id="copyRace">내 링크 복사</button></div>'+
+    '<form id="friendForm" hidden><label for="pasteFriend">친구의 결과 링크</label><input type="url" id="pasteFriend" maxlength="3200" autocomplete="off" required placeholder="링크를 붙여 넣으세요"><button type="submit" class="secondary">순위에 추가</button></form>'+
+    '<input id="copyFallback" aria-label="내 결과 링크" readonly hidden><p role="status" id="rankMsg"></p>'+
+    '<div class="rankFoot"><button id="toWin">결과로 돌아가기</button><button id="clearFriends">친구 기록 지우기</button></div>','race');
+  $('rankAlias').textContent='내 별명 · '+nickname(playerBadge);
+  renderRanks(r);
+  const msg=$('rankMsg');
+  const canShare=mistLevel(r.n)===r.fog&&String(r.n).length<=512&&personal[r.key]?.length<=2048;
+  if(!canShare){
+    $('copyRace').disabled=true;
+    msg.textContent=mistLevel(r.n)!==r.fog?'예전 규칙으로 완료한 판이에요. 새 판에서 공유할 수 있어요.':'레벨 번호 512자리, 이동 1,024회까지 공유할 수 있어요.';
+  }
+  $('toWin').onclick=()=>winView(r);
+  $('copyRace').onclick=async()=>{
+    const url=resultLink(r);
+    try{await navigator.clipboard.writeText(url);msg.textContent='복사했어요! 친구에게 붙여 넣어 보내세요.'}
+    catch{
+      if(!msg.isConnected)return;
+      const field=$('copyFallback');field.value=url;field.hidden=false;field.focus();field.select();
+      msg.textContent='위의 링크를 길게 눌러 복사하세요.';
+    }
+  };
+  $('addFriend').onclick=()=>{
+    const form=$('friendForm');form.hidden=!form.hidden;
+    if(!form.hidden)$('pasteFriend').focus();
+  };
+  $('friendForm').onsubmit=e=>{
+    e.preventDefault();
+    const data=parseRace($('pasteFriend').value);
+    if(!data){msg.textContent='완성한 풀이를 확인할 수 없어요. 링크를 다시 확인해 주세요.';return}
+    if(data.key!==r.key){msg.textContent='레벨과 추가 병 개수가 같은 기록만 비교할 수 있어요.';return}
+    msg.textContent=addResult(data);$('friendForm').hidden=true;$('pasteFriend').value='';
+    renderRanks(r);
+  };
+  $('clearFriends').onclick=()=>{
+    const button=$('clearFriends');
+    if(!button.dataset.confirm){button.dataset.confirm='1';button.textContent='확인하고 지우기';msg.textContent='이 레벨과 병 개수에 해당하는 친구 기록만 이 기기에서 지워요.';return}
+    try{localStorage.removeItem(friendBase()+r.key)}catch{msg.textContent='기록을 지우지 못했어요.';return}
+    msg.textContent='친구 기록을 지웠어요.';button.textContent='친구 기록 지우기';delete button.dataset.confirm;renderRanks(r);
+  };
+}
+function openChallenge(){
+  if(!location.hash.startsWith('#ws1/')||accountBusy||policy.open||activePours.length)return;
+  if(panel.open&&!panel.classList.contains('win')&&!panel.classList.contains('race'))return;
+  const info=parseRace(location.href);
+  levelURL.hash='';
+  try{history.replaceState(history.state,'',location.pathname+location.search)}catch{}
+  if(!info){show('링크를 확인해 주세요','<p>완료된 풀이를 확인할 수 없어요. 친구에게 링크를 다시 받아 주세요.</p>');return}
+  const {n,fog,more,id,path,key}=info;
+  show('친구의 도전장','<h2 id="panelTitle" class="clearTitle">친구의 도전장</h2><p class="modeNote">레벨 '+n+' · '+modeName(fog,more)+'</p>'+
+    '<h3>'+nickname(id)+' · '+path.length/2+'회</h3>'+
+    '<p class="loginNote">추가하면 친구의 별명과 풀이를 이 브라우저에 저장해요. 내 기록은 직접 링크를 보내야 공유돼요.</p>'+
+    '<p class="modeNote" id="challengeNote"></p><div class="twins"><button class="secondary" id="keepPlaying">돌아가기</button><button class="primary" id="acceptRace">순위에 추가</button></div>','race');
+  $('keepPlaying').onclick=()=>{panel.close();if(won(board))victory()};
+  $('acceptRace').onclick=()=>{
+    const msg=addResult(info);
+    $('challengeNote').textContent=msg;
+    const go=$('acceptRace');
+    go.textContent='레벨 열기';
+    go.onclick=()=>{
+      panel.close();restore(n);
+      if(category()===key&&won(board)){victory();rankView(currentResult);return}
+      if(more<extra||mistActive!==fog||(won(board)&&extra!==more)){
+        show('진행 중인 판이 있어요','<p>친구와 같은 조건으로 시작하면 이 레벨의 현재 판을 처음부터 다시 시작해요. 최고 기록은 남아요.</p><div class="twins"><button class="secondary" id="leaveBoard">이어서 하기</button><button class="primary" id="matchBoard">새로 도전</button></div>');
+        $('leaveBoard').onclick=()=>{panel.close();if(won(board))victory()};
+        $('matchBoard').onclick=()=>{panel.close();restore(n,true);matchTubes()};
+      }else matchTubes();
+      function matchTubes(){
+        const plan=routes.get(board);
+        while(extra<more){extra++;board=board.concat('')}
+        if(plan)routes.set(board,plan);
+        render(nickname(id)+'의 기록은 '+path.length/2+'회예요.');save();
+      }
+    };
+  };
+}
+window.addEventListener('hashchange',openChallenge);
 function reflectMarks(){
   $('toggleMarks').setAttribute('aria-checked',prefs.marks);
   $('toggleMarks').title='물약 마크 '+(prefs.marks?'끄기':'켜기');
@@ -1267,7 +1738,9 @@ function help(){
   show('게임 방법','<p>한 병에 <strong>같은 색 물약 4칸</strong>을 모으세요. 모든 물약을 색깔별로 나누면 성공이에요.</p><p class="line">먼저 옮길 병을 누르고, <strong>빈 병</strong>이나 <strong>맨 위가 같은 색인 병</strong>을 누르세요. 보이는 같은 색이 이어지면 빈칸만큼 함께 이동해요. 물약을 붓는 중에도 <strong>다른 두 병</strong>을 눌러 동시에 옮길 수 있어요.</p>'+
   '<p class="line">막히면 힌트를 보거나 빈 병을 두 번까지 추가하세요. <strong>31단계부터</strong> 새 퍼즐이 끝없이 이어져요. 화면 위 <strong>마크</strong> 스위치로 모든 단계의 물약 그림을 켜고 끌 수 있어요.</p>'+
   '<p class="line"><strong>✧ 별안개</strong>는 31단계부터 다섯 단계마다 나타나요. 처음엔 맨 위 한 칸만 보여요. 보이는 물약을 모두 옮기면 바로 아래 한 칸이 드러나요. 숨은 색이 같아도 따로 옮겨야 해요.</p>'+
-  '<div class="line"><button class="opt" role="switch" id="marks">물약 마크 표시<span></span></button><button class="opt" role="switch" id="motion">물 붓기 애니메이션<span></span></button></div><p>로그인하면 다른 기기에서도 마지막 수부터 이어서 할 수 있어요. 비회원 기록은 이 브라우저에만 남아요. 방문 통계에는 게임 코드와 당일 첫 방문 구분만 보내요.</p>');
+    '<p class="line"><strong>등급과 점수</strong>는 같은 레벨과 추가 병 개수를 기준으로 매겨요. 최소 이동 ÷ 이번 이동 × 1,000을 반올림해요. 최소 이동으로 완성하면 S, 900점부터 A, 800점부터 B, 700점부터 C, 그 아래는 D예요. 되돌린 수는 빼고, 한 번에 여러 칸을 부어도 1회예요. 계산이 끝나지 않으면 이동 횟수만 비교해요.</p>'+
+    '<p class="line"><strong>친구 순위</strong>에서 내 기록 링크를 복사해 보내고 친구가 보낸 링크도 열어 보세요. 같은 조건에서 각자 가장 적게 이동한 기록으로 순위를 매겨요. 동점은 공동 순위예요. 기록이 좋아지면 새 링크를 보내세요.</p>'+
+    '<div class="line"><button class="opt" role="switch" id="marks">물약 마크 표시<span></span></button><button class="opt" role="switch" id="motion">물 붓기 애니메이션<span></span></button></div><p>로그인하면 다른 기기에서도 마지막 수부터 이어서 할 수 있어요. 비회원 기록은 이 브라우저에만 남아요. 방문 통계에는 게임 코드와 당일 첫 방문 구분만 보내요.</p>');
   reflectMarks();
   $('marks').onclick=toggleMarks;
   const el=$('motion');
@@ -1332,7 +1805,7 @@ function consentMenu(){
     '<p class="fine">계정으로 이어 하려면 두 가지 동의가 필요해요. 동의하지 않아도 이 기기에서 모든 단계를 플레이할 수 있어요.</p>'+
     '<form id="consentForm">'+
     '<label class="privacyCheck"><input type="checkbox" required id="collectOk">개인정보 수집·이용 동의</label>'+
-    '<p class="fine">본인 확인과 이어하기를 위해 아이디·인증 정보, 회원 번호, 진행 기록과 설정을 <strong>탈퇴 또는 서비스 종료 시까지</strong> 처리해요. Google 로그인이나 연결을 선택하면 이메일과 기본 프로필도 처리해요.</p>'+
+    '<p class="fine">본인 확인과 이어하기를 위해 아이디·인증 정보, 회원 번호, 진행 기록(조건별 최고 풀이·무작위 별명 번호 포함)과 설정을 <strong>탈퇴 또는 서비스 종료 시까지</strong> 처리해요. Google 로그인이나 연결을 선택하면 이메일과 기본 프로필도 처리해요.</p>'+
     '<label class="privacyCheck"><input type="checkbox" required id="transferOk">개인정보 국외 이전 동의</label>'+
     '<p class="fine">가입·로그인·연결·저장할 때 Google LLC에 암호화 통신으로 전송해요. 미국에서 인증 정보를 처리하고 싱가포르에 회원 번호·표시명과 게임 기록을 저장해요. 탈퇴 시 삭제하며 인증 시스템의 백업 등은 최대 180일이 걸릴 수 있어요. 접속 정보의 보관 기간과 문의처는 처리방침에서 확인하세요.</p>'+
     '<button class="textLink" id="fullPolicy" type="button">개인정보 처리방침과 문의처</button>'+
@@ -1441,7 +1914,7 @@ function snapshot(includeGuest=false){
       }
     }
   }
-  return JSON.stringify({v:1,level,prefs,records,saves:all,consent:consentVersion});
+  return JSON.stringify({v:1,level,prefs,records,personal,playerBadge,saves:all,consent:consentVersion});
 }
 function showSync(state,note=''){
   const u=user;
@@ -1535,7 +2008,7 @@ async function enter(keys,row,remember,creating=false){
   displayGame(data,true);
   if(u.conflict){showSync('conflict');accountMenu()}
   else if(u.latest)await flush(u);
-  else if(data.consent!==consentVersion)queueSave();
+  else if(data.consent!==consentVersion||!data.playerBadge)queueSave();
   else showSync('saved');
 }
 async function openProfile(person,name,carry,remember,isNew=false){
@@ -1547,7 +2020,7 @@ async function openProfile(person,name,carry,remember,isNew=false){
     }
     const hex=asHex(randomBytes(32)),nick=name||'구글계정';
     const keys=await slotKey(uid,nick,hex);
-    const data=await seal(keys,carry?snapshot(true):JSON.stringify({v:1,level:1,records:{},saves:{},prefs:defaultPrefs,consent:consentVersion}));
+    const data=await seal(keys,carry?snapshot(true):JSON.stringify({v:1,level:1,records:{},saves:{},personal:{},playerBadge:newBadge(),prefs:defaultPrefs,consent:consentVersion}));
     if(data.length>840000)throw Object.assign(Error(),{code:413});
     const initial={name:nick,key:hex,rev:1,data,updated:fb.D.serverTimestamp()};
     try{await inTime(fb.D.set(gameRef(uid),initial));creating=true}
@@ -1722,6 +2195,7 @@ async function removeAccount(u,person,useGoogle,password){
     // Never treat a queued, offline write as success.
     await D.remove(gameRef(uid));
     removed=true;
+    if(u)removeLocalRanks(playerBadge);
     msg.textContent='게임 기록을 삭제했어요. 로그인 계정을 지우고 있어요.';
     if(!same())throw Error('user changed');
     try{await A.deleteUser(person)}
@@ -1901,7 +2375,7 @@ async function autoLogin(){
     show('자동 로그인 실패','<p id="failedSync"></p><div class="twins"><button id="dropLogin" class="secondary">로그인 해제</button><button id="retryLogin" class="primary">다시 시도</button></div>');
     $('failedSync').textContent=friendly(e)+' 창을 닫으면 비회원으로 플레이해요.';
     $('dropLogin').onclick=async()=>{if(fb)await fb.A.signOut(fb.auth);localStorage.removeItem(remembered);panel.close()};
-    $('retryLogin').onclick=()=>{panel.close();autoLogin()};
+    $('retryLogin').onclick=()=>{panel.close();autoLogin().then(openChallenge)};
   }finally{busy(false)}
 }
 soundToggle();restore(level);
@@ -1910,9 +2384,9 @@ if(levelURL.searchParams.has('privacy')){
   policy.addEventListener('close',()=>{
     levelURL.searchParams.delete('privacy');
     try{history.replaceState(history.state,'',levelURL.href)}catch{}
-    autoLogin();
+    autoLogin().then(openChallenge);
   },{once:true});
-}else autoLogin();
+}else autoLogin().then(openChallenge);
 
 new ResizeObserver(layout).observe(area);
 window.addEventListener('resize',layout);
