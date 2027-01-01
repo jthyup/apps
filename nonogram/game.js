@@ -2,7 +2,7 @@
 'use strict';
 const $=id=>document.getElementById(id);
 const board=$('board'), squares=$('squares'), panel=$('panel'), content=$('content');
-const sizes=[5,10,15], names={5:'입문',10:'기본',15:'도전'};
+const sizes=[5,10,15,20,25,30], names={5:'입문',10:'기본',15:'도전',20:'고급',25:'달인',30:'명인'};
 const prefix='starlight.nonogram.v1.', memory={};
 const icon=id=>'<svg class="ico" aria-hidden="true"><use href="#'+id+'"/></svg>';
 const pad=x=>String(x).padStart(2,'0');
@@ -21,6 +21,8 @@ function write(k,value) {
 }
 let n,index,game,key,marks,history,won,elapsed,started,ticking=0,record,mode=1,drag,hover=-1;
 let tiles=[],clues=[],noticeTimer,winTimer,audio,sound=read('audio')!==false,focusCell=0;
+const map=$('map'),overview=$('overview'),ctx=overview.getContext('2d');
+let zoomed=false,pan=null,originX=0,originY=0,visible=0,cellSize=0,band=0,rules=[];
 function beep(type) {
   if(!sound) return;
   try {
@@ -56,7 +58,8 @@ function showTime(){const label=format(timeNow());if($('time').textContent!==lab
 function freeze(){elapsed=timeNow();ticking=0;showTime();}
 function resume(){if(!ticking&&started&&!won&&!panel.open&&!document.hidden) ticking=performance.now();}
 function save() {
-  write(key,{marks,elapsed:Math.round(timeNow()),started,won,record,history:history.slice(-80)});
+  const view=n>=20?{zoomed,x:originX,y:originY}:undefined;
+  write(key,{marks,elapsed:Math.round(timeNow()),started,won,record,view,history:history.slice(-80)});
 }
 setInterval(showTime,250);
 setInterval(()=>{if(ticking&&!drag)save();},5000);
@@ -119,15 +122,23 @@ function openGame(size,number,fresh=false){
   elapsed=Number.isFinite(data?.elapsed)?data.elapsed:0;
   started=Boolean(data?.started);won=Logic.complete(game,marks);ticking=0;
   history=Array.isArray(data?.history)?data.history:[];
-  focusCell=0;hover=-1;drag=null;
+  focusCell=0;hover=-1;drag=null;pan=null;
+  const smallScreen=matchMedia('(pointer:coarse), (max-width:760px)').matches;
+  zoomed=n>=20&&!won&&(data?.view?.zoomed??(smallScreen&&board.clientWidth/n<17));
+  originX=Number.isInteger(data?.view?.x)?data.view.x:0;
+  originY=Number.isInteger(data?.view?.y)?data.view.y:0;
+  map.style.setProperty('--division',500/n+'%');
+  overview.width=overview.height=n;
+  $('zoom').hidden=n<20;
   if(panel.open) panel.close();
   notice();setMode(1);
   $('dimensions').textContent=n+' × '+n;
   $('level').textContent=(index+1)+'단계';
-  board.setAttribute('aria-label',n+'칸 퍼즐 '+(index+1)+'단계');
+  board.setAttribute('aria-label',n+' × '+n+' 퍼즐 '+(index+1)+'단계');
   board.style.setProperty('--n',n);
   $('rows').replaceChildren();$('columns').replaceChildren();squares.replaceChildren();
   board.querySelectorAll('.rule').forEach(e=>e.remove());
+  rules=[];
   clues=game.lines.map((line,k)=>{
     const elem=document.createElement('div');
     elem.className='clue';
@@ -153,12 +164,14 @@ function openGame(size,number,fresh=false){
     line.dataset.id=j;
     line.dataset.vertical=vertical;
     board.append(line);
+    rules.push({line,j,vertical});
   }
   board.setAttribute('aria-activedescendant','cell-0');
   layout();paintAll();showTime();save();resume();
   write('last',[n,index]);
   try{if(location.search) window.history.replaceState(null,'',location.pathname+location.hash);}catch{}
   if(won) showWin(false);
+  else if(zoomed&&!started)notice('왼쪽 위 미니맵이나 숫자를 끌어 이동해요.',3800);
   if(storageWarning) notice('이 브라우저에서는 기록을 저장할 수 없어요.',5200);
 }
 
@@ -167,23 +180,99 @@ function layout(){
   const side=board.clientWidth;
   const most=Math.max(...game.lines.map(l=>l.clues.length));
   const scale=n===5?.38:n===10?.54:.65;
-  const font=Math.min(n===15?21:25, Math.max(11,side/(n+2.4)*scale), side*.285/(most*1.04+.25));
-  const band=Math.round(Math.max(side*(n===5?.22:n===10?.18:.14),font*(most*1.07+.26)));
+  let font=Math.min(n===15?21:25, Math.max(11,side/(n+2.4)*scale), side*.285/(most*1.04+.25));
+  band=Math.round(Math.max(side*(n===5?.22:n===10?.18:.14),font*(most*1.07+.26)));
+  visible=n;
+  if(n>=20){
+    // Fit every two-digit clue, reserving enough room for the longest line.
+    const width=Math.max(...game.lines.slice(0,n).map(l=>l.clues.join('').length*.64+l.clues.length*.26+.45));
+    const units=Math.max(most*1.06+.45,width);
+    font=zoomed ? Math.min(20,side*.38/units,side/20) : Math.min(19,side/(n*1.30+units));
+    band=Math.ceil(Math.max(zoomed?side*.216:side*.115,font*units));
+    if(zoomed)visible=Math.min(n-2,Math.max(5,Math.floor((side-band)/Math.max(26,side/17))));
+    if(!zoomed)font=Math.min(font,(side-band)/n*.76);
+    $('zoom').innerHTML=icon(zoomed?'zoomOut':'zoomIn')+'<span>'+(zoomed?'전체':'확대')+'</span>';
+    $('zoom').title=zoomed?'전체 퍼즐 보기':'퍼즐 확대';
+  }
+  cellSize=(side-band)/visible;
+  board.classList.toggle('zoomed',zoomed);
+  board.classList.toggle('compact',cellSize<15);
   board.style.setProperty('--clueW',band+'px');
   board.style.setProperty('--clueH',band+'px');
   board.style.setProperty('--hintFont',font+'px');
-  const thickness=n===15&&side<430?1:2;
-  for(const line of board.querySelectorAll('.rule')) {
-    const p=band+(side-band)*Number(line.dataset.id)/n-thickness/2;
-    line.style.cssText=line.dataset.vertical==='true'?'top:0;bottom:0;left:'+p+'px;width:'+thickness+'px':'left:0;right:0;top:'+p+'px;height:'+thickness+'px';
+  board.style.setProperty('--extent',zoomed?cellSize*n+'px':'100%');
+  moveView(originX,originY);
+}
+function moveView(x,y){
+  const clamp=v=>Math.max(0,Math.min(n-visible,Math.round(v)));
+  originX=clamp(x);
+  originY=clamp(y);
+  const dx=-originX*cellSize+'px',dy=-originY*cellSize+'px';
+  squares.style.transform='translate('+dx+','+dy+')';
+  $('rows').style.transform='translateY('+dy+')';
+  $('columns').style.transform='translateX('+dx+')';
+  const thickness=cellSize<21?1:2;
+  for(const {line,j,vertical} of rules){
+    const offset=j?j-(vertical?originX:originY):0;
+    line.hidden=!!j&&(offset<=0||offset>=visible);
+    const p=band+cellSize*offset-thickness/2;
+    line.style.cssText=vertical?'top:0;bottom:0;left:'+p+'px;width:'+thickness+'px':'left:0;right:0;top:'+p+'px;height:'+thickness+'px';
   }
+  $('window').style.cssText='width:'+visible/n*100+'%;height:'+visible/n*100+'%;left:'+originX/n*100+'%;top:'+originY/n*100+'%';
+}
+function reveal(i){
+  if(!zoomed)return;
+  const x=i%n,y=Math.floor(i/n);
+  if(x<originX||x>=originX+visible||y<originY||y>=originY+visible)
+    moveView(x-(visible-1)/2,y-(visible-1)/2);
 }
 new ResizeObserver(layout).observe(board);
+$('zoom').onclick=()=>{
+  if(drag||pan)return;
+  zoomed=!zoomed;
+  layout();
+  reveal(focusCell);
+  save();
+  notice(zoomed?'왼쪽 위 미니맵이나 숫자를 끌어 이동해요.':'');
+};
+function jumpTo(e){
+  const rect=map.getBoundingClientRect();
+  moveView((e.clientX-rect.left)*n/rect.width-visible/2,(e.clientY-rect.top)*n/rect.height-visible/2);
+}
+for(const handle of [$('corner'),$('rows'),$('columns')]){
+  handle.addEventListener('pointerdown',e=>{
+    if(!zoomed||pan||drag||!e.isPrimary||e.button!==0)return;
+    e.preventDefault();light(-1);notice();
+    handle.setPointerCapture(e.pointerId);
+    // Mobile browsers can retarget an edge tap to a nearby clue.
+    const corner=$('corner').getBoundingClientRect();
+    const inMap=e.clientX<corner.right&&e.clientY<corner.bottom;
+    pan={id:e.pointerId,x:e.clientX,y:e.clientY,col:originX,row:originY,inMap};
+    if(inMap)jumpTo(e);
+  });
+  handle.addEventListener('pointermove',e=>{
+    if(pan?.id!==e.pointerId)return;
+    if(pan.inMap)jumpTo(e);
+    else moveView(pan.col+(pan.x-e.clientX)/cellSize,pan.row+(pan.y-e.clientY)/cellSize);
+  });
+  for(const event of ['pointerup','pointercancel','lostpointercapture'])
+    handle.addEventListener(event,e=>{if(pan?.id===e.pointerId){pan=null;save();}});
+}
+board.addEventListener('wheel',e=>{
+  if(!zoomed||e.ctrlKey||drag||pan)return;
+  e.preventDefault();light(-1);notice();
+  const delta=v=>v?Math.sign(v)*Math.max(1,Math.round(Math.abs(v)/cellSize)):0;
+  moveView(originX+delta(e.shiftKey?e.deltaY:e.deltaX),originY+delta(e.shiftKey?0:e.deltaY));
+},{passive:false});
 function labelCell(i){
   const y=Math.floor(i/n),x=i%n,runs=k=>game.lines[k].clues.join(', ');
   return (y+1)+'행 '+(x+1)+'열, '+(marks[i]===1?'칠함':marks[i]===-1?'X 표시':'빈칸')+', 가로 '+runs(y)+', 세로 '+runs(n+x);
 }
 function paintCell(i){
+  if(n>=20){
+    ctx.fillStyle=marks[i]===1?'#ffda69':marks[i]===-1?'#6084bc':'#14294d';
+    ctx.fillRect(i%n,Math.floor(i/n),1,1);
+  }
   tiles[i].classList.toggle('painted',marks[i]===1);
   tiles[i].classList.toggle('marked',marks[i]===-1);
   tiles[i].setAttribute('aria-label',labelCell(i));
@@ -224,6 +313,7 @@ function commit(changes){
   won=Logic.complete(game,marks);
   if(won){
     freeze();record=record===null?elapsed:Math.min(record,elapsed);light(-1);
+    if(zoomed){zoomed=false;layout();}
     // Let the completing tap finish before placing any buttons under it.
     winTimer=setTimeout(()=>showWin(true),220);
   }else resume();
@@ -237,6 +327,8 @@ function endDrag(){
   commit(state.before);
 }
 function hit(x,y){
+  const viewport=squares.parentElement.getBoundingClientRect();
+  if(x<viewport.left||x>=viewport.right||y<viewport.top||y>=viewport.bottom)return -1;
   const rect=squares.getBoundingClientRect();
   const col=Math.floor((x-rect.left)*n/rect.width),row=Math.floor((y-rect.top)*n/rect.height);
   return col<0||col>=n||row<0||row>=n?-1:row*n+col;
@@ -252,7 +344,7 @@ function startMove(i,tool,pointer,touch){
 }
 board.addEventListener('contextmenu',e=>e.preventDefault());
 squares.addEventListener('pointerdown',e=>{
-  if(drag||!e.isPrimary||won||e.button>2)return;
+  if(drag||pan||!e.isPrimary||won||e.button>2)return;
   const i=hit(e.clientX,e.clientY);
   if(i<0)return;
   e.preventDefault();
@@ -260,7 +352,7 @@ squares.addEventListener('pointerdown',e=>{
   startMove(i,e.button===2?-1:e.button===1?0:mode,e.pointerId,e.pointerType!=='mouse');
 });
 squares.addEventListener('pointermove',e=>{
-  if(won||!e.isPrimary||panel.open)return;
+  if(won||pan||!e.isPrimary||panel.open)return;
   const i=hit(e.clientX,e.clientY);
   if(!drag){if(e.pointerType==='mouse')light(i);return;}
   if(drag.pointer!==e.pointerId||i<0||drag.i===i)return;
@@ -275,11 +367,13 @@ squares.addEventListener('pointermove',e=>{
 for(const event of ['pointerup','pointercancel','lostpointercapture'])
   squares.addEventListener(event,e=>{if(drag?.pointer===e.pointerId)endDrag();});
 squares.addEventListener('pointerleave',()=>{if(!drag)light(-1);});
-window.addEventListener('blur',()=>{endDrag();light(-1);});
+window.addEventListener('blur',()=>{pan=null;endDrag();light(-1);});
 function undo(){
   if(drag||won||!history.length)return;
   notice();
-  for(const [i,value] of history.pop().reverse()) marks[i]=value;
+  const changes=history.pop();
+  reveal(changes[0][0]);
+  for(const [i,value] of changes.reverse()) marks[i]=value;
   paintAll();save();beep('erase');
 }
 $('undo').onclick=undo;
@@ -288,6 +382,7 @@ $('hint').onclick=()=>{
   if(won){showWin(false);return;}
   const h=Logic.nextHint(game,marks);
   if(!h)return;
+  reveal(h.i);
   const old=marks[h.i];
   marks[h.i]=h.value;
   paintCell(h.i);commit([[h.i,old]]);
@@ -303,7 +398,7 @@ $('hint').onclick=()=>{
   }
   beep('tap');
 };
-board.addEventListener('focus',()=>{if(!won)light(focusCell);});
+board.addEventListener('focus',()=>{if(!won){reveal(focusCell);light(focusCell);}});
 board.addEventListener('blur',()=>light(-1));
 document.addEventListener('keydown',e=>{
   if(panel.open||drag||e.altKey||won)return;
@@ -326,7 +421,7 @@ document.addEventListener('keydown',e=>{
   }else return;
   e.preventDefault();
   if(x>=0&&x<n&&y>=0&&y<n)focusCell=y*n+x;
-  board.setAttribute('aria-activedescendant','cell-'+focusCell);light(focusCell);
+  reveal(focusCell);board.setAttribute('aria-activedescendant','cell-'+focusCell);light(focusCell);
 });
 
 function modal(kind,title,html){
@@ -356,6 +451,7 @@ $('help').onclick=()=>{
     '<p><b>2 1</b>이면 두 칸을 칠하고 <b>한 칸 이상</b> 비운 뒤 한 칸을 칠해요. 0인 줄은 모두 비워 두세요.</p>'+
     '<p>빈칸은 <b>X</b>로 표시할 수 있어요. X 없이도 그림이 맞으면 완성이에요. 숫자에 줄이 그어지면 그 줄의 칸 수와 순서가 맞는다는 뜻이에요.</p>'+
     '<p>여러 칸은 한 번에 쓸어서 칠해요. 같은 도구로 다시 누르면 지워져요. 오른쪽 클릭은 X예요.</p>'+
+    (n>=20?'<p><b>확대</b>하면 칸이 커져요. 왼쪽 위 미니맵을 누르거나 숫자를 끌면 다른 곳으로 이동해요. <b>전체</b>를 누르면 한눈에 볼 수 있어요.</p>':'')+
     (n===10&&index===0?'<p>첫 퍼즐은 몇 칸을 미리 표시해 뒀어요. 10이 적힌 가로줄을 모두 칠해 보세요.</p>':'')+
     '<details><summary>키보드 조작과 기록 저장</summary><p>'+$('keys').textContent+'</p><p>시간은 첫 조작부터 흘러요. 단계별 진행 상황과 최고 기록은 이 브라우저에 저장돼요.</p></details>'+
     btn('gotit','퍼즐 풀기'));

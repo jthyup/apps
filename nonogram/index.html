@@ -6,9 +6,9 @@
 <meta name="theme-color" content="#081737">
 <meta name="page-type" content="software">
 <meta name="site-kind" content="gaming">
-<meta name="description" content="가로와 세로 숫자에 맞춰 칸을 칠해 보세요. 세 가지 크기의 네모네모로직 퍼즐 60개와 나만의 그림 도감.">
+<meta name="description" content="가로와 세로 숫자에 맞춰 칸을 칠해 보세요. 5×5부터 30×30까지 네모네모로직 퍼즐 120개와 나만의 그림 도감.">
 <meta property="og:title" content="별빛 네모로직">
-<meta property="og:description" content="칸을 채워 숨은 그림 60개를 찾아보세요.">
+<meta property="og:description" content="칸을 채워 숨은 그림 120개를 찾아보세요.">
 <meta property="og:image" content="https://jthyup.github.io/apps/nonogram/night.webp">
 <meta property="og:url" content="https://jthyup.github.io/apps/nonogram/">
 <title>별빛 네모로직 · 네모네모로직 퍼즐</title>
@@ -53,10 +53,10 @@
 
 <link rel="icon" href="star.svg">
 <link rel="preload" as="font" href="jua.woff2" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="game.css">
-<script src="logic.js" defer></script>
-<script src="puzzles.js" defer></script>
-<script src="game.js" defer></script>
+<link rel="stylesheet" href="game.css?v=2">
+<script src="logic.js?v=2" defer></script>
+<script src="puzzles.js?v=2" defer></script>
+<script src="game.js?v=2" defer></script>
 </head>
 <body>
 <a class="skip" href="#board">퍼즐로 이동</a>
@@ -76,6 +76,8 @@
   <symbol id="reset" viewBox="0 0 24 24"><path d="M3 3v6h6M3 9a9.3 9.3 0 1 1 .6 8" stroke-width="2.4"/></symbol>
   <symbol id="bulb" viewBox="0 0 24 24"><path d="M9 17c0-3-4-4-4-8a7 7 0 1 1 14 0c0 4-4 5-4 8z" fill="currentColor" fill-opacity=".22"/><path d="M10 20h4m-3 2h2M9 8q0-2 2-2"/></symbol>
   <symbol id="pause" viewBox="0 0 24 24"><path d="M8 6v12m8-12v12" stroke-width="4"/></symbol>
+  <symbol id="zoomIn" viewBox="0 0 24 24"><circle cx="10" cy="10" r="7.5"/><path d="m16 16 6 6M10 6.5v7M6.5 10h7"/></symbol>
+  <symbol id="zoomOut" viewBox="0 0 24 24"><circle cx="10" cy="10" r="7.5"/><path d="m16 16 6 6M6.5 10h7"/></symbol>
   <symbol id="next" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7" stroke-width="3"/></symbol>
   <symbol id="flask" viewBox="0 0 24 24"><path d="M8 3h8m-6 0v6a7 7 0 1 0 4 0V3M5 15q4 1 7 0t7 0"/></symbol>
 </defs></svg>
@@ -100,14 +102,18 @@
         <button id="size" title="퍼즐 크기 선택" aria-haspopup="dialog"><svg class="ico"><use href="#grid"/></svg><span id="dimensions">10 × 10</span></button>
         <span class="sep"></span>
         <button id="stop" aria-label="일시 정지" title="일시 정지"><svg class="ico"><use href="#clock"/></svg><span id="time">00:00</span><svg class="ico pause"><use href="#pause"/></svg></button>
+        <button id="zoom" hidden></button>
       </div>
     </div>
     <div class="frame">
       <div id="board" role="grid" tabindex="0" aria-label="퍼즐" aria-describedby="keys">
-        <div id="mascot" aria-hidden="true"></div>
-        <div id="columns" aria-hidden="true"></div>
-        <div id="rows" aria-hidden="true"></div>
-        <div id="squares" role="rowgroup"></div>
+        <div id="corner" aria-hidden="true">
+          <div id="mascot"></div>
+          <div id="map" title="원하는 위치를 누르거나 끌어서 이동"><canvas id="overview"></canvas><div id="window"></div></div>
+        </div>
+        <div class="clip" aria-hidden="true"><div id="columns"></div></div>
+        <div class="clip" aria-hidden="true"><div id="rows"></div></div>
+        <div class="clip" role="presentation"><div id="squares" role="rowgroup"></div></div>
       </div>
       <span id="notice" role="status"></span>
     </div>
