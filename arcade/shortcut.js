@@ -3,7 +3,7 @@
   'use strict';
   const ua=navigator.userAgent;
   const ios=/iPhone|iPad|iPod/i.test(ua)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
-  if(window.top!==window||new URLSearchParams(location.search).has('account'))return;
+  if(window.top!==window||new URLSearchParams(location.search).has('game')||location.hash==='#rank')return;
   if(!ios&&!/Android/i.test(ua)&&!navigator.userAgentData?.mobile)return;
   const standalone=matchMedia('(display-mode: standalone), (display-mode: fullscreen), (display-mode: minimal-ui)');
   if(navigator.standalone||standalone.matches)return;
