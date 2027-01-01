@@ -33,8 +33,8 @@ function write(k,value) {
   try {localStorage.setItem(prefix+k,JSON.stringify(value));delete memory[k];}
   catch {memory[k]=value;storageWarning=true;}
 }
-let n,index,game,key,marks,history,won,elapsed,started,ticking=0,record,mode=1,drag,hover=-1;
-let tiles=[],clues=[],noticeTimer,winTimer,audio,sound=read('audio')!==false,focusCell=0;
+let n,index,game,key,marks,inks,albumInk,history,won,elapsed,started,ticking=0,record,mode=1,drag,hover=-1;
+let tiles=[],cellStates=[],clues=[],noticeTimer,winTimer,audio,sound=read('audio')!==false,focusCell=0;
 const map=$('map'),overview=$('overview'),ctx=overview.getContext('2d');
 let zoomed=false,pan=null,originX=0,originY=0,visible=0,cellSize=0,band=0,rules=[];
 function beep(type) {
@@ -73,7 +73,8 @@ function freeze(){elapsed=timeNow();ticking=0;showTime();}
 function resume(){if(!ticking&&started&&!won&&!panel.open&&!document.hidden) ticking=performance.now();}
 function save() {
   const view=n>=20?{zoomed,x:originX,y:originY}:undefined;
-  write(key,{marks,elapsed:Math.round(timeNow()),started,won,record,view,history:history.slice(-80)});
+  const colors=inks.some(Boolean)?inks.join(''):'';
+  write(key,{marks,colors,albumInk:won?'':albumInk,elapsed:Math.round(timeNow()),started,won,record,view,history:history.slice(-80)});
 }
 setInterval(showTime,250);
 setInterval(()=>{if(ticking&&!drag)save();},5000);
@@ -116,6 +117,46 @@ function setMode(v){
 }
 document.querySelectorAll('[data-mode]').forEach(b=>b.onclick=()=>{setMode(+b.dataset.mode);beep('tap');});
 
+// Stable color indices are independent of the puzzle's 1, 0 and -1 marks.
+const palette=[
+  ['노랑','#ffda69'],['주황','#ff9d48'],['빨강','#ff656d'],['분홍','#ff94da'],
+  ['보라','#bc95ff'],['파랑','#61afff'],['민트','#48e5db'],['초록','#89e66a']
+];
+const inkIndex=value=>Number.isInteger(value)&&value>=0&&value<palette.length?value:0;
+const inkString=(s,length)=>typeof s==='string'&&s.length===length&&/^[0-7]+$/.test(s)?s:'';
+let brush=inkIndex(read('brush'));
+function showBrush(){
+  const [name,color]=palette[brush];
+  $('colorPicker').style.setProperty('--paint',color);
+  $('colorPicker').title='칠하기 색상 · '+name+' (C)';
+  $('colorPicker').setAttribute('aria-label','색상 선택, 현재 '+name);
+}
+showBrush();
+function pickColor(){
+  if(drag||pan||panel.open)return;
+  const hasPaint=marks.includes(1);
+  modal('palette','칠하기 색상',
+    '<div class="swatches">'+palette.map(([name,color],i)=>
+      '<button data-ink="'+i+'" aria-pressed="'+(i===brush)+'" style="--paint:'+color+'">'+
+      '<i class="ink-block" aria-hidden="true"></i>'+name+'</button>').join('')+'</div>'+
+    (hasPaint?'<label class="recolor"><input type="checkbox" id="recolor">이미 칠한 칸도 함께 바꾸기</label>':''));
+  content.querySelectorAll('[data-ink]').forEach(button=>button.onclick=()=>{
+    brush=Number(button.dataset.ink);
+    write('brush',brush);showBrush();setMode(1);
+    if($('recolor')?.checked){
+      const changes=[];
+      marks.forEach((v,i)=>{if(v===1)change(i,1,changes,brush);});
+      if(changes.length){
+        if(!won)remember(changes);
+        refreshBoard();save();
+      }
+    }
+    panel.close();beep('tap');
+  });
+  content.querySelector('[aria-pressed="true"]').focus({preventScroll:true});
+}
+$('colorPicker').onclick=pickColor;
+
 function startingMarks(){
   const m=Array(n*n).fill(0);
   // A few editable examples for the introductory puzzle.
@@ -131,8 +172,11 @@ function openGame(size,number,fresh=false){
   n=size;index=number;key=n+'-'+index;game=Logic.puzzle(albums[n][index].slice(1));
   let data=cloud?structuredClone(read(key)):read(key);
   record=Number.isFinite(data?.record)?data.record:null;
+  albumInk=inkString(data?.won?data.colors:data?.albumInk,n*n);
   if(fresh||!Array.isArray(data?.marks)||data.marks.length!==n*n||data.marks.some(v=>![-1,0,1].includes(v))) data=null;
   marks=data?.marks||startingMarks();
+  const colors=inkString(data?.colors,n*n);
+  inks=marks.map((v,i)=>v===1?(data?Number(colors[i]||0):brush):0);
   elapsed=Number.isFinite(data?.elapsed)?data.elapsed:0;
   started=Boolean(data?.started);won=Logic.complete(game,marks);ticking=0;
   history=Array.isArray(data?.history)?data.history:[];
@@ -160,7 +204,7 @@ function openGame(size,number,fresh=false){
     $(k<n?'rows':'columns').append(elem);
     return elem;
   });
-  tiles=[];
+  tiles=[];cellStates=[];
   for(let row=0;row<n;row++){
     const r=document.createElement('div');
     r.className='row';r.setAttribute('role','row');
@@ -181,7 +225,7 @@ function openGame(size,number,fresh=false){
     rules.push({line,j,vertical});
   }
   board.setAttribute('aria-activedescendant','cell-0');
-  layout();paintAll();showTime();save();resume();
+  layout();refreshBoard();showTime();save();resume();
   write('last',[n,index]);
   try{if(location.search) window.history.replaceState(null,'',location.pathname+location.hash);}catch{}
   if(won) showWin(false);
@@ -278,23 +322,34 @@ board.addEventListener('wheel',e=>{
   const delta=v=>v?Math.sign(v)*Math.max(1,Math.round(Math.abs(v)/cellSize)):0;
   moveView(originX+delta(e.shiftKey?e.deltaY:e.deltaX),originY+delta(e.shiftKey?0:e.deltaY));
 },{passive:false});
-function labelCell(i){
+function labelCell(i,state){
   const y=Math.floor(i/n),x=i%n,runs=k=>game.lines[k].clues.join(', ');
-  return (y+1)+'행 '+(x+1)+'열, '+(marks[i]===1?'칠함':marks[i]===-1?'X 표시':'빈칸')+', 가로 '+runs(y)+', 세로 '+runs(n+x);
+  return (y+1)+'행 '+(x+1)+'열, '+state+', 가로 '+runs(y)+', 세로 '+runs(n+x);
 }
-function paintCell(i){
+function paintCell(i,value){
+  const automatic=value===-1&&marks[i]===0;
+  const [name,color]=palette[inks[i]];
+  const state=automatic?'자동 X 표시':value===1?name+' 칠함':value===-1?'X 표시':'빈칸';
+  if(cellStates[i]===state)return;
+  cellStates[i]=state;
   if(n>=20){
-    ctx.fillStyle=marks[i]===1?'#ffda69':marks[i]===-1?'#6084bc':'#14294d';
+    ctx.fillStyle=value===1?color:value===-1?'#6084bc':'#14294d';
     ctx.fillRect(i%n,Math.floor(i/n),1,1);
   }
-  tiles[i].classList.toggle('painted',marks[i]===1);
-  tiles[i].classList.toggle('marked',marks[i]===-1);
-  tiles[i].setAttribute('aria-label',labelCell(i));
+  if(value===1)tiles[i].style.setProperty('--paint',color);
+  else tiles[i].style.removeProperty('--paint');
+  tiles[i].classList.toggle('painted',value===1);
+  tiles[i].classList.toggle('marked',value===-1);
+  tiles[i].classList.toggle('auto-x',automatic);
+  tiles[i].setAttribute('aria-label',labelCell(i,state));
 }
-function updateClues(){
+function refreshBoard(){
+  const visibleMarks=Logic.withAutoX(game.lines,marks);
+  visibleMarks.forEach((value,i)=>paintCell(i,value));
   game.lines.forEach((line,k)=>{
-    const runs=Logic.runs(line.cells.map(i=>marks[i]));
-    clues[k].classList.toggle('done',runs.join(',')===line.clues.join(','));
+    const {completed}=Logic.deduce(line,visibleMarks);
+    completed.forEach((done,j)=>clues[k].children[j].classList.toggle('done',done));
+    clues[k].classList.toggle('done',completed.every(Boolean));
   });
   $('undo').disabled=won||!history.length;
   if(won!==($('hint').dataset.won==='yes')){
@@ -303,7 +358,6 @@ function updateClues(){
   }
   $('stop').disabled=won;
 }
-function paintAll(){tiles.forEach((_,i)=>paintCell(i));updateClues();}
 function light(i){
   if(hover===i)return;
   hover=i;
@@ -314,15 +368,19 @@ function light(i){
   });
   clues.forEach((e,k)=>e.classList.toggle('hot',k===y||k===n+x&&i>=0));
 }
-function change(i,v){
-  if(marks[i]===v)return;
-  drag.before.push([i,marks[i]]);
-  marks[i]=v;paintCell(i);
+function change(i,v,changes,color){
+  const next=v===1?color:0;
+  if(marks[i]===v&&inks[i]===next)return;
+  changes.push([i,marks[i],inks[i]]);
+  marks[i]=v;inks[i]=next;
+}
+function remember(changes){
+  if(history.length>=200)history.shift();
+  history.push(changes);
 }
 function commit(changes){
   if(!changes.length)return;
-  if(history.length>=200)history.shift();
-  history.push(changes);
+  remember(changes);
   started=true;
   won=Logic.complete(game,marks);
   if(won){
@@ -331,7 +389,7 @@ function commit(changes){
     // Let the completing tap finish before placing any buttons under it.
     winTimer=setTimeout(()=>showWin(true),220);
   }else resume();
-  updateClues();save();
+  refreshBoard();save();
 }
 function endDrag(){
   if(!drag)return;
@@ -347,13 +405,14 @@ function hit(x,y){
   const col=Math.floor((x-rect.left)*n/rect.width),row=Math.floor((y-rect.top)*n/rect.height);
   return col<0||col>=n||row<0||row>=n?-1:row*n+col;
 }
-function startMove(i,tool,pointer,touch){
+function startMove(i,tool,event){
   if(i<0||drag||won||panel.open)return;
-  notice();const value=marks[i]===tool?0:tool;
+  notice();const value=marks[i]===tool&&(tool!==1||inks[i]===brush)?0:tool;
   if(value!==marks[i]){started=true;resume();}
-  drag={i,value,before:[],pointer,touch};
+  drag={i,value,ink:brush,before:[],pointer:event?.pointerId,touch:event&&event.pointerType!=='mouse',
+    startX:event?.clientX,startY:event?.clientY,axis:null};
   focusCell=i;board.setAttribute('aria-activedescendant','cell-'+i);
-  change(i,value);light(i);updateClues();
+  change(i,value,drag.before,drag.ink);light(i);refreshBoard();
   beep(value===1?'tap':value===-1?'mark':'erase');
 }
 board.addEventListener('contextmenu',e=>e.preventDefault());
@@ -363,23 +422,42 @@ squares.addEventListener('pointerdown',e=>{
   if(i<0)return;
   e.preventDefault();
   squares.setPointerCapture(e.pointerId);
-  startMove(i,e.button===2?-1:e.button===1?0:mode,e.pointerId,e.pointerType!=='mouse');
+  startMove(i,e.button===2?-1:e.button===1?0:mode,e);
 });
+function extendDrag(e){
+  if(won||pan||panel.open||!e.isPrimary||drag.pointer!==e.pointerId)return;
+  const dx=Math.abs(e.clientX-drag.startX),dy=Math.abs(e.clientY-drag.startY);
+  // Ignore a slight wobble at the edge of the starting cell. Lock when the
+  // pointer reaches another cell along its dominant direction.
+  if(!drag.axis&&Math.max(dx,dy)<Math.min(cellSize*.35,drag.touch?8:4))return;
+  const axis=drag.axis||(dx>=dy?'x':'y');
+  const horizontal=axis==='x';
+  const rect=squares.getBoundingClientRect();
+  const position=horizontal?(e.clientX-rect.left)/rect.width:(e.clientY-rect.top)/rect.height;
+  const first=horizontal?originX:originY;
+  const target=Math.max(first,Math.min(first+visible-1,Math.floor(position*n)));
+  const current=horizontal?drag.i%n:Math.floor(drag.i/n);
+  if(target===current)return;
+  drag.axis=axis;
+  // Stay on the original line and fill skipped cells, including on reversal.
+  const step=Math.sign(target-current)*(horizontal?1:n);
+  for(let left=Math.abs(target-current);left>0;left--){
+    drag.i+=step;
+    change(drag.i,drag.value,drag.before,drag.ink);
+  }
+  light(drag.i);refreshBoard();
+}
 squares.addEventListener('pointermove',e=>{
   if(won||pan||!e.isPrimary||panel.open)return;
-  const i=hit(e.clientX,e.clientY);
-  if(!drag){if(e.pointerType==='mouse')light(i);return;}
-  if(drag.pointer!==e.pointerId||i<0||drag.i===i)return;
-  // Include intervening cells even during quick strokes on touch screens.
-  const x=drag.i%n,y=Math.floor(drag.i/n);
-  const dx=i%n-x,dy=Math.floor(i/n)-y;
-  const steps=Math.max(Math.abs(dx),Math.abs(dy));
-  for(let s=1;s<=steps;s++)
-    change(Math.round(y+dy*s/steps)*n+Math.round(x+dx*s/steps),drag.value);
-  drag.i=i;light(i);updateClues();
+  if(drag)extendDrag(e);
+  else if(e.pointerType==='mouse')light(hit(e.clientX,e.clientY));
 });
 for(const event of ['pointerup','pointercancel','lostpointercapture'])
-  squares.addEventListener(event,e=>{if(drag?.pointer===e.pointerId)endDrag();});
+  squares.addEventListener(event,e=>{
+    if(drag?.pointer!==e.pointerId)return;
+    if(event==='pointerup')extendDrag(e);
+    endDrag();
+  });
 squares.addEventListener('pointerleave',()=>{if(!drag)light(-1);});
 window.addEventListener('blur',()=>{pan=null;endDrag();light(-1);});
 function undo(){
@@ -387,8 +465,10 @@ function undo(){
   notice();
   const changes=history.pop();
   reveal(changes[0][0]);
-  for(const [i,value] of changes.reverse()) marks[i]=value;
-  paintAll();save();beep('erase');
+  for(const [i,value,color] of changes.reverse()){
+    marks[i]=value;inks[i]=value===1?inkIndex(color):0;
+  }
+  refreshBoard();save();beep('erase');
 }
 $('undo').onclick=undo;
 $('hint').onclick=()=>{
@@ -397,9 +477,9 @@ $('hint').onclick=()=>{
   const h=Logic.nextHint(game,marks);
   if(!h)return;
   reveal(h.i);
-  const old=marks[h.i];
-  marks[h.i]=h.value;
-  paintCell(h.i);commit([[h.i,old]]);
+  const changes=[];
+  change(h.i,h.value,changes,brush);
+  commit(changes);
   if(won)return;
   const cell=tiles[h.i];
   if(!matchMedia('(prefers-reduced-motion: reduce)').matches)
@@ -420,6 +500,7 @@ document.addEventListener('keydown',e=>{
     if(e.key.toLowerCase()==='z'){e.preventDefault();undo();}
     return;
   }
+  if(e.key.toLowerCase()==='c'){e.preventDefault();pickColor();return;}
   if(['1','2','3'].includes(e.key))setMode([1,-1,0][Number(e.key)-1]);
   if(document.activeElement!==board)return;
   let x=focusCell%n,y=Math.floor(focusCell/n);
@@ -430,7 +511,7 @@ document.addEventListener('keydown',e=>{
   else if([' ','Enter','x','X','Delete','Backspace'].includes(e.key)){
     e.preventDefault();
     if(e.repeat)return;
-    startMove(focusCell,e.key.toLowerCase()==='x'?-1:['Delete','Backspace'].includes(e.key)?0:mode,null,false);
+    startMove(focusCell,e.key.toLowerCase()==='x'?-1:['Delete','Backspace'].includes(e.key)?0:mode);
     endDrag();return;
   }else return;
   e.preventDefault();
@@ -462,9 +543,10 @@ $('help').onclick=()=>{
   modal('help','게임 방법',
     '<p>칸을 칠해 숨은 그림을 찾아보세요. 위쪽 숫자는 세로, 왼쪽 숫자는 가로로 이어서 칠할 칸 수예요.</p>'+
     '<div class="example"><span>2 &nbsp; 1</span><i class="tile painted"></i><i class="tile painted"></i><i class="tile marked"></i><i class="tile painted"></i></div>'+
-    '<p><b>2 1</b>이면 두 칸을 칠하고 <b>한 칸 이상</b> 비운 뒤 한 칸을 칠해요. 0인 줄은 모두 비워 두세요.</p>'+
-    '<p>빈칸은 <b>X</b>로 표시할 수 있어요. X 없이도 그림이 맞으면 완성이에요. 숫자에 줄이 그어지면 그 줄의 칸 수와 순서가 맞는다는 뜻이에요.</p>'+
-    '<p>여러 칸은 한 번에 쓸어서 칠해요. 같은 도구로 다시 누르면 지워져요. 오른쪽 클릭은 X예요.</p>'+
+    '<p><b>2 1</b>이면 두 칸을 칠하고 <b>한 칸 이상</b> 비운 뒤 한 칸을 칠해요. 어느 묶음을 완성했는지 정해지면 해당 숫자에 빗금이 그어져요.</p>'+
+    '<p>가로나 세로 한 줄에 숫자의 합만큼 칠하면 남은 칸에 <b>X</b>가 자동으로 표시돼요. 위치가 틀려도 표시되며, 칠한 칸을 지우면 그 줄의 자동 X도 사라져요.</p>'+
+    '<p>가로나 세로로 끌면 처음 정한 한 줄만 칠해져요. 오른쪽 클릭은 X예요.</p>'+
+    '<p><b>색상</b>에서 원하는 색을 골라요. 칠한 칸을 다른 색으로 누르면 색이 바뀌고, 같은 색으로 누르면 지워져요. 어떤 색을 써도 정답은 같아요.</p>'+
     (n>=20?'<p><b>확대</b>하면 칸이 커져요. 왼쪽 위 미니맵을 누르거나 숫자를 끌면 다른 곳으로 이동해요. <b>전체</b>를 누르면 한눈에 볼 수 있어요.</p>':'')+
     (n===10&&index===0?'<p>첫 퍼즐은 몇 칸을 미리 표시해 뒀어요. 10이 적힌 가로줄을 모두 칠해 보세요.</p>':'')+
     '<details><summary>키보드 조작과 기록 저장</summary><p>'+$('keys').textContent+'</p><p>시간은 첫 조작부터 흘러요. 로그인하면 두 게임을 같은 계정으로 이어 할 수 있어요. 비회원 기록은 이 브라우저에만 남아요.</p></details>'+
@@ -483,9 +565,13 @@ $('restart').onclick=()=>{
 
 function miniature(size,j){
   const [title,...rows]=albums[size][j];
-  let d='';
-  rows.forEach((r,y)=>[...r].forEach((c,x)=>{if(c==='#')d+='M'+x+' '+y+'h1v1h-1z';}));
-  return '<svg class="mini" viewBox="0 0 '+size+' '+size+'" shape-rendering="crispEdges" role="img" aria-label="'+title+'"><path fill="currentColor" d="'+d+'"/></svg>';
+  const saved=read(size+'-'+j),colors=inkString(saved?.won?saved.colors:saved?.albumInk,size*size);
+  const paths=palette.map(()=>'');
+  rows.forEach((r,y)=>[...r].forEach((c,x)=>{
+    if(c==='#')paths[colors[y*size+x]||0]+='M'+x+' '+y+'h1v1h-1z';
+  }));
+  return '<svg class="mini" viewBox="0 0 '+size+' '+size+'" shape-rendering="crispEdges" role="img" aria-label="'+title+'">'+
+    paths.map((d,i)=>d?'<path fill="'+palette[i][1]+'" d="'+d+'"/>':'').join('')+'</svg>';
 }
 function selectSize(size){
   const album=albums[size],saved=album.map((_,j)=>read(size+'-'+j));
@@ -528,7 +614,8 @@ function importGuest(){
     try{d=JSON.parse(localStorage.getItem(prefix+k))}catch{}
     if(!d||!(d.started||d.record!=null)||!Array.isArray(d.marks)||d.marks.length!==size*size||d.marks.some(v=>![-1,0,1].includes(v)))continue;
     const view={zoomed:!!d.view?.zoomed,x:Number(d.view?.x)||0,y:Number(d.view?.y)||0};
-    cloud.values[k]={marks:d.marks,elapsed:Number(d.elapsed)||0,record:Number.isFinite(d.record)?d.record:null,started:true,won:!!d.won,history:[],view};
+    cloud.values[k]={marks:d.marks,colors:inkString(d.colors,size*size),albumInk:inkString(d.albumInk,size*size),
+      elapsed:Number(d.elapsed)||0,record:Number.isFinite(d.record)?d.record:null,started:true,won:!!d.won,history:[],view};
     total++;
   }
   if(total){

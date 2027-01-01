@@ -4,6 +4,30 @@ const assert=require('node:assert/strict');
 const fs=require('node:fs'),vm=require('node:vm'),path=require('node:path');
 const logic=require('../nonogram/logic.js');
 const albums=vm.runInNewContext(fs.readFileSync(path.join(__dirname,'../nonogram/puzzles.js'),'utf8')+'\nalbums');
+// The total alone triggers Xs, even when separate groups have been joined.
+const line={cells:[0,1,2,3,4],clues:[2,1]};
+const wrong=Object.freeze([1,1,1,0,-1]);
+assert.deepEqual(logic.withAutoX([line],wrong),[1,1,1,-1,-1]);
+assert.deepEqual(logic.withAutoX([line],[1,1,0,0,-1]),[1,1,0,0,-1]);
+assert.deepEqual(logic.withAutoX([line],[1,1,1,1,0]),[1,1,1,1,0]);
+assert.deepEqual(logic.withAutoX([{cells:[0,1],clues:[0]}],[0,0]),[-1,-1]);
+function checkClues(clues,pattern,expected){
+  const marks=Array.from(pattern,c=>c==='#'?1:c==='x'?-1:0);
+  const line={cells:marks.map((_,i)=>i),clues};
+  assert.deepEqual(logic.deduce(line,marks).completed,expected,clues+' '+pattern);
+}
+checkClues([4,2],'...##...##',[false,true]);
+checkClues([4,2],'...##...#.',[false,false]);
+checkClues([4,2],'..####..##',[true,true]);
+checkClues([2,4],'##...##...',[true,false]);
+checkClues([2,2],'##........',[true,false]);
+checkClues([2,2],'........##',[false,true]);
+checkClues([2,2],'....##....',[false,false]);
+checkClues([2,2],'....##..xx',[false,true]);
+checkClues([1,2,1],'..x##x..',[false,true,false]);
+checkClues([0],'.....',[true]);
+checkClues([0],'....#',[false]);
+checkClues([1,1],'##...',[false,false]);
 function patterns(n,clues){
   if(!clues[0])return [0];
   const out=[];
@@ -41,7 +65,17 @@ function verify(board,label){
         if(all&(1<<p))forced.push({i,value:1});
         if(!(any&(1<<p)))forced.push({i,value:-1});
       });
-      assert.deepEqual(logic.deduce(line,marks),{count:valid.length,moves:forced},label);
+      // Check each ordered group against all remaining line patterns.
+      const completed=line.clues.map(()=>true);
+      for(const bits of valid){
+        let pos=0;
+        for(let g=0;g<line.clues.length;g++){
+          while(pos<n&&!(bits&(1<<pos)))pos++;
+          const end=pos+line.clues[g];
+          for(;pos<end;pos++)if(!(yes&(1<<pos)))completed[g]=false;
+        }
+      }
+      assert.deepEqual(logic.deduce(line,marks),{count:valid.length,moves:forced,completed},label);
       for(const {i,value} of forced){marks[i]=value;remaining--;}
     }
     rounds++;
@@ -52,9 +86,13 @@ function verify(board,label){
   marks.fill(0);
   let steps=0;
   while(!logic.complete(board,marks)){
+    const visible=logic.withAutoX(lines,marks);
+    for(let i=0;i<marks.length;i++){
+      if(visible[i]!==marks[i])assert(marks[i]===0 && visible[i]===-1 && !answer[i],label);
+    }
     const h=logic.nextHint(board,marks);
-    assert(h&&!h.error&&marks[h.i]===0&&++steps<=n*n,label);
-    assert(logic.deduce(lines[h.k],marks).moves.some(m=>m.i===h.i&&m.value===h.value),label);
+    assert(h&&!h.error&&visible[h.i]===0&&++steps<=n*n,label);
+    assert(logic.deduce(lines[h.k],visible).moves.some(m=>m.i===h.i&&m.value===h.value),label);
     marks[h.i]=h.value;
   }
   return rounds;

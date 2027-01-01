@@ -67,8 +67,12 @@ header{display:flex;align-items:center;justify-content:space-between;position:ab
 .nav button,.action,.round,.secondary,.level{border:1px solid #b8c9ff45;background:linear-gradient(155deg,#5667ab59,#29336b8c);box-shadow:inset 0 1px 1px #e1efff1c,0 3px 5px #020b3226;transition:background .18s,transform .18s,border-color .18s}
 .nav button,.round{height:var(--diam);border-radius:50px;min-width:var(--diam);color:var(--light);font-size:15px;font-weight:700}
 .nav svg{width:22px;height:22px}
+#home{--diam:inherit;display:inline-flex;align-items:center;justify-content:center;text-decoration:none;touch-action:manipulation}
+#home svg{width:53%;height:53%}
+#home:focus-visible{outline:3px solid #ffe285;outline-offset:4px}
+#home:active{transform:scale(.95)}
 #levels{padding:0 17px}#levels svg{width:18px}
-@media(hover:hover){.nav button:hover,.action:hover:not(:disabled),.round:hover,.secondary:hover,.level:hover{background:linear-gradient(155deg,#6b7ec696,#43538d98);border-color:#d0deff94;transform:translateY(-2px)}}
+@media(hover:hover){.nav button:hover,.action:hover:not(:disabled),.round:hover:not(:disabled),.secondary:hover,.level:hover{background:linear-gradient(155deg,#6b7ec696,#43538d98);border-color:#d0deff94;transform:translateY(-2px)}}
 button:active:not(:disabled,.slot){transform:scale(.95)}
 .score{text-align:center;flex:none;margin-top:clamp(28px,5.7vh,78px);text-shadow:0 3px 9px #080d32a8}
 h1{display:flex;justify-content:center;align-items:center;gap:19px;font-size:clamp(32px,min(5vh,5vw),58px);font-weight:900;line-height:1.28;letter-spacing:-.055em;color:#fff9e8}
@@ -188,7 +192,7 @@ dialog strong{color:#ffde87}
 #levelList.dense .level{font-size:15px}
 #levelList.wideNumbers{grid-template-columns:minmax(0,1fr)}
 #levelList.wideNumbers .level{height:auto;min-height:42px;padding:7px;overflow-wrap:anywhere;word-break:break-all}
-#levelName.longNumber{max-width:min(54vw,450px);font-size:.68em;overflow:hidden;text-overflow:ellipsis}
+#levelName.longNumber{max-width:min(100%,54vw,450px);font-size:.68em}
 dialog h2{overflow-wrap:anywhere;word-break:break-all}
 @media(max-width:410px){
  .countNote{font-size:14px}
@@ -320,6 +324,35 @@ dialog h2{overflow-wrap:anywhere;word-break:break-all}
 .rankRow .medal{color:#1c2549;border-radius:13px;justify-self:center;min-width:28px;line-height:26px;padding:0 3px}
 .rankRow span:nth-child(2){text-align:left;overflow-wrap:anywhere}
 .rankRow span:nth-last-child(-n+2){text-align:right}
+.race .clearTitle svg{width:25px;color:#ffe196}
+.race .overallBoard{overflow:auto;max-height:min(368px,42dvh);scrollbar-width:thin;border-radius:14px;background:#101a46a6}
+.overallBoard table{border-collapse:separate;border-spacing:0;table-layout:fixed;width:100%;font-size:15px;text-align:right;font-variant-numeric:tabular-nums}
+.overallBoard th{position:sticky;top:0;color:#c2d2fe;background:#263565;font-size:13px;height:40px}
+.overallBoard th button{color:inherit;min-height:40px;font-weight:700;font-size:inherit}
+.overallBoard th button[aria-pressed=false]{text-decoration:underline;text-decoration-style:dotted;text-underline-offset:4px}
+.overallBoard th button[aria-pressed=true]{color:#ffe098}
+.overallBoard th button[aria-pressed=true]::after{content:' ↓'}
+.overallBoard :is(td,th){padding:0 6px}
+.overallBoard :is(td,th):first-child{text-align:center;width:14%}
+.overallBoard :is(td,th):nth-child(2){text-align:left;overflow-wrap:anywhere}
+.overallBoard :is(td,th):nth-child(3){width:27%}
+.overallBoard :is(td,th):last-child{width:25%;padding-right:12px}
+.overallBoard td{height:61px;font-weight:700;border-top:1px solid #8aafff29;overflow:hidden;text-overflow:ellipsis}
+.overallBoard td:nth-child(n+3){white-space:nowrap}
+.overallBoard td:nth-child(3){color:#ffe39b}
+.overallBoard td b{display:inline-block;min-width:29px;font-size:14px;line-height:27px;border-radius:10px;color:#c8d6ff}
+.overallBoard b[data-place="1"]{background:#ffda78;color:#583508}
+.overallBoard b[data-place="2"]{background:#d1e1ff;color:#2e4379}
+.overallBoard b[data-place="3"]{background:#f7b287;color:#603221}
+.overallBoard small{display:block;margin-top:3px;color:#b8cbee;font-size:12px;font-weight:500}
+.overallBoard .self{background:#2a4b69;color:#a8ffe3}
+#panel #overallHint{margin:12px 0 6px;word-break:keep-all}
+@media(max-width:400px){
+ .overallBoard table{font-size:13px}
+ .overallBoard :is(td,th){padding:0 3px}
+ .overallBoard :is(td,th):last-child{padding-right:6px}
+ .overallBoard th{font-size:12px}
+}
 @media(max-width:370px){
  #panel.win,#panel.race{padding:14px 12px 18px}
  #panel .clearTitle{font-size:20px;gap:6px}
@@ -343,11 +376,12 @@ dialog h2{overflow-wrap:anywhere;word-break:break-all}
  .win .twins{grid-column:1/-1;margin-top:6px}
  .clearStats b{font-size:19px}.clearStats div{font-size:13px}
 }
-#friendHub{color:#aff8e7;padding:0 15px;gap:7px}
-#friendHub svg{width:21px}
-@media(max-width:890px){#friendHub{padding:0}#friendHub span{display:none}}
+#friendHub,#ranking{color:#aff8e7;padding:0 15px;gap:7px}
+#ranking{color:#ffe196}
+#friendHub svg,#ranking svg{width:21px}
+@media(max-width:890px){#friendHub,#ranking{padding:0}#friendHub span,#ranking span{display:none}}
 @media(max-width:485px){.brand{gap:4px;font-size:17px}.brand svg{width:29px}.nav{gap:5px;--diam:37px}#account{padding:0 8px}#accountText{max-width:3em}#account svg{display:none}}
-@media(max-width:379px){header{padding:0 10px}.brand{font-size:16px}.brand svg{width:23px}.nav{gap:4px;--diam:35px}#account{padding:0 7px}}
+@media(max-width:389px){header{padding:0 10px}.brand{font-size:16px}.brand svg{width:23px}.nav{gap:4px;--diam:35px}#account{padding:0 7px}}
 @media(max-width:342px){.brand svg{display:none}#accountText{max-width:2.9em}.nav{--diam:34px;gap:3px}}
 @media(max-height:540px) and (min-aspect-ratio:6/5){#account svg{display:block}#friendHub{padding:0}#friendHub span{display:none}}
 #panel.race .rankFoot{display:flex;justify-content:space-evenly;align-items:center;gap:10px;margin:8px auto -8px}
@@ -419,7 +453,7 @@ dialog h2{overflow-wrap:anywhere;word-break:break-all}
 #panel.race #sendInvite{font-size:14px;padding:8px 12px;white-space:nowrap;min-height:37px;margin:0;width:auto}
 #panel .approveFriend{color:#123848;background:#94ebd4}
 @media(max-width:365px){#numberForm #profileCard{gap:6px;padding:10px 7px}#profileIcon{width:30px;height:30px;line-height:30px;font-size:16px}#panel.race #sendInvite{padding:7px 8px}#profileName{font-size:14px}#profileNumber{font-size:11px}}
-.brand{color:inherit;text-decoration:none}
+.brand{color:inherit;text-decoration:none;white-space:nowrap}
 .arcadeHome{position:absolute;left:16px;bottom:max(0px,env(safe-area-inset-bottom));padding:5px;font-size:12px;color:#ffe1a2;text-decoration:none;font-weight:750}
 #notice:not(:empty)~.arcadeHome{display:none}
 @media(max-height:540px) and (min-aspect-ratio:6/5){.arcadeHome{right:12px;left:auto}}
@@ -430,7 +464,71 @@ dialog h2{overflow-wrap:anywhere;word-break:break-all}
 .accountPage #game>:not(dialog){visibility:hidden;pointer-events:none}
 .arcadeBack{position:fixed;left:0;top:4vh;width:100%;font-size:24px;color:#ffe3a4;text-align:center;text-decoration:none;font-weight:900}
 @media(max-aspect-ratio:2/3){.accountPage{background-image:url(../nonogram/phone.webp)}}
-@media(max-width:420px){.brand:after{display:none}}
+@media(max-width:580px){
+  header{padding:0 10px}.brand:after{display:none}
+}
+@media(max-width:423px){
+  .brand svg{display:none}.nav{gap:4px}
+}
+@media(max-width:369px){
+  .brand span{display:none}.brand svg{display:block;width:32px}
+}
+/* Keep the centered level controls clickable beneath the floating header. */
+header{pointer-events:none}
+header .brand,header .nav{pointer-events:auto}
+.levelNav{display:flex;align-items:center;justify-content:center;gap:clamp(10px,1.1vw,18px);max-width:calc(100% - 24px);margin:auto;container-type:inline-size}
+.levelNav .round{--diam:44px;flex:none;color:var(--gold);border-color:#ffdf8461}
+.levelNav .round svg{width:23px;height:23px}
+.levelNav .round:disabled{opacity:.34}
+.levelNav h1{min-width:0;gap:0}
+.levelNav h1 svg{width:1.5em;height:.72em;min-width:0}
+#levelName{flex:none;min-width:min(100%,3.08em);max-width:100%;overflow:hidden;text-overflow:ellipsis}
+@media(min-width:921px) and (min-height:541px){
+  .levelNav{max-width:calc(100% - 2 * (var(--pad) + var(--menuWidth,0px) + 12px))}
+  .levelNav h1{font-size:min(clamp(32px,5vh,58px),12cqw)}
+}
+@media(min-width:921px) and (max-width:1199px), (max-height:540px) and (min-aspect-ratio:6/5){
+  #ranking{padding:0}#ranking span{display:none}
+}
+@media(min-width:921px) and (max-width:1319px) and (min-height:541px){
+  #friendHub{padding:0}#friendHub span{display:none}
+}
+@media(min-width:921px) and (max-width:1599px), (max-width:805px){
+  #levels{padding:0}#levels span{display:none}
+}
+@media(min-width:921px) and (max-width:1719px) and (min-height:541px){
+  .nav{gap:9px;--diam:42px}
+  #accountText{max-width:5em}
+}
+@media(min-width:921px) and (max-width:1439px) and (min-height:541px){
+  .nav{--diam:40px;gap:7px}
+  #account{padding:0 10px}#accountText{max-width:4em}
+}
+@media(min-width:921px) and (max-width:1079px) and (min-height:541px){
+  .nav{--diam:38px;gap:6px}
+}
+@media(max-width:639px), (min-width:921px) and (max-width:1079px){
+  #account{padding:0}#accountText{display:none}#account svg{display:block}
+}
+@media(max-width:540px){
+  .levelNav h1{font-size:clamp(30px,9vw,40px)}
+  .levelNav h1 svg{width:1.2em;height:.6em}
+}
+@media(max-height:540px) and (min-aspect-ratio:6/5){
+  .levelNav .round{--diam:36px}
+  .levelNav .round svg{width:20px;height:20px}
+  .levelNav h1{font-size:min(24px,12cqw)}
+  .levelNav{max-width:calc(100% - 6vw - 580px);gap:8px}
+}
+@media(max-width:839px) and (max-height:540px) and (min-aspect-ratio:6/5){
+  .levelNav{position:relative;right:8vw;max-width:calc(100% - 518px)}
+  .levelNav h1 svg{display:none}
+}
+@media(max-width:699px) and (max-height:540px) and (min-aspect-ratio:6/5){
+  .score{margin-top:49px}
+  .levelNav{right:auto;max-width:calc(100% - 24px)}
+  .metrics{margin-top:2px}
+}
 </style>
 </head>
 <body>
@@ -448,17 +546,23 @@ dialog h2{overflow-wrap:anywhere;word-break:break-all}
         <path d="m30 29 2.2 6 5.8 2.1-5.8 2.1L30 45l-2.2-5.8L22 37l5.8-2Z" fill="#fff3ae"/>
       </g>
       <path d="m44 5 2.5 6.5L53 14l-6.5 2.5L44 23l-2.5-6.5L35 14l6.5-2.5Z" fill="#ffe286"/><circle fill="#ffefaf" cx="7" cy="19" r="2.5"/>
-    </svg>별빛 물약실</a>
+    </svg><span>별빛 물약실</span></a>
     <nav class="nav" aria-label="게임 메뉴">
       <button id="account" aria-label="로그인 및 아이디 만들기" title="로그인 및 아이디 만들기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="2.1" aria-hidden="true"><circle cx="12" cy="7.2" r="4.2"/><path d="M4 21v-1a8 6 0 1 1 16 0v1"/></svg><span id="accountText">로그인</span></button>
-      <button id="friendHub" type="button" aria-label="친구 순위와 관리" title="친구 순위와 관리"><svg viewBox="0 0 24 24" aria-hidden="true" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" fill="none"><circle cx="9" cy="7.5" r="3.4"/><path d="M2.5 20v-1.7c0-5.4 13-5.4 13 0V20M15 4.4a3.3 3.3 0 0 1 0 6.3M17.7 14.4q4 .8 4 4V20"/></svg><span>친구</span></button>
+      <button id="friendHub" type="button" aria-label="친구 추가 및 관리" title="친구 추가 및 관리"><svg viewBox="0 0 24 24" aria-hidden="true" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" fill="none"><circle cx="9" cy="7.5" r="3.4"/><path d="M2.5 20v-1.7c0-5.4 13-5.4 13 0V20M15 4.4a3.3 3.3 0 0 1 0 6.3M17.7 14.4q4 .8 4 4V20"/></svg><span>친구</span></button>
+      <button id="ranking" type="button" aria-label="친구 랭킹" title="친구 랭킹"><svg viewBox="0 0 24 24" aria-hidden="true" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" fill="none"><path d="M6.5 3h11v6a5.5 5.5 0 0 1-11 0zM6.5 5H2q0 7 5.5 7m10-7H22q0 7-5.5 7M12 15v4m-4 2h8"/></svg><span>랭킹</span></button>
       <button id="levels" aria-label="레벨 선택" title="레벨 선택"><svg viewBox="0 0 20 20" fill="currentColor"><rect width="8" height="8" rx="2.5"/><rect x="12" width="8" height="8" rx="2.5"/><rect y="12" width="8" height="8" rx="2.5"/><rect x="12" y="12" width="8" height="8" rx="2.5"/></svg><span>레벨 선택</span></button>
       <button id="sound" aria-label="효과음"></button>
       <button id="help" title="게임 방법과 설정" aria-label="게임 방법과 설정"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="9.5"/><path d="M9.1 9a3 3 0 1 1 4.4 2.7q-1.5.75-1.5 2M12 17h.01"/></svg></button>
+      <a id="home" class="round" href="../arcade/" title="별빛오락실 홈" aria-label="별빛오락실 홈으로 돌아가기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="m2.5 10.5 8.2-7.2a2 2 0 0 1 2.6 0l8.2 7.2M5 8.5V19a2 2 0 0 0 2 2h3v-7h4v7h3a2 2 0 0 0 2-2V8.5"/></svg></a>
     </nav>
   </header>
   <section class="score" aria-label="진행 상황">
-    <h1><svg viewBox="0 0 52 30" aria-hidden="true"><g id="shine" fill="#ffdb7c"><path d="M39 0Q40 13 51 15Q40 16 39 30Q37 17 27 15Q38 13 39 0Z"/><path d="M15 1Q16 8 22 9Q16 10 15 17Q14 10 8 9Q14 8 15 1Z"/><circle cx="4" cy="22" r="2.2"/></g></svg><span id="levelName">레벨 1</span><svg viewBox="0 0 52 30" aria-hidden="true"><use href="#shine"/></svg></h1>
+    <div class="levelNav">
+      <button class="round" id="prevLevel" type="button" aria-label="이전 레벨" title="이전 레벨" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+      <h1><svg viewBox="0 0 52 30" aria-hidden="true"><g id="shine" fill="#ffdb7c"><path d="M39 0Q40 13 51 15Q40 16 39 30Q37 17 27 15Q38 13 39 0Z"/><path d="M15 1Q16 8 22 9Q16 10 15 17Q14 10 8 9Q14 8 15 1Z"/><circle cx="4" cy="22" r="2.2"/></g></svg><span id="levelName" aria-live="polite" aria-atomic="true">레벨 1</span><svg viewBox="0 0 52 30" aria-hidden="true"><use href="#shine"/></svg></h1>
+      <button class="round" id="nextLevel" type="button" aria-label="다음 레벨" title="다음 레벨"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
+    </div>
     <div class="metrics"><span id="mistBadge" hidden>✧ 별안개</span><div>이동 <b id="moves">0</b></div><i></i><div>완성 <b><span id="finished">0</span><small>/</small><span id="total">2</span></b></div>
       <button type="button" id="toggleMarks" role="switch" aria-label="물약 마크 표시" aria-checked="true">마크<span aria-hidden="true"></span></button>
     </div>
@@ -485,7 +589,7 @@ dialog h2{overflow-wrap:anywhere;word-break:break-all}
     <h3>별빛 물약실의 점수와 친구 순위</h3>
     <p>단계와 병 개수별 최고 풀이를 진행 기록과 함께 저장합니다. 최소 이동은 기기에서 계산합니다. 이전 방식의 결과 링크로는 친구가 연결되지 않으며 과거에 받은 기록은 해당 브라우저에만 남습니다.</p>
     <p><strong>선택 기능</strong> 친구 순위에 별도 동의하면 계정 식별자(UID), 무작위 게임 전용 식별자, 6자리 번호, 닉네임, 친구 요청 및 연결 목록, 단계와 병 개수별 최고 이동 횟수를 Google LLC의 싱가포르 Firebase Realtime Database에 암호화된 통신으로 전송합니다. 참여·검색·프로필 변경·친구 관리·기록 갱신 시 처리합니다. 반복 조회 제한을 위해 마지막으로 검색한 번호와 시각 한 건을 저장하고 다음 검색으로 덮어씁니다. 친구 기능을 끄거나 회원 탈퇴 시 위 정보를 삭제합니다. 거부해도 개인 저장을 이용할 수 있습니다.</p>
-    <p><strong>공유 범위</strong> 참여 회원이 6자리 번호를 입력하면 닉네임과 게임 전용 식별자를 조회할 수 있습니다. 친구 요청을 주고받는 두 사람도 서로의 닉네임과 게임 전용 식별자를 확인할 수 있습니다. 수락 후에는 단계별·병 개수별 최고 이동 횟수를 서로의 순위에 반영합니다. 로그인 아이디, 이메일, 계정 UID, 풀이 순서, 다른 친구 목록은 공개하지 않습니다. 닉네임에는 개인정보를 넣지 마세요.</p>
+    <p><strong>공유 범위</strong> 참여 회원이 6자리 번호를 입력하면 닉네임과 게임 전용 식별자를 조회할 수 있습니다. 친구 요청을 주고받는 두 사람도 서로의 닉네임과 게임 전용 식별자를 확인할 수 있습니다. 수락한 친구끼리 단계별·병 개수별 최고 이동 횟수를 공유하며, 이 기록으로 총점과 최고 완료 단계를 계산해 순위에 표시합니다. 로그인 아이디, 이메일, 계정 UID, 풀이 순서, 다른 친구 목록은 공개하지 않습니다. 닉네임에는 개인정보를 넣지 마세요.</p>
     <p>친구 추가 · 관리에서 요청을 취소·거절하거나 친구를 끊으면 양쪽의 해당 요청·연결이 삭제됩니다. 연결을 끊으면 서로의 순위를 볼 수 없습니다. 번호를 바꿔도 기존 요청과 친구는 유지됩니다. 친구 기능을 꺼도 개인 저장 기록은 유지됩니다.</p>
     <h3>계정을 이용할 때</h3>
     <p><strong>목적과 근거</strong> 이용자가 동의한 범위에서 본인 확인, 계정 관리와 기기 간 이어하기에 사용합니다. 동의를 거절하거나 철회하면 계정 저장을 이용할 수 없지만 비회원 플레이는 가능합니다.</p>
@@ -1237,7 +1341,10 @@ function tell(text,warning=false) {
   if(!warning&&!won(board)&&selected<0)el.insertAdjacentHTML('afterbegin','<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8.5 14V5a2 2 0 0 1 4 0v5.5a2 2 0 0 1 3.7.2 2 2 0 0 1 3 1.7c2.9-.1 2.3 3.9 1.3 6.2L19 22H9l-5.5-7c-1.4-2 .9-4 2.7-2.3L8.5 15M3 6H1M5 2 4 1M4 9 2.5 10"/></svg>');
 }
 function render(text){
-  $('levelName').textContent='레벨 '+level;
+  const label='레벨 '+level;
+  if($('levelName').textContent!==label)$('levelName').textContent=label;
+  $('prevLevel').disabled=level===1||activePours.length>0;
+  $('nextLevel').disabled=activePours.length>0;
   $('mistBadge').hidden=!mistActive;
   reflectMarks();
   $('levelName').className=String(level).length>=7?'longNumber':'';
@@ -1396,6 +1503,14 @@ function openLevel(n){
   restore(n);
   if(won(board))victory();
 }
+function stepLevel(delta){
+  if(activePours.length||accountBusy||accountRoute||panel.open||policy.open)return;
+  const target=offsetLevel(level,delta);
+  // Keep the arrows available when browsing through solved levels.
+  if(target!==null)restore(target);
+}
+$('prevLevel').onclick=()=>stepLevel(-1);
+$('nextLevel').onclick=()=>stepLevel(1);
 function levelMenu(){
   if(activePours.length)return;
   let start=pageStart(level);
@@ -1727,7 +1842,7 @@ function watchClub(u){
   },()=>{
     if(!activeClub(s))return;
     s.no=undefined;s.error=true;
-    if(scene?.s===s)rankView(scene.r);
+    if(scene?.s===s)rankView(scene.r,scene.tab,scene.n,scene.more);
   }));
 }
 async function changeNumber(s,nick){
@@ -1834,12 +1949,15 @@ async function eraseClub(uid,removeGame=false){
     catch(e){if(attempt===2||!String(e.code).toLowerCase().includes('permission'))throw e}
   }
 }
+function raceRecord(key,count){
+  if(!validRace(key)||!Number.isSafeInteger(count)||count<3||count>1000000)return null;
+  const n=levelId(key.split('-')[0]),more=+key.slice(-1),fog=key.at(-2)==='m';
+  if(mistLevel(n)!==fog)return null;
+  const min=certified[more][Number(n)-1]||minCache.get(key);
+  return min>count?null:{key,n,more,fog,min,count};
+}
 function scoreCandidate(key,path){
-  if(!validRace(key)||!path||path.length%2||path.length>2000000)return 0;
-  const n=levelId(key.split('-')[0]),extraCount=+key.slice(-1);
-  if(mistLevel(n)!==(key.at(-2)==='m'))return 0;
-  const count=path.length/2;
-  return count>=(certified[extraCount][Number(n)-1]||3)?count:0;
+  return raceRecord(key,path?.length/2)?.count||0;
 }
 // Older aggregate records lack the bottle count and may be for a different
 // edition. Recover only wins whose saved moves still solve the exact board.
@@ -1898,6 +2016,7 @@ let scene=null;
 function leaveScores(){
   const v=scene;scene=null;
   if(!v)return;
+  stopRankSearch(v);
   v.stop?.();clearTimeout(v.lookupTimer);
   for(const item of v.names.values())item.stop?.();
   v.names.clear();
@@ -1921,14 +2040,15 @@ async function clubAction(v,work,tab='rank'){
   const s=v.s;
   if(!activeClub(s)||s.changing||scene!==v)return;
   s.changing=true;raceMessage('처리 중…');
-  const old=s.no;let done=false,msg='';
+  const old=s.no,initialTab=v.tab;let done=false,msg='';
   try{requireOnline(s);msg=await work();done=true}
   catch(e){msg=raceError(e)}
   finally{
     s.changing=false;
     if(activeClub(s)){
       if(v===scene){
-        if(done||old!==s.no)rankView(v.r,tab,v.n,v.more);
+        // A server reply must not undo a tab change made while it was pending.
+        if(done||old!==s.no)rankView(v.r,v.tab===initialTab?tab:v.tab,v.n,v.more);
         else renderRoster(v);
         refreshNetwork(s);raceMessage(msg);
       }
@@ -1948,37 +2068,41 @@ function rankView(r=null,tab='rank',n=r?.n??level,more=r?.more??extra){
   if(activePours.length||accountBusy)return;
   const u=user,s=u?.club;
   const back=r?'결과로 돌아가기':'게임으로 돌아가기';
-  const title='<h2 class="clearTitle" id="panelTitle">친구 순위</h2>';
+  const title='<h2 class="clearTitle" id="panelTitle">'+$('ranking').querySelector('svg').outerHTML+'친구 랭킹</h2>';
   let body='';
   if(!u){
-    body='<p class="loginNote">친구를 추가하려면 로그인해 주세요.<br>로그인하면 다른 기기에서도 같은 친구와 겨룰 수 있어요.</p><button class="primary fullWidth" id="friendLogin">로그인 · 회원 가입</button>';
+    body='<p class="loginNote">로그인하고 친구를 추가하면 서로의 총점과<br>최고 완료 단계를 실시간으로 비교할 수 있어요.</p><button class="primary fullWidth" id="friendLogin">로그인 · 회원 가입</button>';
   }else if(!s||s.no===undefined){
     body='<p class="loginNote">'+(s?.error?'친구 정보를 불러오지 못했어요.':'친구 정보를 확인하고 있어요…')+'</p><button id="friendRetry" class="textLink">다시 연결</button>';
   }else if(!s.no){
     body='<p class="loginNote">게임에서 쓸 닉네임을 정하고 내 번호를 받아요.</p>'+nicknameForm()+
       '<div class="joinInfo"><strong>친구 순위 참여 동의</strong><p>참여하면 계정 식별자, 게임 전용 식별자, 닉네임, 6자리 번호, 최근 검색 1건의 번호와 시각, 친구 요청·연결, 단계와 추가 병 개수별 최고 이동 횟수를 싱가포르 Firebase에 저장해요. 조건이 확인된 기존 기록도 포함해요.</p>'+
-      '<p>참여 회원이 6자리 번호를 입력하면 닉네임과 게임 전용 식별자를 조회할 수 있어요. 요청 상대에게도 이 정보가 전달돼요. 수락한 친구끼리만 단계별 최고 기록을 공유해요.</p>'+
+      '<p>참여 회원이 6자리 번호를 입력하면 닉네임과 게임 전용 식별자를 조회할 수 있어요. 요청 상대에게도 이 정보가 전달돼요. 수락한 친구끼리만 단계별 최고 기록을 공유하고, 총점과 최고 완료 단계를 비교해요.</p>'+
       '<p>친구 기능을 끄거나 탈퇴하면 삭제해요. 동의하지 않아도 혼자 플레이하고 저장할 수 있어요.</p></div>'+
       '<button type="submit" form="nickForm" class="primary fullWidth" id="friendStart">동의하고 내 번호 만들기</button>';
   }else{
-    body='<div class="idBand"><div><span id="myAlias">내 프로필</span><strong id="myDigits"></strong></div><div class="profileTools"><button id="editNick" disabled>닉네임 수정</button><button id="copyNumber">번호 복사</button></div></div>'+nicknameForm()+
-      '<div class="clubTabs"><button id="raceTab">단계별 순위</button><button id="manageTab">친구 추가 · 관리</button></div>'+
+    body='<div class="clubTabs"><button id="overallTab">종합 랭킹</button><button id="raceTab">단계별</button><button id="manageTab">친구 관리</button></div>'+
+      '<div id="overallPane"><h3 id="overallTitle" aria-live="polite"></h3>'+
+      '<div class="overallBoard"><table aria-label="친구 종합 랭킹"><thead><tr><th>순위</th><th>닉네임</th>'+
+      '<th><button id="sortTotal" aria-label="총점 높은 순">총점</button></th><th><button id="sortStage" aria-label="최고 완료 단계 높은 순">최고 단계</button></th></tr></thead><tbody id="overallRows"></tbody></table></div>'+
+      '<p id="overallHint" class="modeNote"></p></div>'+
       '<div id="rankingPane"><form id="raceJump"><button type="button" id="rankPrev" aria-label="이전 단계">‹</button><label>레벨 <input id="rankN" inputmode="numeric" maxlength="512" required aria-label="순위를 볼 레벨"></label><button id="jumpRank">조회</button><button type="button" id="rankNext" aria-label="다음 단계">›</button></form>'+
       '<div class="tubeFilter"><button>기본 병</button><button>추가 1개</button><button>추가 2개</button></div>'+
       '<p id="rankSub" class="modeNote"></p><h3 id="rankTitle" aria-live="polite"></h3><div id="rankList" class="rankList"></div><p id="rankHint" class="modeNote"></p></div>'+
-      '<div id="managePane"><form id="numberForm"><label for="numberInput">친구 번호</label><input id="numberInput" type="text" inputmode="numeric" autocomplete="off" placeholder="000000" maxlength="12" required>'+
+      '<div id="managePane"><div class="idBand"><div><span id="myAlias">내 프로필</span><strong id="myDigits"></strong></div><div class="profileTools"><button id="editNick" disabled>닉네임 수정</button><button id="copyNumber">번호 복사</button></div></div>'+nicknameForm()+
+      '<form id="numberForm"><label for="numberInput">친구 번호</label><input id="numberInput" type="text" inputmode="numeric" autocomplete="off" placeholder="000000" maxlength="12" required>'+
       '<p id="profileHint" class="modeNote" role="status"></p><div id="profileCard" hidden aria-live="polite"><span id="profileIcon" aria-hidden="true"></span><span><b id="profileName"></b><small id="profileNumber"></small></span><button type="button" id="sendInvite" class="primary" disabled>친구 요청</button></div></form>'+
       '<div class="roster" id="roster"></div>'+
       '<div class="rankFoot"><button id="rotateNumber">내 번호 바꾸기</button><button id="leaveClub">친구 기능 끄기</button></div></div>'+
       '<div id="clubConfirm" hidden></div>';
   }
-  show('친구 순위',title+body+'<p id="rankMsg" role="status"></p><div class="rankFoot"><button id="toWin">'+back+'</button><span id="networkNote"></span></div>','race');
-  const v=scene={r,s,tab,n,more,scores:new Map(),peers:[],loaded:false,links:{},names:new Map(),lookupSeq:0};
+  show('친구 랭킹',title+body+'<p id="rankMsg" role="status"></p><div class="rankFoot"><button id="toWin">'+back+'</button><span id="networkNote"></span></div>','race');
+  const v=scene={r,s,tab,n,more,scores:new Map(),peers:[],loaded:false,links:{},names:new Map(),lookupSeq:0,sort:'total',minima:new Map()};
   $('toWin').onclick=()=>r?winView(r):panel.close();
   if(!u){$('friendLogin').onclick=ageMenu;return}
   refreshNetwork(s);
   if($('friendRetry')){
-    $('friendRetry').onclick=()=>{watchClub(u);rankView(r)};
+    $('friendRetry').onclick=()=>{watchClub(u);rankView(r,tab,n,more)};
     return;
   }
   prepareNickname(v,!s.no);
@@ -1998,6 +2122,9 @@ function rankView(r=null,tab='rank',n=r?.n??level,more=r?.more??extra){
   };
   $('manageTab').onclick=()=>switchPane(v,'manage');
   $('raceTab').onclick=()=>switchPane(v,'rank');
+  $('overallTab').onclick=()=>switchPane(v,'overall');
+  $('sortTotal').onclick=()=>{v.sort='total';renderRanks()};
+  $('sortStage').onclick=()=>{v.sort='stage';renderRanks()};
   setupFriendSearch(v);
   $('rotateNumber').onclick=()=>confirmClub(v,'친구와 대기 중인 요청은 유지돼요. 이전 번호로는 나를 찾을 수 없어요.','번호 변경',()=>clubAction(v,async()=>{await changeNumber(s);return '새 번호를 만들었어요.'},'manage'));
   $('leaveClub').onclick=()=>confirmClub(v,'내 번호, 닉네임, 최근 검색, 친구 요청과 연결, 공유한 최고 기록을 삭제해요. 개인 저장 기록은 유지돼요.','기능 끄기',()=>clubAction(v,async()=>{await eraseClub(u.id);s.no=null;return '친구 기능을 껐어요.'}));
@@ -2035,7 +2162,7 @@ function prepareNickname(v,join){
       if(join){await changeNumber(s,nick);return '내 친구 번호가 생겼어요.'}
       await inTime(fb.D.set(friendRef('friendNick/'+s.tag),nick));
       return '닉네임을 저장했어요.';
-    },join?'manage':v.tab);
+    },join&&v.tab!=='overall'?'manage':v.tab);
   };
 }
 function renderProfile(v){
@@ -2112,7 +2239,7 @@ function renderRoster(v){
   const roster=$('roster');roster.replaceChildren();
   const entries=Object.entries(v.links);
   const incoming=entries.filter(([,value])=>value===v.s.tag).length;
-  $('manageTab').textContent='친구 추가 · 관리'+(incoming?' ('+incoming+')':'');
+  $('manageTab').textContent='친구 관리'+(incoming?' ('+incoming+')':'');
   if(!entries.length)roster.textContent=v.loaded?'아직 등록한 친구가 없어요.':'친구 목록을 불러오고 있어요.';
   const group=value=>value===v.s.tag?0:value==='ok'?2:1;
   for(const [id,value] of entries.sort((a,b)=>group(a[1])-group(b[1]))){
@@ -2142,11 +2269,13 @@ function renderRoster(v){
 function switchPane(v,tab){
   if(scene!==v)return;
   v.tab=tab;
-  if(tab==='rank'){
+  if(tab!=='overall')stopRankSearch(v);
+  if(tab!=='manage'){
     clearTimeout(v.lookupTimer);v.lookupSeq++;v.profile=null;
     $('numberInput').value='';$('numberInput').oninput();
   }
   $('clubConfirm').hidden=true;raceMessage('');
+  $('overallTab').setAttribute('aria-pressed',tab==='overall');$('overallPane').hidden=tab!=='overall';
   $('raceTab').setAttribute('aria-pressed',tab==='rank');$('manageTab').setAttribute('aria-pressed',tab==='manage');
   $('rankingPane').hidden=tab!=='rank';$('managePane').hidden=tab!=='manage';
   renderRoster(v);
@@ -2161,19 +2290,107 @@ function selectRank(v,n,more){
 }
 function subscribeScores(v){
   if(v!==scene||!activeClub(v.s))return;
-  const ids=new Set(v.tab==='rank'?[v.s.tag,...v.peers]:[]);
-  for(const [id,f] of v.scores)if(f.key!==v.key||!ids.has(id)){f.off?.();v.scores.delete(id)}
+  const ids=new Set(v.tab==='manage'?[]:[v.s.tag,...v.peers]);
+  const key=v.tab==='overall'?'':v.key;
+  for(const [id,f] of v.scores)if(f.key!==key||!ids.has(id)){f.off?.();v.scores.delete(id)}
   for(const id of ids){
     if(v.scores.has(id))continue;
-    const row={key:v.key,id,me:id===v.s.tag,name:''};
+    const row={key,id,me:id===v.s.tag,name:''};
     v.scores.set(id,row);
-    const setValue=count=>{
+    const setValue=(value,failed=false)=>{
       if(v!==scene||!activeClub(v.s)||v.scores.get(id)!==row)return;
-      row.count=count;renderRanks();
+      if(key)row.count=value;
+      else row.records=value||{};
+      row.failed=failed;renderRanks();
     };
-    row.off=fb.D.onValue(friendRef('friendBest/'+id+'/'+v.key),snap=>setValue(snap.val()),()=>setValue(null));
+    row.off=fb.D.onValue(friendRef('friendBest/'+id+(key?'/'+key:'')),snap=>setValue(snap.val()),()=>setValue(null,true));
   }
   renderRanks();
+}
+// Only one solver may run at a time. A completion screen's own search takes
+// priority, and a friend-supplied move count is never used as a proven bound.
+function stopRankSearch(v){
+  clearTimeout(v.searchTimer);
+  if(v.searchJob&&v.searchJob===pendingMin)stopSearch();
+  v.searchTimer=v.searchJob=null;
+}
+function searchRankMinimum(v,record){
+  if(!record||v.searchTimer||pendingMin)return;
+  v.searchTimer=setTimeout(()=>{
+    v.searchTimer=null;
+    if(scene!==v||v.tab!=='overall'||pendingMin||!activeClub(v.s))return;
+    const result={...record,best:Infinity};
+    minLookup(result,()=>{
+      if(result.busy||scene!==v||v.tab!=='overall')return;
+      v.searchJob=null;
+      v.minima.set(record.key,result.min||0);
+      renderRanks();
+    });
+    v.searchJob=pendingMin;
+  },40);
+}
+function summarizeScores(row,v,missing){
+  const best=new Map();
+  let stage=0n;
+  for(const [key,count] of Object.entries(row.records||{})){
+    const record=raceRecord(key,count);
+    if(!record)continue;
+    const min=record.min||v.minima.get(key);
+    if(min>count)continue;
+    const n=BigInt(record.n);
+    if(n>stage)stage=n;
+    if(!min){missing.set(key,record);continue}
+    const points=scoreOf(min,count).points;
+    best.set(n,Math.max(best.get(n)||0,points));
+  }
+  let total=0;
+  for(const points of best.values())total+=points;
+  return {name:v.names.get(row.id)?.name||'확인 중',me:row.me,waiting:!row.records,failed:row.failed,
+    stage,total,unscored:stage>0n&&!best.size,ranked:v.sort==='stage'?stage>0n:best.size>0};
+}
+function renderOverall(v){
+  const missing=new Map(),sort=v.sort;
+  const rows=Array.from(v.scores.values(),row=>summarizeScores(row,v,missing));
+  const next=Array.from(missing.values()).find(record=>!v.minima.has(record.key));
+  searchRankMinimum(v,next);
+  rows.sort((a,b)=>Number(b.ranked)-Number(a.ranked)||
+    (a[sort]===b[sort]?Number(b.me)-Number(a.me)||a.name.localeCompare(b.name,'ko'):a[sort]>b[sort]?-1:1));
+  $('sortTotal').setAttribute('aria-pressed',sort==='total');
+  $('sortStage').setAttribute('aria-pressed',sort==='stage');
+  const list=$('overallRows');list.replaceChildren();
+  let place=0;
+  rows.forEach((a,i)=>{
+    if(a.ranked){
+      if(!i||a[sort]!==rows[i-1][sort])place=i+1;
+      a.place=place;
+    }
+    const tr=list.insertRow();
+    if(a.me)tr.className='self';
+    const medal=document.createElement('b');
+    medal.textContent=a.place?a.place+'위':'–';
+    if(a.place)medal.dataset.place=a.place;
+    tr.insertCell().append(medal);
+    const nick=tr.insertCell();
+    nick.textContent=a.name+(a.me?' (나)':'');
+    const status=a.failed?'확인 불가':a.waiting?'확인 중':!a.stage?'기록 없음':'';
+    if(status){
+      const sub=document.createElement('small');sub.textContent=status;nick.append(sub);
+    }
+    const points=tr.insertCell(),stage=tr.insertCell();
+    points.textContent=a.failed||a.waiting||a.unscored?'–':fmtPoints(a.total);
+    stage.textContent=a.stage?a.stage+'단계':'–';
+    stage.title=stage.textContent;points.title=points.textContent;
+  });
+  const mine=rows.find(a=>a.me);
+  const shared=mine?.place&&rows.some(a=>!a.me&&a.place===mine.place);
+  const checking=!v.loaded||rows.some(a=>a.waiting);
+  $('overallTitle').textContent=checking?'기록 확인 중…':rows.some(a=>a.failed)?'일부 기록을 불러오지 못했어요':
+    !v.peers.length?'친구를 추가해 함께 겨뤄 보세요':mine?.place?rows.length+'명 중 나는 '+(shared?'공동 ':'')+mine.place+'위':
+    mine?.stage?(next?'점수 확인 중':'아직 확정된 점수가 없어요'):'첫 기록에 도전해 보세요!';
+  const hint=['각 단계의 최고 점수만 한 번씩 더해요.','최고 단계는 완료한 가장 높은 단계예요.'];
+  if(!v.peers.length&&v.loaded)hint.unshift('친구 관리에서 6자리 번호로 친구를 찾을 수 있어요.');
+  if(missing.size)hint.push(next?'일부 점수를 계산 중이에요.':'최소 이동이 미확정인 기록은 총점에서 제외돼요.');
+  $('overallHint').innerText=hint.join('\n');
 }
 function sortedResults(entries,min){
   const passed=[],waiting=[];
@@ -2191,7 +2408,9 @@ function sortedResults(entries,min){
 }
 function renderRanks(){
   const v=scene;
-  if(!v||v.tab!=='rank'||!$('rankList')||!activeClub(v.s))return;
+  if(!v||!$('rankList')||!activeClub(v.s))return;
+  if(v.tab==='overall')return renderOverall(v);
+  if(v.tab!=='rank')return;
   const {key,n,more,r}=v;
   const min=certified[more]?.[Number(n)-1]||minCache.get(key)||(key===r?.key?r.min:0);
   $('rankSub').textContent='레벨 '+n+' · '+modeName(mistLevel(n),more)+(min?' · 최소 '+min+'회':'');
@@ -2209,13 +2428,14 @@ function renderRanks(){
     place.textContent=a.place?a.place+'위':'–';
     if(a.place<=3){place.className='medal';place.style.background=['#ffe090','#d8e2ff','#ffb78a'][a.place-1]}
     row.append(place);
-    const line=[a.me?a.name+' (나)':a.name,a.place?a.count+'회':'',!a.place?a.count===undefined?'확인 중':a.count===null?'미완성':'확인 불가':min?fmtPoints(scoreOf(min,a.count).points):'—'];
+    const line=[a.me?a.name+' (나)':a.name,a.place?a.count+'회':'',!a.place?a.failed?'확인 불가':a.count===undefined?'확인 중':a.count===null?'미완성':'확인 불가':min?fmtPoints(scoreOf(min,a.count).points):'—'];
     for(const text of line){const el=document.createElement('span');el.textContent=text;row.append(el)}
     list.append(row);
   }
-  $('rankHint').textContent=!v.peers.length?'친구 추가 · 관리에서 6자리 번호로 친구를 찾아보세요.':min?'같은 레벨과 병 개수에서 최고 기록을 비교해요.':'최소 이동을 확정하기 전에는 횟수로 비교해요.';
+  $('rankHint').textContent=!v.peers.length?'친구 관리에서 6자리 번호로 친구를 찾아보세요.':min?'같은 레벨과 병 개수에서 최고 기록을 비교해요.':'최소 이동을 확정하기 전에는 횟수로 비교해요.';
 }
-$('friendHub').onclick=()=>rankView();
+$('friendHub').onclick=()=>rankView(null,'manage');
+$('ranking').onclick=()=>rankView(null,'overall');
 function reflectMarks(){
   $('toggleMarks').setAttribute('aria-checked',prefs.marks);
   $('toggleMarks').title='물약 마크 '+(prefs.marks?'끄기':'켜기');
@@ -2232,7 +2452,8 @@ function help(){
   '<p class="line">막히면 힌트를 보거나 빈 병을 두 번까지 추가하세요. <strong>31단계부터</strong> 새 퍼즐이 끝없이 이어져요. 화면 위 <strong>마크</strong> 스위치로 모든 단계의 물약 그림을 켜고 끌 수 있어요.</p>'+
   '<p class="line"><strong>✧ 별안개</strong>는 31단계부터 다섯 단계마다 나타나요. 처음엔 맨 위 한 칸만 보여요. 보이는 물약을 모두 옮기면 바로 아래 한 칸이 드러나요. 숨은 색이 같아도 따로 옮겨야 해요.</p>'+
     '<p class="line"><strong>등급과 점수</strong>는 같은 레벨과 추가 병 개수를 기준으로 매겨요. 최소 이동 ÷ 이번 이동 × 1,000을 반올림해요. 최소 이동으로 완성하면 S, 900점부터 A, 800점부터 B, 700점부터 C, 그 아래는 D예요. 되돌린 수는 빼고, 한 번에 여러 칸을 부어도 1회예요. 계산이 끝나지 않으면 이동 횟수만 비교해요.</p>'+
-    '<p class="line"><strong>친구 순위</strong>는 로그인 후 상단의 두 사람 버튼 또는 클리어 화면에서 열어요. 각자 닉네임을 정하고 번호를 받으세요. 친구 추가 · 관리에서 친구 번호 6자리를 입력하면 프로필이 나와요. 닉네임을 확인하고 요청을 보내면 친구가 같은 메뉴에서 수락할 수 있어요. 단계와 추가 병 개수가 같은 기록을 실시간으로 비교하며 동점은 공동 순위예요.</p>'+
+    '<p class="line"><strong>친구</strong> 버튼을 눌러 닉네임과 번호를 만들고, 상대의 번호 6자리를 입력하세요. 닉네임을 확인하고 요청을 보내면 상대가 같은 메뉴에서 수락할 수 있어요.</p>'+
+    '<p class="line"><strong>랭킹</strong>에서 수락한 친구와 총점 또는 최고 완료 단계로 겨뤄요. 총점에는 추가 병 개수와 관계없이 각 단계에서 받은 가장 높은 점수만 한 번씩 더해요. 동점은 공동 순위예요. 단계별 탭에서는 같은 레벨과 병 개수로 이동 횟수를 비교해요.</p>'+
     '<div class="line"><button class="opt" role="switch" id="marks">물약 마크 표시<span></span></button><button class="opt" role="switch" id="motion">물 붓기 애니메이션<span></span></button></div><p>로그인하면 다른 기기에서도 마지막 수부터 이어서 할 수 있어요. 비회원 기록은 이 브라우저에만 남아요. 방문 통계에는 게임 코드와 당일 첫 방문 구분만 보내요.</p>');
   reflectMarks();
   $('marks').onclick=toggleMarks;
@@ -2734,7 +2955,7 @@ function accountMenu(){
   $('syncName').textContent=u.name;$('syncText').textContent=u.info;
   if($('linkGoogle'))$('linkGoogle').onclick=linkGoogle;
   $('backArcade').onclick=()=>$('arcade').click();
-  if($('myFriends'))$('myFriends').onclick=()=>rankView();
+  if($('myFriends'))$('myFriends').onclick=()=>rankView(null,'manage');
   $('deleteAccount').onclick=()=>deleteMenu();
   $('viewMyPolicy').onclick=privacyMenu;
   $('logout').onclick=()=>signOut();
@@ -2780,7 +3001,7 @@ async function synchronize(manual=false){
   }catch(e){if(user===u)showSync('error',friendly(e))}
   finally{if(manual)busy(false);u.checking=false}
 }
-$('arcade').onclick=document.querySelector('.arcadeHome').onclick=async e=>{
+$('home').onclick=$('arcade').onclick=document.querySelector('.arcadeHome').onclick=async e=>{
   if(!user||e.ctrlKey||e.metaKey)return;
   e.preventDefault();
   const u=user;
@@ -2852,6 +3073,9 @@ if(accountRoute){
 }else autoLogin();
 
 new ResizeObserver(layout).observe(area);
+new ResizeObserver(([entry])=>{
+  document.querySelector('.levelNav').style.setProperty('--menuWidth',Math.ceil(entry.contentRect.width)+'px');
+}).observe(document.querySelector('.nav'));
 window.addEventListener('resize',layout);
 
 </script>

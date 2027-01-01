@@ -1,0 +1,42 @@
+/* Offer a single arcade shortcut. The manual entry stays available during snooze. */
+html:not(.shortcut-ready) [data-shortcut]{display:none!important}
+.shortcut-ready [data-shortcut]{
+  display:flex;align-items:center;justify-content:center;gap:8px;
+  min-height:44px;padding:8px 16px;flex:none;
+  font:700 15px/1.35 system-ui,sans-serif;color:#ffe397;
+  border:1px solid #ffdf885c;border-radius:22px;background:#1e315bc9;
+}
+.shortcut-ready [data-shortcut]::before{content:"＋";font-size:18px;line-height:1}
+#shortcutDialog{
+  position:fixed;inset:0;margin:auto;overflow:auto;overscroll-behavior:contain;
+  width:min(366px,92vw);max-height:92vh;max-height:92dvh;
+  padding:26px 22px 22px;border:1px solid #91b8f696;border-radius:28px;
+  color:#f8f9ff;text-align:center;word-break:keep-all;letter-spacing:-.025em;
+  font:16px/1.5 system-ui,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;
+  background:radial-gradient(ellipse at 50% -25%,#475b9f,transparent 67%),linear-gradient(150deg,#203766,#12204a 85%);
+  box-shadow:inset 0 2px #ffffff1c,0 20px 64px #040820a6;
+}
+#shortcutDialog::backdrop{background:#050b25af;backdrop-filter:blur(4px)}
+#shortcutDialog img{display:block;margin:0 auto 17px;border-radius:22%;box-shadow:0 5px 16px #050e39a8,0 0 0 1px #bad9ff4d}
+#shortcutDialog h2{font-size:clamp(20px,5.8vw,24px);line-height:1.28;font-weight:800;color:#fff5d5;letter-spacing:-.045em;margin:0;text-shadow:0 2px #101739}
+#shortcutTitle:focus{outline:none}
+#shortcutDialog p{font-size:15px;color:#d6e5ff;margin:10px auto 0;line-height:1.55}
+#shortcutDialog strong{color:#ffe193;font-weight:750}
+#shortcutSteps{margin:18px 0 0;padding:14px 14px 14px 34px;text-align:left;font-size:14px;line-height:1.6;background:#0c173fb3;color:#d9e6ff;border-radius:16px}
+#shortcutSteps li+li{margin-top:6px}
+#shortcutSteps li::marker{color:#ffdf8c;font-weight:800}
+#shortcutSteps b{color:#fff}
+#shortcutSteps svg{display:inline-block;width:1.3em;height:1.3em;vertical-align:-.22em;stroke:#ace9ff;fill:none;stroke-linecap:round;stroke-linejoin:round;stroke-width:2}
+#shortcutDialog .shortcut-actions{display:grid;grid-template-columns:1fr 1.32fr;gap:10px;margin-top:23px}
+#shortcutDialog button{min-height:48px;font:inherit;font-weight:700;letter-spacing:inherit;border-radius:15px}
+#shortcutLater{color:#e3ecff;background:#34487a;border:1px solid #94b5ec66}
+#shortcutGo{background:linear-gradient(#ffe598,#ffca61);border:1px solid #ffe99f;color:#362813;box-shadow:0 3px #cf873e}
+#shortcutDialog button:focus-visible{outline:3px solid #fff;outline-offset:3px}
+@media(max-height:480px) and (min-width:460px){
+  #shortcutDialog{width:min(500px,94vw);padding:18px}
+  #shortcutDialog img{float:left;width:64px;height:64px;margin:0 0 8px 4px}
+  #shortcutDialog h2,#shortcutDialog p{margin:2px auto 4px 76px}
+  #shortcutDialog p br{display:none}
+  #shortcutSteps{clear:both;margin-top:10px;padding-block:10px}
+  #shortcutDialog .shortcut-actions{margin-top:12px}
+}

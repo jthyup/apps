@@ -53,12 +53,12 @@
 
 <link rel="icon" href="star.svg">
 <link rel="preload" as="font" href="jua.woff2" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="game.css?v=3">
-<script src="logic.js?v=2" defer></script>
+<link rel="stylesheet" href="game.css?v=4">
+<script src="logic.js?v=3" defer></script>
 <script src="puzzles.js?v=2" defer></script>
 <script src="../arcade/identity.js?v=1" defer></script>
 <script src="sync.js?v=1" defer></script>
-<script src="game.js?v=3" defer></script>
+<script src="game.js?v=5" defer></script>
 </head>
 <body>
 <a class="skip" href="#board">퍼즐로 이동</a>
@@ -124,6 +124,7 @@
     <div class="controls">
       <div class="tools" role="group" aria-label="그리기 도구">
         <button data-mode="1" aria-pressed="true"><svg class="ico"><use href="#paint"/></svg>칠하기</button>
+        <button id="colorPicker" aria-haspopup="dialog" title="칠하기 색상"><span class="ink-icon" aria-hidden="true"><i class="ink-block"></i><svg class="ico"><use href="#down"/></svg></span>색상</button>
         <button data-mode="-1" aria-pressed="false"><svg class="ico"><use href="#cross"/></svg>X 표시</button>
         <button data-mode="0" aria-pressed="false"><svg class="ico"><use href="#eraser"/></svg>지우개</button>
       </div>
@@ -136,7 +137,7 @@
   </section>
   </main>
 </div>
-<p class="sr" id="keys">방향키로 이동하고 스페이스로 선택한 도구를 사용하세요. 숫자 1은 칠하기, 2는 X 표시, 3은 지우개, Ctrl Z는 되돌리기입니다.</p>
+<p class="sr" id="keys">방향키로 이동하고 스페이스로 선택한 도구를 사용하세요. 숫자 1은 칠하기, 2는 X 표시, 3은 지우개, C는 색상 선택, Ctrl Z는 되돌리기입니다.</p>
 <dialog id="panel" aria-labelledby="heading">
   <div class="dialoghead"><h2 id="heading"></h2><button id="close" aria-label="닫기"><svg class="ico"><use href="#cross"/></svg></button></div>
   <div id="content"></div>
