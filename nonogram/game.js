@@ -1,0 +1,416 @@
+(() => {
+'use strict';
+const $=id=>document.getElementById(id);
+const board=$('board'), squares=$('squares'), panel=$('panel'), content=$('content');
+const sizes=[5,10,15], names={5:'입문',10:'기본',15:'도전'};
+const prefix='starlight.nonogram.v1.', memory={};
+const icon=id=>'<svg class="ico" aria-hidden="true"><use href="#'+id+'"/></svg>';
+const pad=x=>String(x).padStart(2,'0');
+const format=ms=>{
+  const t=Math.floor(ms/1000);
+  return (t>=3600?Math.floor(t/3600)+':':'')+pad(Math.floor(t/60)%60)+':'+pad(t%60);
+};
+function read(k) {
+  if(Object.hasOwn(memory,k))return memory[k];
+  try {return JSON.parse(localStorage.getItem(prefix+k));} catch {return null;}
+}
+let storageWarning=false;
+function write(k,value) {
+  try {localStorage.setItem(prefix+k,JSON.stringify(value));delete memory[k];}
+  catch {memory[k]=value;storageWarning=true;}
+}
+let n,index,game,key,marks,history,won,elapsed,started,ticking=0,record,mode=1,drag,hover=-1;
+let tiles=[],clues=[],noticeTimer,winTimer,audio,sound=read('audio')!==false,focusCell=0;
+function beep(type) {
+  if(!sound) return;
+  try {
+    const AudioCtx=window.AudioContext||window.webkitAudioContext;
+    if(!audio) audio=new AudioCtx();
+    if(audio.state==='suspended') audio.resume().catch(()=>{});
+    const osc=audio.createOscillator(),gain=audio.createGain(),t=audio.currentTime;
+    const hz=type==='win'?900:type==='mark'?390:type==='erase'?260:640;
+    const duration=type==='win'?.42:.09;
+    osc.frequency.setValueAtTime(hz,t);
+    osc.frequency.exponentialRampToValueAtTime(type==='win'?hz*1.8:hz*.65,t+duration);
+    gain.gain.setValueAtTime(.0001,t);
+    gain.gain.exponentialRampToValueAtTime(.045,t+.007);
+    gain.gain.exponentialRampToValueAtTime(.0001,t+duration);
+    osc.connect(gain).connect(audio.destination);
+    osc.start(t);osc.stop(t+duration+.02);
+  }catch{}
+}
+function soundIcon(){
+  $('sound').setAttribute('aria-pressed',sound);
+  $('sound').title=sound?'효과음 끄기':'효과음 켜기';
+  $('sound').innerHTML=icon(sound?'speaker':'mute');
+}
+$('sound').onclick=()=>{sound=!sound;write('audio',sound);soundIcon();beep('tap');};
+soundIcon();
+function notice(msg='',ms=2700){
+  clearTimeout(noticeTimer);
+  $('notice').textContent=msg;
+  if(msg) noticeTimer=setTimeout(()=>notice(),ms);
+}
+function timeNow(){return elapsed+(ticking?performance.now()-ticking:0);}
+function showTime(){const label=format(timeNow());if($('time').textContent!==label) $('time').textContent=label;}
+function freeze(){elapsed=timeNow();ticking=0;showTime();}
+function resume(){if(!ticking&&started&&!won&&!panel.open&&!document.hidden) ticking=performance.now();}
+function save() {
+  write(key,{marks,elapsed:Math.round(timeNow()),started,won,record,history:history.slice(-80)});
+}
+setInterval(showTime,250);
+setInterval(()=>{if(ticking&&!drag)save();},5000);
+document.addEventListener('visibilitychange',()=>{
+  if(document.hidden){endDrag();freeze();save();}else resume();
+});
+window.addEventListener('pagehide',()=>{endDrag();freeze();save();});
+window.addEventListener('pageshow',resume);
+
+function cat(){
+  const art=[
+    '.......................',
+    '......w.........w......',
+    '.....wow.......wow.....',
+    '.....wppw.....wppw.....',
+    '..s..wpppwwwwwpppw..s..',
+    '.sss.wppwwwwwwwppw.sss.',
+    '..s..wwwwwwwwwwwww..s..',
+    '....wwwwwwwwwwwwwww....',
+    '....wwwnnwwwwwnnwww....',
+    '....wwwnnwwwwwnnwww....',
+    '....wppwwwwnwwwwppw....',
+    '.....wwwswnwnwswww.....',
+    '.....owwwwwwwwwwwo.....',
+    '......obbbbbbbbbo......',
+    '.....wwbbbsysbbbww.....',
+    '....wwwwbbbybbbwwww....',
+    '....owwo.......owwo....'
+  ];
+  const colors={w:'#fff6dd',o:'#ddc9ad',p:'#ffa998',s:'#ffdf76',y:'#f79e32',b:'#4e8cf0',n:'#0b2050'};
+  let svg='<svg viewBox="0 0 23 18" shape-rendering="crispEdges">';
+  art.forEach((r,y)=>[...r].forEach((p,x)=>{if(colors[p])svg+='<rect x="'+x+'" y="'+y+'" width="1" height="1" fill="'+colors[p]+'"/>';}));
+  $('mascot').innerHTML=svg+'</svg>';
+}
+cat();
+
+function setMode(v){
+  mode=v;
+  document.querySelectorAll('[data-mode]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.mode===mode));
+}
+document.querySelectorAll('[data-mode]').forEach(b=>b.onclick=()=>{setMode(+b.dataset.mode);beep('tap');});
+
+function startingMarks(){
+  const m=Array(n*n).fill(0);
+  // A few editable examples for the introductory puzzle.
+  if(n===10 && index===0){
+    for(const i of [4,5,14,15,23,24,25,26]) m[i]=1;
+    for(const i of [2,7,13,16]) m[i]=-1;
+  }
+  return m;
+}
+function openGame(size,number,fresh=false){
+  if(key){endDrag();freeze();save();}
+  clearTimeout(winTimer);
+  n=size;index=number;key=n+'-'+index;game=Logic.puzzle(albums[n][index].slice(1));
+  let data=read(key);
+  record=Number.isFinite(data?.record)?data.record:null;
+  if(fresh||!Array.isArray(data?.marks)||data.marks.length!==n*n||data.marks.some(v=>![-1,0,1].includes(v))) data=null;
+  marks=data?.marks||startingMarks();
+  elapsed=Number.isFinite(data?.elapsed)?data.elapsed:0;
+  started=Boolean(data?.started);won=Logic.complete(game,marks);ticking=0;
+  history=Array.isArray(data?.history)?data.history:[];
+  focusCell=0;hover=-1;drag=null;
+  if(panel.open) panel.close();
+  notice();setMode(1);
+  $('dimensions').textContent=n+' × '+n;
+  $('level').textContent=(index+1)+'단계';
+  board.setAttribute('aria-label',n+'칸 퍼즐 '+(index+1)+'단계');
+  board.style.setProperty('--n',n);
+  $('rows').replaceChildren();$('columns').replaceChildren();squares.replaceChildren();
+  board.querySelectorAll('.rule').forEach(e=>e.remove());
+  clues=game.lines.map((line,k)=>{
+    const elem=document.createElement('div');
+    elem.className='clue';
+    elem.innerHTML=line.clues.map(v=>'<span>'+v+'</span>').join('');
+    $(k<n?'rows':'columns').append(elem);
+    return elem;
+  });
+  tiles=[];
+  for(let row=0;row<n;row++){
+    const r=document.createElement('div');
+    r.className='row';r.setAttribute('role','row');
+    for(let col=0;col<n;col++){
+      const t=document.createElement('div');
+      t.className='tile';t.id='cell-'+tiles.length;t.setAttribute('role','gridcell');
+      r.append(t);tiles.push(t);
+    }
+    squares.append(r);
+  }
+  for(let j=0;j<n;j+=5) for(const vertical of [true,false]){
+    const line=document.createElement('span');
+    line.className='rule'+(j===0?' start':'');
+    line.setAttribute('aria-hidden','true');
+    line.dataset.id=j;
+    line.dataset.vertical=vertical;
+    board.append(line);
+  }
+  board.setAttribute('aria-activedescendant','cell-0');
+  layout();paintAll();showTime();save();resume();
+  write('last',[n,index]);
+  try{if(location.search) window.history.replaceState(null,'',location.pathname+location.hash);}catch{}
+  if(won) showWin(false);
+  if(storageWarning) notice('이 브라우저에서는 기록을 저장할 수 없어요.',5200);
+}
+
+function layout(){
+  if(!game)return;
+  const side=board.clientWidth;
+  const most=Math.max(...game.lines.map(l=>l.clues.length));
+  const scale=n===5?.38:n===10?.54:.65;
+  const font=Math.min(n===15?21:25, Math.max(11,side/(n+2.4)*scale), side*.285/(most*1.04+.25));
+  const band=Math.round(Math.max(side*(n===5?.22:n===10?.18:.14),font*(most*1.07+.26)));
+  board.style.setProperty('--clueW',band+'px');
+  board.style.setProperty('--clueH',band+'px');
+  board.style.setProperty('--hintFont',font+'px');
+  const thickness=n===15&&side<430?1:2;
+  for(const line of board.querySelectorAll('.rule')) {
+    const p=band+(side-band)*Number(line.dataset.id)/n-thickness/2;
+    line.style.cssText=line.dataset.vertical==='true'?'top:0;bottom:0;left:'+p+'px;width:'+thickness+'px':'left:0;right:0;top:'+p+'px;height:'+thickness+'px';
+  }
+}
+new ResizeObserver(layout).observe(board);
+function labelCell(i){
+  const y=Math.floor(i/n),x=i%n,runs=k=>game.lines[k].clues.join(', ');
+  return (y+1)+'행 '+(x+1)+'열, '+(marks[i]===1?'칠함':marks[i]===-1?'X 표시':'빈칸')+', 가로 '+runs(y)+', 세로 '+runs(n+x);
+}
+function paintCell(i){
+  tiles[i].classList.toggle('painted',marks[i]===1);
+  tiles[i].classList.toggle('marked',marks[i]===-1);
+  tiles[i].setAttribute('aria-label',labelCell(i));
+}
+function updateClues(){
+  game.lines.forEach((line,k)=>{
+    const runs=Logic.runs(line.cells.map(i=>marks[i]));
+    clues[k].classList.toggle('done',runs.join(',')===line.clues.join(','));
+  });
+  $('undo').disabled=won||!history.length;
+  if(won!==($('hint').dataset.won==='yes')){
+    $('hint').dataset.won=won?'yes':'no';
+    $('hint').innerHTML=won?icon('next')+'결과':icon('bulb')+'힌트';
+  }
+  $('stop').disabled=won;
+}
+function paintAll(){tiles.forEach((_,i)=>paintCell(i));updateClues();}
+function light(i){
+  if(hover===i)return;
+  hover=i;
+  const y=i<0?-1:Math.floor(i/n),x=i%n;
+  tiles.forEach((e,k)=>{
+    e.classList.toggle('hot',k%n===x||Math.floor(k/n)===y);
+    e.classList.toggle('point',k===i);
+  });
+  clues.forEach((e,k)=>e.classList.toggle('hot',k===y||k===n+x&&i>=0));
+}
+function change(i,v){
+  if(marks[i]===v)return;
+  drag.before.push([i,marks[i]]);
+  marks[i]=v;paintCell(i);
+}
+function commit(changes){
+  if(!changes.length)return;
+  if(history.length>=200)history.shift();
+  history.push(changes);
+  started=true;
+  won=Logic.complete(game,marks);
+  if(won){
+    freeze();record=record===null?elapsed:Math.min(record,elapsed);light(-1);
+    // Let the completing tap finish before placing any buttons under it.
+    winTimer=setTimeout(()=>showWin(true),220);
+  }else resume();
+  updateClues();save();
+}
+function endDrag(){
+  if(!drag)return;
+  const state=drag;
+  drag=null;
+  if(state.touch)light(-1);
+  commit(state.before);
+}
+function hit(x,y){
+  const rect=squares.getBoundingClientRect();
+  const col=Math.floor((x-rect.left)*n/rect.width),row=Math.floor((y-rect.top)*n/rect.height);
+  return col<0||col>=n||row<0||row>=n?-1:row*n+col;
+}
+function startMove(i,tool,pointer,touch){
+  if(i<0||drag||won||panel.open)return;
+  notice();const value=marks[i]===tool?0:tool;
+  if(value!==marks[i]){started=true;resume();}
+  drag={i,value,before:[],pointer,touch};
+  focusCell=i;board.setAttribute('aria-activedescendant','cell-'+i);
+  change(i,value);light(i);updateClues();
+  beep(value===1?'tap':value===-1?'mark':'erase');
+}
+board.addEventListener('contextmenu',e=>e.preventDefault());
+squares.addEventListener('pointerdown',e=>{
+  if(drag||!e.isPrimary||won||e.button>2)return;
+  const i=hit(e.clientX,e.clientY);
+  if(i<0)return;
+  e.preventDefault();
+  squares.setPointerCapture(e.pointerId);
+  startMove(i,e.button===2?-1:e.button===1?0:mode,e.pointerId,e.pointerType!=='mouse');
+});
+squares.addEventListener('pointermove',e=>{
+  if(won||!e.isPrimary||panel.open)return;
+  const i=hit(e.clientX,e.clientY);
+  if(!drag){if(e.pointerType==='mouse')light(i);return;}
+  if(drag.pointer!==e.pointerId||i<0||drag.i===i)return;
+  // Include intervening cells even during quick strokes on touch screens.
+  const x=drag.i%n,y=Math.floor(drag.i/n);
+  const dx=i%n-x,dy=Math.floor(i/n)-y;
+  const steps=Math.max(Math.abs(dx),Math.abs(dy));
+  for(let s=1;s<=steps;s++)
+    change(Math.round(y+dy*s/steps)*n+Math.round(x+dx*s/steps),drag.value);
+  drag.i=i;light(i);updateClues();
+});
+for(const event of ['pointerup','pointercancel','lostpointercapture'])
+  squares.addEventListener(event,e=>{if(drag?.pointer===e.pointerId)endDrag();});
+squares.addEventListener('pointerleave',()=>{if(!drag)light(-1);});
+window.addEventListener('blur',()=>{endDrag();light(-1);});
+function undo(){
+  if(drag||won||!history.length)return;
+  notice();
+  for(const [i,value] of history.pop().reverse()) marks[i]=value;
+  paintAll();save();beep('erase');
+}
+$('undo').onclick=undo;
+$('hint').onclick=()=>{
+  if(drag)return;
+  if(won){showWin(false);return;}
+  const h=Logic.nextHint(game,marks);
+  if(!h)return;
+  const old=marks[h.i];
+  marks[h.i]=h.value;
+  paintCell(h.i);commit([[h.i,old]]);
+  if(won)return;
+  const cell=tiles[h.i];
+  if(!matchMedia('(prefers-reduced-motion: reduce)').matches)
+    cell.animate([{outline:'3px solid #fff099',outlineOffset:'-3px'},{outline:'3px solid transparent',outlineOffset:'-3px'}],{duration:900,iterations:2});
+  const loc=(Math.floor(h.i/n)+1)+'행 '+(h.i%n+1)+'열';
+  if(h.error)notice(loc+'의 잘못된 표시를 지웠어요.');
+  else{
+    const line=(h.k%n+1)+(h.k<n?'행':'열');
+    notice(line+'에서 이 칸은 꼭 '+(h.value===1?'칠해야 해요.':'비워야 해요.'));
+  }
+  beep('tap');
+};
+board.addEventListener('focus',()=>{if(!won)light(focusCell);});
+board.addEventListener('blur',()=>light(-1));
+document.addEventListener('keydown',e=>{
+  if(panel.open||drag||e.altKey||won)return;
+  if(e.ctrlKey||e.metaKey){
+    if(e.key.toLowerCase()==='z'){e.preventDefault();undo();}
+    return;
+  }
+  if(['1','2','3'].includes(e.key))setMode([1,-1,0][Number(e.key)-1]);
+  if(document.activeElement!==board)return;
+  let x=focusCell%n,y=Math.floor(focusCell/n);
+  if(e.key==='ArrowDown')y++;
+  else if(e.key==='ArrowUp')y--;
+  else if(e.key==='ArrowLeft')x--;
+  else if(e.key==='ArrowRight')x++;
+  else if([' ','Enter','x','X','Delete','Backspace'].includes(e.key)){
+    e.preventDefault();
+    if(e.repeat)return;
+    startMove(focusCell,e.key.toLowerCase()==='x'?-1:['Delete','Backspace'].includes(e.key)?0:mode,null,false);
+    endDrag();return;
+  }else return;
+  e.preventDefault();
+  if(x>=0&&x<n&&y>=0&&y<n)focusCell=y*n+x;
+  board.setAttribute('aria-activedescendant','cell-'+focusCell);light(focusCell);
+});
+
+function modal(kind,title,html){
+  clearTimeout(winTimer);
+  freeze();notice();light(-1);
+  panel.className=kind;
+  $('heading').textContent=title;
+  content.innerHTML=html;
+  if(!panel.open)panel.showModal();
+  panel.scrollTop=0;
+}
+$('close').onclick=()=>panel.close();
+panel.addEventListener('close',resume);
+panel.addEventListener('pointerdown',e=>{
+  if(e.target!==panel)return;
+  const rect=panel.getBoundingClientRect();
+  if(e.clientX<rect.left||e.clientX>rect.right||e.clientY<rect.top||e.clientY>rect.bottom) panel.close();
+});
+const btn=(id,text,primary=true)=>'<button id="'+id+'" class="'+(primary?'mainbtn':'subbtn')+'">'+text+'</button>';
+$('switcher').onclick=()=>{
+  modal('switch','게임 모음','<div class="links"><a href="../watersort/">'+icon('flask')+'별빛 물약실'+icon('next')+'</a><a href="../">'+icon('menu')+'내 웹앱 모음'+icon('next')+'</a></div>');
+};
+$('help').onclick=()=>{
+  modal('help','게임 방법',
+    '<p>칸을 칠해 숨은 그림을 찾아보세요. 위쪽 숫자는 세로, 왼쪽 숫자는 가로로 이어서 칠할 칸 수예요.</p>'+
+    '<div class="example"><span>2 &nbsp; 1</span><i class="tile painted"></i><i class="tile painted"></i><i class="tile marked"></i><i class="tile painted"></i></div>'+
+    '<p><b>2 1</b>이면 두 칸을 칠하고 <b>한 칸 이상</b> 비운 뒤 한 칸을 칠해요. 0인 줄은 모두 비워 두세요.</p>'+
+    '<p>빈칸은 <b>X</b>로 표시할 수 있어요. X 없이도 그림이 맞으면 완성이에요. 숫자에 줄이 그어지면 그 줄의 칸 수와 순서가 맞는다는 뜻이에요.</p>'+
+    '<p>여러 칸은 한 번에 쓸어서 칠해요. 같은 도구로 다시 누르면 지워져요. 오른쪽 클릭은 X예요.</p>'+
+    (n===10&&index===0?'<p>첫 퍼즐은 몇 칸을 미리 표시해 뒀어요. 10이 적힌 가로줄을 모두 칠해 보세요.</p>':'')+
+    '<details><summary>키보드 조작과 기록 저장</summary><p>'+$('keys').textContent+'</p><p>시간은 첫 조작부터 흘러요. 단계별 진행 상황과 최고 기록은 이 브라우저에 저장돼요.</p></details>'+
+    btn('gotit','퍼즐 풀기'));
+  $('gotit').onclick=()=>panel.close();
+};
+$('stop').onclick=()=>{
+  modal('center paused','일시 정지','<p>'+n+' × '+n+' &nbsp; · &nbsp; '+(index+1)+'단계 &nbsp; · &nbsp; '+format(elapsed)+'</p>'+btn('go','이어하기'));
+  $('go').onclick=()=>panel.close();
+};
+$('restart').onclick=()=>{
+  modal('center','다시하기','<p>이 단계의 칸과 시간을 초기화할까요?<br>도감과 최고 기록은 그대로 남아요.</p><div class="pair">'+btn('cancel','취소',false)+btn('again','다시하기')+'</div>');
+  $('cancel').onclick=()=>panel.close();
+  $('again').onclick=()=>openGame(n,index,true);
+};
+
+function miniature(size,j){
+  const [title,...rows]=albums[size][j];
+  let d='';
+  rows.forEach((r,y)=>[...r].forEach((c,x)=>{if(c==='#')d+='M'+x+' '+y+'h1v1h-1z';}));
+  return '<svg class="mini" viewBox="0 0 '+size+' '+size+'" shape-rendering="crispEdges" role="img" aria-label="'+title+'"><path fill="currentColor" d="'+d+'"/></svg>';
+}
+function selectSize(size){
+  const album=albums[size],saved=album.map((_,j)=>read(size+'-'+j));
+  const count=saved.filter(s=>s?.record!=null).length;
+  modal('album','단계 선택',
+    '<div class="tabs">'+sizes.map(a=>'<button class="tab" data-size="'+a+'" aria-pressed="'+(size===a)+'">'+names[a]+' <span>'+a+' × '+a+'</span></button>').join('')+'</div>'+
+    '<div class="albumhead">그림 도감 <span>'+count+' / '+album.length+'</span></div>'+
+    '<div class="choices">'+album.map(([name],j)=>{
+      const d=saved[j],collected=d?.record!=null,playing=d?.started&&!d.won,here=size===n&&j===index;
+      const label=(j+1)+'단계'+(collected?' '+name+' · 최고 기록 '+format(d.record):'')+(playing?' · 이어하기':'');
+      return '<button class="album-item'+(playing?' playing':'')+'" aria-current="'+here+'" data-number="'+j+'" title="'+label+'" aria-label="'+label+'">'+
+        (collected?miniature(size,j)+'<span class="smallnum">'+(j+1)+'</span>':(j+1))+'</button>';
+    }).join('')+'</div><p class="legend">'+(saved.some(d=>d?.started&&!d.won)?'<span style="color:#79f6e2">●</span> 풀던 단계 &nbsp; · &nbsp; ':'')+'완성한 그림을 눌러 기록을 보세요.</p>');
+  content.querySelectorAll('[data-size]').forEach(b=>b.onclick=()=>{selectSize(+b.dataset.size);content.querySelector('[aria-pressed=true]').focus();});
+  content.querySelectorAll('[data-number]').forEach(b=>b.onclick=()=>openGame(size,+b.dataset.number));
+}
+$('levels').onclick=$('size').onclick=()=>selectSize(n);
+
+function showWin(celebrate){
+  if(celebrate)beep('win');
+  const next=albums[n].findIndex((_,j)=>j>index&&read(n+'-'+j)?.record==null);
+  const earlier=albums[n].findIndex((_,j)=>j<index&&read(n+'-'+j)?.record==null);
+  const target=next<0?earlier:next;
+  modal('win center',celebrate?'그림 완성!':'완성한 그림',
+    '<div class="prize">'+miniature(n,index)+'</div><h3>'+albums[n][index][0]+'</h3>'+
+    '<p>'+n+' × '+n+' &nbsp; · &nbsp; '+(index+1)+'단계</p>'+
+    '<p class="result">'+icon('clock')+format(elapsed)+' <span>최고 기록 '+format(record)+'</span></p>'+
+    btn('forward',target===-1?'그림 도감 열기':target===index+1?'다음 단계 '+icon('next'):(target+1)+'단계 풀기')+
+    '<div class="pair">'+btn('replay','다시 풀기',false)+btn('view','그림 보기',false)+'</div>');
+  $('forward').onclick=()=>target===-1?selectSize(n):openGame(n,target);
+  $('replay').onclick=()=>openGame(n,index,true);
+  $('view').onclick=()=>panel.close();
+}
+const query=new URLSearchParams(location.search),last=read('last');
+let size=sizes.includes(Number(query.get('size')))?Number(query.get('size')):sizes.includes(last?.[0])?last[0]:10;
+let level=query.has('level')?Number(query.get('level'))-1:size===last?.[0]?last[1]:0;
+openGame(size,Number.isInteger(level)&&albums[size][level]?level:0);
+})();
