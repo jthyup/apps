@@ -179,13 +179,19 @@ GameModules.word=({g,stage,params,btn,draw,beep,save,publish,msg,dialog,closeDia
 GameModules.quiz=({g,stage,btn,draw,beep,msg,finish,save,busy})=>{
   let r,last=0,lastSave=0,draft='';
   const question=()=>entries[r.order[r.index]];
+  function renderQuestion(){
+    const q=question(),{theme,clue}=QuizClues.get(q.word);
+    $('theme').textContent=theme+' · '+q.word.length+'글자';
+    $('question').textContent=q.initial;
+    $('clue').textContent=clue;
+  }
   const renderClock=()=>{
     const clock=$('timeLeft');
     if(clock){clock.textContent=Math.ceil(r.left/1000)+'초';clock.classList.toggle('urgent',r.left<=10000)}
   };
   function end(){
     r.running=false;g.best=Math.max(g.best||0,r.score);
-    finish('시간이 다 됐어요!',r.score+'개 정답 · 최고 '+g.best+'개<br>마지막 문제의 정답 예시 · '+question().word,{advance:false,label:'한 판 더'});
+    finish('시간이 다 됐어요!',r.score+'개 정답 · 최고 '+g.best+'개<br>마지막 문제의 정답 · '+question().word,{advance:false,label:'한 판 더'});
   }
   setInterval(()=>{
     const now=performance.now();
@@ -201,8 +207,8 @@ GameModules.quiz=({g,stage,btn,draw,beep,msg,finish,save,busy})=>{
   document.addEventListener('visibilitychange',()=>{last=0;if(r?.running&&document.hidden)save()});
   function next(pass=false){
     const q=question(),value=$('guessInput').value.trim().normalize('NFC');
-    if(!pass&&!entries.some(item=>item.word===value&&item.category===q.category&&item.initial===q.initial)){
-      $('guessInput').select();msg('다시 생각해 보세요. 힌트로 첫 글자를 볼 수 있어요.','bad');return;
+    if(!pass&&value!==q.word){
+      $('guessInput').select();msg('단서에 맞는 낱말을 찾아보세요. 첫 글자도 볼 수 있어요.','bad');return;
     }
     if(!pass){
       r.score++;beep('good');
@@ -212,17 +218,16 @@ GameModules.quiz=({g,stage,btn,draw,beep,msg,finish,save,busy})=>{
     }
     r.index=(r.index+1)%r.order.length;
     $('guessInput').value='';$('guessInput').focus({preventScroll:true});
-    $('question').textContent=question().initial;
-    $('theme').textContent=question().category+' · '+question().word.length+'글자';
+    draft='';renderQuestion();
     $('quizScore').textContent='정답 '+r.score+'개';
-    msg(pass?'정답 예시 · '+q.word:'맞았어요! 다음 문제에 도전하세요.',pass?'':'good');save();
+    msg(pass?'정답 · '+q.word:'맞았어요! 다음 문제에 도전하세요.',pass?'':'good');save();
   }
   return {
-    help:'60초 안에 초성과 주제가 일치하는 낱말을 맞히세요. 수록된 낱말 중 주제와 초성이 맞으면 모두 정답이에요. 힌트로 정답 하나의 첫 글자를 알려 줘요. 모르는 문제는 넘기면 답을 확인할 수 있어요.',
+    help:'60초 안에 주제와 초성, 아래 단서를 보고 낱말을 맞혀요. 같은 초성도 단서에 따라 정답이 달라져요. ‘첫 글자’를 누르면 첫 음절을 보여 줘요. ‘넘기기’를 누르면 정답을 보고 다음 문제로 넘어가요.',
     create(){
       const seen=new Set();
       const order=Puzzles.shuffle(Puzzles.range(entries.length)).filter(i=>{
-        const key=entries[i].category+'-'+entries[i].initial;
+        const key=QuizClues.get(entries[i].word).theme+'-'+entries[i].initial;
         if(seen.has(key))return false;
         seen.add(key);return true;
       });
@@ -230,13 +235,13 @@ GameModules.quiz=({g,stage,btn,draw,beep,msg,finish,save,busy})=>{
     },
     enter(){r=g.round;g.found??=[];r.running=false;last=0;draft=''},
     onLeave(){if(r.running){r.running=false;last=0;draw();save()}},
-    tip:()=>'주제를 보고 초성에 맞는 낱말을 입력해요.',
+    tip:()=>'주제와 단서를 보고 초성에 맞는 낱말을 입력해요.',
     bar:()=>'<span id="timeLeft">'+Math.ceil(r.left/1000)+'초</span><b id="quizScore">정답 '+r.score+'개</b><span>최고 '+(g.best||0)+'개</span>',
     draw(){
-      const q=question();
-      stage.innerHTML=r.running?'<div class="quiz-card"><span id="theme">'+q.category+' · '+q.word.length+'글자</span><b id="question">'+q.initial+'</b></div><form id="quizForm"><input id="guessInput" aria-label="정답 입력" placeholder="정답을 입력하세요" maxlength="12" autocomplete="off" lang="ko"><button>확인</button></form>':
+      stage.innerHTML=r.running?'<div class="quiz-card live-quiz" aria-live="polite" aria-atomic="true"><span id="theme"></span><b id="question"></b><p id="clue"></p></div><form id="quizForm"><input id="guessInput" aria-label="정답 입력" aria-describedby="theme question clue" placeholder="정답을 입력하세요" maxlength="12" autocomplete="off" lang="ko"><button>확인</button></form>':
         '<div class="quiz-card">'+gameArt('quiz')+'<b>초성퀴즈</b><span>60초 동안 몇 개나 맞힐 수 있을까요?</span>'+btn('run',r.left<60000?'이어하기':'퀴즈 시작')+'</div>';
       if(r.running){
+        renderQuestion();
         $('guessInput').value=draft;
         $('quizForm').onsubmit=e=>{e.preventDefault();next()};
         $('guessInput').focus({preventScroll:true});
@@ -247,7 +252,7 @@ GameModules.quiz=({g,stage,btn,draw,beep,msg,finish,save,busy})=>{
       if(a==='pause')draft=$('guessInput').value;
       if(a==='run'||a==='pause'){r.running=a==='run';last=0;draw();save()}
       if(a==='pass')next(true);
-      if(a==='hint')msg('가능한 첫 글자 · '+question().word[0]);
+      if(a==='hint')msg('첫 글자 · '+question().word[0]);
     }
   };
 };

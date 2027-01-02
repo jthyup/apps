@@ -10,8 +10,16 @@ if(activeGame){
   $('room').hidden=false;
   $('room').textContent='게임을 불러오는 중…';
   document.title='별빛 '+StarGames[activeGame][0]+' · 별빛오락실';
-  const back=document.querySelector('.back');back.href='./';back.querySelector('span').textContent='오락실';
-}else fillCatalog();
+  const back=document.querySelector('.back');
+  back.hidden=false;
+  back.onclick=e=>{
+    if(e.ctrlKey||e.metaKey||e.shiftKey||e.altKey)return;
+    e.preventDefault();leave('./');
+  };
+}else{
+  document.querySelector('.back').remove();
+  fillCatalog();
+}
 function caption(id,label){
   if(!$(id))return;
   $(id+'Text').textContent=label;
@@ -23,10 +31,6 @@ async function leave(href){
   }
   location.href=href;
 }
-document.querySelector('.back').onclick=e=>{
-  if(!activeGame||e.ctrlKey||e.metaKey)return;
-  e.preventDefault();leave('./');
-};
 $('account').onclick=()=>{
   if(!account&&!failed){leave('../watersort/?account=arcade');return}
   $('details').textContent=failed?'접속을 확인하고 다시 시도해 주세요.':account.name+' · 별빛오락실에 로그인했어요.';

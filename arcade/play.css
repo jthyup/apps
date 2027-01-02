@@ -111,6 +111,15 @@
 .quiz-card{width:min(100%,445px);margin:24px auto 15px;padding:clamp(24px,5vh,46px) 5px;background:linear-gradient(150deg,#223f74ed,#142955eb);box-shadow:0 8px #081835;border:1px solid #84ade2;border-radius:26px}
 .quiz-card b{font:normal clamp(28px,8vw,46px) Jua,sans-serif;color:#ffe28e;display:block;letter-spacing:2px;margin:12px 0;overflow-wrap:anywhere}
 .quiz-card span{font-size:17px;color:#c9e6ff}
+.quiz-card.live-quiz{padding:clamp(15px,3.2vh,30px) 12px;margin:14px auto}
+.live-quiz #theme{display:inline-block;background:#122957bd;border:1px solid #739bcd7a;border-radius:20px;padding:5px 14px;color:#cbe9ff}
+.live-quiz #question{line-height:1.2;margin:14px 0 10px}
+.live-quiz #clue{font-size:clamp(17px,4.5vw,20px);line-height:1.38;text-wrap:balance;min-height:2.76em;display:grid;align-items:center}
+@media(max-height:650px){
+ .quiz-card.live-quiz{margin:6px auto 10px;padding-block:10px}
+ .live-quiz #question{font-size:30px;margin:8px 0}
+ .live-quiz #clue{font-size:16px}
+}
 .quiz-card button{display:block;margin:20px auto 0;min-width:150px}
 #room[data-kind=quiz] #message{font-size:18px;color:#fff1ba}
 @media(max-width:520px){

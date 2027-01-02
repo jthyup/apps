@@ -8,7 +8,7 @@ body:before{content:"";position:fixed;inset:0;background:linear-gradient(#060b2b
 [hidden]{display:none!important}
 header,footer{padding:clamp(12px,2.4vh,26px) clamp(14px,4vw,64px);display:flex;justify-content:space-between;align-items:center}
 header{padding-top:max(16px,env(safe-area-inset-top));gap:8px}
-nav{display:flex;align-items:center;gap:10px}
+nav{margin-inline-start:auto;display:flex;align-items:center;gap:10px}
 a,button{font:inherit;text-decoration:none;color:inherit;cursor:pointer;border:none;background:none;touch-action:manipulation;transition:transform .16s,border-color .2s,filter .15s}
 a:focus-visible,button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid #fff5ad;outline-offset:3px}
 a:active,button:not(:disabled):active{transform:scale(.96)}
