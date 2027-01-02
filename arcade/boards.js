@@ -14,6 +14,7 @@ GameModules.sudoku=({g,stage,grid,btn,msg,draw,beep,finish,save})=>{
   const peers=(i,j)=>Math.floor(i/9)===Math.floor(j/9)||i%9===j%9||Math.floor(i/27)===Math.floor(j/27)&&Math.floor(i%9/3)===Math.floor(j%9/3);
   function input(k,hint=false){
     if(r.start[sel])return msg('처음부터 있던 숫자는 바꿀 수 없어요.','bad');
+    if(r.memo&&k&&!hint&&r.values[sel])return msg('메모는 빈칸에만 할 수 있어요. 숫자를 바꾸려면 메모를 꺼 주세요.');
     r.moves++;remember(r,{values:r.values,notes:r.notes,sel});
     if(r.memo&&k&&!hint&&!r.values[sel]){
       r.notes[sel]^=1<<k;
@@ -53,12 +54,16 @@ GameModules.sudoku=({g,stage,grid,btn,msg,draw,beep,finish,save})=>{
     },
     tools:()=>btn('memo','메모','','aria-pressed="'+!!r.memo+'"')+btn('erase','지우기')+undoButton(r,btn)+btn('hint','힌트'),
     key(e){if(/^[1-9]$/.test(e.key))action('num',e.key);else if(['Backspace','Delete','0'].includes(e.key))action('erase','');
-      else if(e.key.startsWith('Arrow')){e.preventDefault();sel=(sel+({ArrowUp:-9,ArrowDown:9,ArrowLeft:-1,ArrowRight:1}[e.key])+81)%81;draw()}},
+      else if(e.key.startsWith('Arrow')){
+        e.preventDefault();
+        const next=sel+({ArrowUp:-9,ArrowDown:9,ArrowLeft:-1,ArrowRight:1}[e.key]||0);
+        if(around(sel,9).includes(next)){sel=next;draw()}
+      }},
     action
   };
 };
 GameModules.gem=({g,stage,grid,btn,msg,draw,beep,finish,save,level})=>{
-  let r,timer,skip=0;
+  let r,timer,heldCell=null;
   const flag='<svg viewBox="0 0 24 24"><path d="M6 21V3l13 5-13 5M3 21h8" fill="#ff9b9d"/></svg>';
   const gem='<svg viewBox="0 0 24 24"><path d="M2 9 7 3h10l5 6-10 12Z" fill="#50d4dd"/><path d="M2 9h20M8 9l4 12 4-12-4-6Z"/></svg>';
   function mark(i){
@@ -86,18 +91,25 @@ GameModules.gem=({g,stage,grid,btn,msg,draw,beep,finish,save,level})=>{
     if(r.open.filter(Boolean).length===r.n*r.n-r.count)finish('보석을 모두 찾았어요!',r.count+'개의 함정을 전부 피했어요.');
     else msg('숫자는 주위 여덟 칸에 있는 함정 수예요.');
   }
-  stage.oncontextmenu=e=>{e.preventDefault();const el=e.target.closest('[data-val]');if(el&&performance.now()>skip)mark(+el.dataset.val)};
+  function hold(el){
+    clearTimeout(timer);
+    if(!el||!r.board||heldCell===el.dataset.val)return;
+    heldCell=el.dataset.val;mark(+heldCell);
+  }
+  stage.oncontextmenu=e=>{e.preventDefault();hold(e.target.closest('[data-act=cell]'))};
   stage.onpointerdown=e=>{
-    if(e.pointerType==='mouse')return;
-    const el=e.target.closest('[data-val]');if(!el)return;
-    timer=setTimeout(()=>{skip=performance.now()+550;mark(+el.dataset.val)},480);
+    if(!e.isPrimary)return;
+    clearTimeout(timer);heldCell=null;
+    if(e.pointerType==='mouse'||!r.board)return;
+    const el=e.target.closest('[data-act=cell]');
+    if(el)timer=setTimeout(()=>hold(el),480);
   };
   for(const event of ['pointerup','pointercancel','pointerleave'])stage.addEventListener(event,()=>clearTimeout(timer));
   return {
     modes:['6 × 6','8 × 8','10 × 10'],
     help:'함정이 없는 칸을 모두 열면 성공이에요. 첫 칸은 안전해요. 숫자는 주변 여덟 칸에 있는 함정의 수예요. 길게 누르거나 깃발을 선택해 함정을 표시하세요. 깃발 수가 맞을 때 숫자를 누르면 이웃 칸이 열려요.',
     create(l,m){const n=6+2*m;return {n,count:[5,10,17][m],seed:Math.random(),flags:Array(n*n).fill(0),open:Array(n*n).fill(0)}},
-    enter(){r=g.round},
+    enter(){r=g.round;clearTimeout(timer);heldCell=null;if(!r.board)r.flagging=false},
     tip:()=>r.board?'숫자는 주위 여덟 칸에 있는 함정 수예요.':'먼저 한 칸을 열어 보세요. 첫 칸은 안전해요.',
     bar:()=>'<span>깃발 '+r.flags.filter(Boolean).length+' / '+r.count+'</span>',
     draw(){
@@ -106,10 +118,13 @@ GameModules.gem=({g,stage,grid,btn,msg,draw,beep,finish,save,level})=>{
         return cell(i,show?'opened num'+k:r.flags[i]?'flagged':'covered',show?(k===-1?'✹':k||gem):r.flags[i]?flag:'',pos(i,r.n)+' '+(show?k||'보석':r.flags[i]?'깃발':'닫힘'));
       }).join(''),'mines');
     },
-    tools:()=>btn('dig','열기','','aria-pressed="'+!r.flagging+'"')+btn('flag','깃발','','aria-pressed="'+!!r.flagging+'"'),
-    action(a,v){
-      if(a==='cell'){if(performance.now()>skip)(r.flagging&&r.board?mark:reveal)(+v);return}
-      r.flagging=a==='flag';draw();msg(r.flagging?'함정으로 의심되는 칸에 깃발을 꽂아요.':'안전한 칸을 열어 보세요.');
+    tools:()=>btn('dig','열기','','aria-pressed="'+!r.flagging+'"')+btn('flag','깃발','',r.board?'aria-pressed="'+!!r.flagging+'"':'disabled'),
+    action(a,v,e){
+      if(a==='cell'){
+        if(v!==heldCell||e.detail===0)(r.flagging?mark:reveal)(+v);
+        heldCell=null;return;
+      }
+      r.flagging=a==='flag';draw();save();msg(r.flagging?'함정으로 의심되는 칸에 깃발을 꽂아요.':'안전한 칸을 열어 보세요.');
     }
   };
 };
@@ -130,6 +145,10 @@ GameModules.link=({g,stage,grid,btn,msg,draw,beep,finish,save})=>{
   function choose(i){
     if(!g.round)return;
     const k=endpoint(i);
+    if(k<0&&!held){
+      const tip=r.paths.findIndex((line,j)=>line.at(-1)===i&&!connected(j));
+      if(tip>=0){current=tip;draw();msg('여기서 길을 이어 보세요.');return}
+    }
     if(current>=0&&!connected(current)){
       const path=r.paths[current],end=path.at(-1);
       if(end===i)return;
@@ -219,8 +238,11 @@ GameModules.block=({g,stage,grid,btn,msg,draw,beep,finish,save,publish})=>{
     stage.querySelectorAll('.blocks button').forEach((e,k)=>e.classList.toggle('preview',cells.includes(k)));
   }
   function index(e){
-    const b=stage.querySelector('.blocks').getBoundingClientRect();
-    const x=Math.floor((e.clientX-b.left)*8/b.width),y=Math.floor((e.clientY-b.top)*8/b.height);
+    // The frame has padding. Use the centers of the actual cells for drag snapping.
+    const grid=stage.querySelector('.blocks');
+    const first=grid.firstElementChild.getBoundingClientRect(),last=grid.lastElementChild.getBoundingClientRect();
+    const x=Math.round((e.clientX-first.left-first.width/2)*7/(last.left-first.left));
+    const y=Math.round((e.clientY-first.top-first.height/2)*7/(last.top-first.top));
     return x>=0&&x<8&&y>=0&&y<8?y*8+x:-1;
   }
   stage.onpointerdown=e=>{
@@ -265,14 +287,16 @@ GameModules.memory=({g,stage,grid,btn,msg,draw,beep,finish,save})=>{
   function flip(i){
     if(i===first||second>=0||r.open[i])return;
     beep();
-    if(first<0){first=i;draw();return}
+    const card=stage.querySelector('.pairs').children[i];
+    card.classList.add('turn');
+    if(first<0){first=i;draw();msg('같은 무늬의 카드 한 장을 더 고르세요.');return}
     r.turns++;
     if(r.deck[first]===r.deck[i]){
       r.open[first]=r.open[i]=1;first=-1;draw();save();beep('good');msg('한 쌍을 찾았어요!','good');
       if(r.open.every(Boolean))finish('모두 찾았어요!',r.turns+'번 만에 '+r.deck.length/2+'쌍을 맞혔어요.');
     }else{
       second=i;draw();save();msg('위치를 기억해 두세요.');
-      timer=setTimeout(()=>{first=second=-1;draw()},720);
+      timer=setTimeout(()=>{first=second=-1;draw();msg('다른 짝을 찾아보세요.')},720);
     }
   }
   return {
@@ -281,13 +305,25 @@ GameModules.memory=({g,stage,grid,btn,msg,draw,beep,finish,save})=>{
       const random=Puzzles.rng('pair'+l+'-'+m),set=shuffle(range(symbols.length),random).slice(0,6+2*m);
       return {deck:shuffle(set.concat(set),random),open:Array(2*set.length).fill(0),turns:0};
     },
-    enter(){clearTimeout(timer);r=g.round;first=second=-1},
+    enter(){
+      clearTimeout(timer);r=g.round;first=second=-1;
+      // Keep each card in place until this round ends or the board size changes.
+      stage.innerHTML=grid(4,r.deck.map((v,i)=>cell(i,'backside','✦',(i+1)+'번 카드 닫힘','style="--tile:'+hues[v%6]+'"')).join(''),'pairs');
+    },
     tip:()=>'카드 두 장을 눌러 같은 무늬를 찾으세요.',
     bar:()=>'<span>시도 '+r.turns+'회</span>',
-    draw(){stage.innerHTML=grid(4,r.deck.map((v,i)=>{
-      const open=r.open[i]||first===i||second===i;
-      return cell(i,open?(r.open[i]?'found':'face'):'backside',open?symbols[v]:'✦',(i+1)+'번 카드 '+(open?symbols[v]:'닫힘'),'style="--tile:'+hues[v%6]+'"');
-    }).join(''),'pairs')},
+    draw(){
+      const cards=stage.querySelector('.pairs').children;
+      r.deck.forEach((v,i)=>{
+        const card=cards[i],found=!!r.open[i],open=found||i===first||i===second;
+        const side=found?'found':open?'face':'backside';
+        if(card.classList.contains(side))return;
+        card.className=side+(open&&card.classList.contains('turn')?' turn':'');
+        card.textContent=open?symbols[v]:'✦';
+        card.setAttribute('aria-label',(i+1)+'번 카드 '+(open?symbols[v]:'닫힘')+(found?' · 짝 완성':''));
+        card.setAttribute('aria-disabled',String(open));
+      });
+    },
     tools:()=>'<span>찾은 짝 '+r.open.filter(Boolean).length/2+' / '+r.deck.length/2+'</span>',
     action(a,v){if(a==='cell')flip(+v)}
   };

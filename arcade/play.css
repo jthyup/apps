@@ -70,7 +70,8 @@
 #room[data-kind="memory"]{--side:min(100%,410px,max(266px,80svh - 241px))}
 .pairs button{font-family:system-ui,sans-serif;font-size:12cqw}
 .pairs .backside{background:radial-gradient(ellipse at top,#5a82cc,#263e7c);box-shadow:inset 0 0 0 2px #89baff,inset 0 0 0 6px #4164a3,inset 0 0 0 7px #9eb9ef77,0 3px #071c45;color:#f6e399}
-.pairs .face,.pairs .found{background:#112750;color:var(--tile);box-shadow:inset 0 0 0 2px var(--tile);animation:reveal .18s ease-out}
+.pairs .face,.pairs .found{background:#112750;color:var(--tile);box-shadow:inset 0 0 0 2px var(--tile)}
+.pairs .turn{animation:reveal .18s ease-out}
 .pairs .found{background:#195462}
 @keyframes reveal{from{transform:scaleX(.35)}}
 .warehouse{gap:2px}

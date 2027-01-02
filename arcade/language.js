@@ -24,10 +24,23 @@ GameModules.word=({g,stage,params,btn,draw,beep,save,publish,msg,dialog,closeDia
     if(g.lastDay<day()-1)g.streak=0;
     answer=entry(r.word);typed='';
   }
-  function change(kind,target){
-    if(r.kind==='daily')g.daily=r;
-    g.round=kind==='daily'&&g.daily?.day===day()?g.daily:round(kind,target);
-    if(kind!=='friend'&&params.has('challenge'))history.replaceState(null,'','?game=word');
+  function remember(board){
+    if(board.kind==='daily')g.daily=board;
+    if(board.kind==='free'){
+      const n=entry(board.word).letters.length;
+      if(board.done)delete g.free[n];else g.free[n]=board;
+    }
+  }
+  function change(kind,target,fresh=false){
+    const n=target.letters.length;
+    if(!fresh&&kind===r.kind&&(kind==='daily'?r.day===day():!r.done&&answer.letters.length===n)){
+      closeDialog();return;
+    }
+    remember(r);
+    if(kind==='daily')g.round=g.daily?.day===day()?g.daily:round(kind,target);
+    else g.round=!fresh&&g.free[n]||round(kind,target);
+    if(params.has('challenge'))history.replaceState(null,'','?game=word');
+    delete g.returnTo;
     enter();closeDialog();draw();save();msg(tip());
   }
   function tip(){
@@ -96,6 +109,11 @@ GameModules.word=({g,stage,params,btn,draw,beep,save,publish,msg,dialog,closeDia
   function action(a,v){
     if(a==='daily')return change('daily',daily());
     if(a==='free')return change('free',nextItem(pool(+v),g.found));
+    if(a==='skipWord'){
+      const others=pool(answer.letters.length).filter(x=>x.word!==r.word);
+      if(!r.guesses.length&&!typed||confirm('이 문제를 그만두고 다른 낱말을 풀까요?'))change('free',nextItem(others,g.found),true);
+      return;
+    }
     if(a==='jamo'||a==='erase')return keycap(a==='erase'?a:v);
     if(a==='submit')return submit();
     if(a==='hint')return msg('정답의 주제는 ‘'+answer.category+'’, 첫 글자의 초성은 '+answer.initial[0]+'이에요.');
@@ -114,12 +132,15 @@ GameModules.word=({g,stage,params,btn,draw,beep,save,publish,msg,dialog,closeDia
     help:'자음과 모음을 칸마다 하나씩 넣고 여섯 번 안에 낱말을 맞혀요. 별빛은 ㅂ ㅕ ㄹ ㅂ ㅣ ㅊ으로 나눠요. 쌍자음과 겹받침, ㅘ처럼 합친 모음은 나눠 입력해요. 초록은 정확한 자리, 노랑은 다른 자리, 회색은 남은 자모에 없다는 뜻이에요. 연습용 자모 조합도 입력할 수 있어요. 오늘의 낱말은 한국 시간 자정에 바뀌어요.',
     create(){return round('daily',daily())},
     enter(){
-      g.found??=[];
+      g.found??=[];g.free??={};
       const friend=fromLink();
       if(friend&&(g.round.kind!=='friend'||g.round.word!==friend.word)){
-        if(g.round.kind==='daily')g.daily=g.round;
+        if(g.round.kind!=='friend'){remember(g.round);g.returnTo=g.round}
         g.round=round('friend',friend);
-      }else if(!friend&&g.round.kind==='friend')g.round=g.daily||round('daily',daily());
+      }else if(!friend&&g.round.kind==='friend'){
+        g.round=g.returnTo||g.daily||round('daily',daily());
+        delete g.returnTo;
+      }
       enter();
       $('resetGame').textContent='놀이 방식';
     },
@@ -142,7 +163,8 @@ GameModules.word=({g,stage,params,btn,draw,beep,save,publish,msg,dialog,closeDia
         $('wordForm').onsubmit=e=>{e.preventDefault();submit()};paint();
       }
     },
-    tools:()=>btn('send','친구 문제')+btn('stats','내 기록')+(!r.done?btn('hint','힌트'):''),
+    tools:()=>btn('send','친구 문제')+btn('stats','내 기록')+(!r.done?btn('hint','힌트'):'')+
+      (r.kind==='free'&&!r.done?btn('skipWord','다른 낱말'):''),
     key(e){
       if(e.target.tagName==='INPUT'||r.done)return;
       if(e.key==='Enter'&&e.target.tagName!=='BUTTON')submit();
@@ -155,7 +177,7 @@ GameModules.word=({g,stage,params,btn,draw,beep,save,publish,msg,dialog,closeDia
 };
 
 GameModules.quiz=({g,stage,btn,draw,beep,msg,finish,save,busy})=>{
-  let r,last=0,lastSave=0;
+  let r,last=0,lastSave=0,draft='';
   const question=()=>entries[r.order[r.index]];
   const renderClock=()=>{
     const clock=$('timeLeft');
@@ -206,7 +228,7 @@ GameModules.quiz=({g,stage,btn,draw,beep,msg,finish,save,busy})=>{
       });
       return {order,index:0,score:0,left:60000,running:false};
     },
-    enter(){r=g.round;g.found??=[];r.running=false;last=0},
+    enter(){r=g.round;g.found??=[];r.running=false;last=0;draft=''},
     onLeave(){if(r.running){r.running=false;last=0;draw();save()}},
     tip:()=>'주제를 보고 초성에 맞는 낱말을 입력해요.',
     bar:()=>'<span id="timeLeft">'+Math.ceil(r.left/1000)+'초</span><b id="quizScore">정답 '+r.score+'개</b><span>최고 '+(g.best||0)+'개</span>',
@@ -215,12 +237,14 @@ GameModules.quiz=({g,stage,btn,draw,beep,msg,finish,save,busy})=>{
       stage.innerHTML=r.running?'<div class="quiz-card"><span id="theme">'+q.category+' · '+q.word.length+'글자</span><b id="question">'+q.initial+'</b></div><form id="quizForm"><input id="guessInput" aria-label="정답 입력" placeholder="정답을 입력하세요" maxlength="12" autocomplete="off" lang="ko"><button>확인</button></form>':
         '<div class="quiz-card">'+gameArt('quiz')+'<b>초성퀴즈</b><span>60초 동안 몇 개나 맞힐 수 있을까요?</span>'+btn('run',r.left<60000?'이어하기':'퀴즈 시작')+'</div>';
       if(r.running){
+        $('guessInput').value=draft;
         $('quizForm').onsubmit=e=>{e.preventDefault();next()};
         $('guessInput').focus({preventScroll:true});
       }
     },
     tools:()=>r.running?btn('hint','첫 글자')+btn('pass','넘기기')+btn('pause','잠시 멈춤'):'',
     action(a){
+      if(a==='pause')draft=$('guessInput').value;
       if(a==='run'||a==='pause'){r.running=a==='run';last=0;draw();save()}
       if(a==='pass')next(true);
       if(a==='hint')msg('가능한 첫 글자 · '+question().word[0]);
